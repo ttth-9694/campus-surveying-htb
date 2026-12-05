@@ -2,8 +2,21 @@
 
 :root {
   color-scheme: light;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f7f5f0;
+  --foreground: #1c1917;
+  --surface: #ffffff;
+  --border-warm: #e5e0d5;
+  --text-secondary: #57534e;
+  --flagpole: #b91c1c;
+  --flagpole-hover: #991b1b;
+  --flagpole-soft: #fef2f2;
+  --flagpole-text: #7f1d1d;
+  --building: #b45309;
+  --building-hover: #92400e;
+  --building-soft: #fffbeb;
+  --building-text: #78350f;
+  --status-live: #15803d;
+  --status-live-soft: #f0fdf4;
   --ML__static-fonts: true;
 }
 
@@ -18,15 +31,15 @@
 
 html,
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #f7f5f0;
+  color: #1c1917;
 }
 
 .bg-survey-grid {
-  background-color: #f8fafc;
+  background-color: #f7f5f0;
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+    linear-gradient(to right, rgba(180, 170, 152, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(180, 170, 152, 0.22) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -34,13 +47,13 @@ body {
   0%,
   100% {
     box-shadow:
-      0 0 0 3px rgba(239, 68, 68, 0.35),
-      0 10px 25px -5px rgba(220, 38, 38, 0.25);
+      0 0 0 3px rgba(185, 28, 28, 0.24),
+      0 10px 25px -5px rgba(153, 27, 27, 0.18);
   }
   50% {
     box-shadow:
-      0 0 0 6px rgba(239, 68, 68, 0.55),
-      0 14px 30px -4px rgba(220, 38, 38, 0.38);
+      0 0 0 6px rgba(185, 28, 28, 0.42),
+      0 14px 30px -4px rgba(153, 27, 27, 0.28);
   }
 }
 
@@ -48,13 +61,13 @@ body {
   0%,
   100% {
     box-shadow:
-      0 0 0 3px rgba(245, 158, 11, 0.38),
-      0 10px 25px -5px rgba(217, 119, 6, 0.28);
+      0 0 0 3px rgba(180, 83, 9, 0.26),
+      0 10px 25px -5px rgba(146, 64, 14, 0.18);
   }
   50% {
     box-shadow:
-      0 0 0 6px rgba(245, 158, 11, 0.58),
-      0 14px 30px -4px rgba(217, 119, 6, 0.42);
+      0 0 0 6px rgba(180, 83, 9, 0.44),
+      0 14px 30px -4px rgba(146, 64, 14, 0.30);
   }
 }
 
@@ -70,15 +83,15 @@ body {
   .winner-glow-red {
     animation: none;
     box-shadow:
-      0 0 0 4px rgba(239, 68, 68, 0.45),
-      0 10px 20px -5px rgba(220, 38, 38, 0.28);
+      0 0 0 4px rgba(185, 28, 28, 0.32),
+      0 10px 20px -5px rgba(153, 27, 27, 0.22);
   }
 
   .winner-glow-amber {
     animation: none;
     box-shadow:
-      0 0 0 4px rgba(245, 158, 11, 0.48),
-      0 10px 20px -5px rgba(217, 119, 6, 0.32);
+      0 0 0 4px rgba(180, 83, 9, 0.34),
+      0 10px 20px -5px rgba(146, 64, 14, 0.24);
   }
 }
 
@@ -91,15 +104,15 @@ math-field {
   line-height: 1.5;
   padding: 0.5rem 0.75rem;
   background-color: #ffffff;
-  color: #0f172a;
+  color: #1c1917;
   border-radius: 0.75rem;
   border: none;
   outline: none;
-  --caret-color: #0f172a;
-  --selection-background-color: #cbd5e1;
-  --selection-color: #0f172a;
-  --placeholder-color: #64748b;
-  --contains-highlight-background-color: rgba(15, 23, 42, 0.05);
+  --caret-color: #1c1917;
+  --selection-background-color: #e5e0d5;
+  --selection-color: #1c1917;
+  --placeholder-color: #57534e;
+  --contains-highlight-background-color: rgba(28, 25, 23, 0.05);
 }
 
 .math-field-red {
@@ -124,5 +137,5 @@ math-field::part(content) {
 
 .katex-readonly .katex {
   font-size: 1.18em;
-  color: #0f172a;
+  color: #1c1917;
 }

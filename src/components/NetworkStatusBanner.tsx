@@ -21,24 +21,24 @@ export function NetworkStatusBanner({
     <div
       role="status"
       aria-live="polite"
-      className="flex items-start gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-3 text-amber-950 shadow-xs"
+      className="flex items-start gap-3 rounded-xl border-2 border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#78350F] shadow-xs"
     >
-      <WifiOffIcon className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+      <WifiOffIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#B45309]" />
       <div className="space-y-0.5">
         <BilingualText
           en={UI_TEXT.networkBanner.title.en}
           vi={UI_TEXT.networkBanner.title.vi}
           tone="amber"
           className="text-sm"
-          enClassName="font-bold text-amber-950"
+          enClassName="font-bold text-[#78350F]"
         />
         {hasPendingDraft ? (
           <BilingualText
             en={UI_TEXT.networkBanner.pendingHint.en}
             vi={UI_TEXT.networkBanner.pendingHint.vi}
             tone="amber"
-            enClassName="text-xs font-medium text-amber-900"
-            viClassName="text-[11px] italic text-amber-800"
+            enClassName="text-xs font-medium text-[#78350F]"
+            viClassName="text-[11px] italic text-[#92400E]"
           />
         ) : null}
       </div>

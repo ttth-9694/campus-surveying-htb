@@ -104,7 +104,7 @@ export default function HomePage() {
   const selectedGroup = selectedGroupId ? GROUPS_BY_ID[selectedGroupId] : null;
   const studentSubmitColor = selectedGroup
     ? PROJECTS[selectedGroup.project].theme.buttonBg
-    : "bg-red-700 hover:bg-red-800";
+    : "bg-[#B91C1C] hover:bg-[#991B1B]";
 
   const resumeHref =
     session?.role === "teacher"
@@ -117,21 +117,20 @@ export default function HomePage() {
     <div className="bg-survey-grid flex min-h-screen flex-col">
       {/* Split Daylight Accent Bar (Red = Flagpole, Amber = Classroom Building) */}
       <div className="grid h-2 w-full grid-cols-2">
-        <div className="bg-gradient-to-r from-red-700 to-red-500" />
-        <div className="bg-gradient-to-r from-amber-500 to-amber-600" />
+        <div className="bg-gradient-to-r from-[#991B1B] to-[#B91C1C]" />
+        <div className="bg-gradient-to-r from-[#B45309] to-[#92400E]" />
       </div>
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10">
         {/* School & Activity Header */}
-        <header className="rounded-2xl border-2 border-slate-300 bg-white p-5 shadow-sm sm:p-6">
-          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <header className="rounded-2xl border-2 border-[#E5E0D5] bg-white p-5 shadow-sm sm:p-6">
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-3">
             <LanguageSwitcher />
-            <span className="inline-flex rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] text-amber-950">
+            <span className="inline-flex rounded-lg border border-[#E5E0D5] bg-[#F7F5F0] px-2.5 py-1 text-[11px] text-[#57534E]">
               <BilingualText
                 mode="inline"
                 en={UI_TEXT.login.stageBadge.en}
                 vi={UI_TEXT.login.stageBadge.vi}
-                tone="amber"
               />
             </span>
           </div>
@@ -149,10 +148,10 @@ export default function HomePage() {
                 en={UI_TEXT.school.en}
                 vi={UI_TEXT.school.vi}
                 className="text-xs tracking-wide uppercase sm:text-sm"
-                enClassName="font-extrabold text-slate-900"
-                viClassName="not-italic font-semibold text-slate-600"
+                enClassName="font-extrabold text-[#1C1917]"
+                viClassName="not-italic font-semibold text-[#57534E]"
               />
-              <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50/70 px-3 py-1 text-xs text-red-900">
+              <span className="inline-flex items-center rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 text-xs text-[#7F1D1D]">
                 <BilingualText
                   mode="inline"
                   en={UI_TEXT.activityBadge.en}
@@ -163,13 +162,13 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-4 border-t border-slate-200 pt-4">
+          <div className="mt-4 border-t border-[#E5E0D5] pt-4">
             <BilingualText
               as="h1"
               en={UI_TEXT.lessonTitle.en}
               vi={UI_TEXT.lessonTitle.vi}
               className="text-xl sm:text-2xl"
-              enClassName="font-extrabold tracking-tight text-slate-950"
+              enClassName="font-extrabold tracking-tight text-[#1C1917]"
               viClassName="mt-0.5 text-base sm:text-lg"
             />
           </div>
@@ -180,7 +179,7 @@ export default function HomePage() {
 
         {/* Active Session Resume Strip */}
         {isReady && session && resumeHref ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-slate-300 bg-white px-4 py-3 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#E5E0D5] bg-white px-4 py-3 shadow-xs">
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <BilingualText
                 mode="inline"
@@ -205,7 +204,7 @@ export default function HomePage() {
                   />
                 </span>
               ) : (
-                <span className="rounded-md border border-red-800 bg-red-700 px-2 py-0.5 text-xs text-white">
+                <span className="rounded-md border border-[#1C1917] bg-[#1C1917] px-2 py-0.5 text-xs text-white">
                   <BilingualText
                     mode="inline"
                     en={UI_TEXT.teacherPage.roleBadge.en}
@@ -220,7 +219,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={clearSession}
-                className="rounded-lg border-2 border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 transition hover:bg-slate-100"
+                className="rounded-lg border-2 border-[#E5E0D5] bg-white px-3 py-1.5 text-xs text-[#1C1917] transition hover:bg-[#F7F5F0]"
               >
                 <BilingualText
                   mode="inline"
@@ -230,7 +229,7 @@ export default function HomePage() {
               </button>
               <Link
                 href={resumeHref}
-                className="rounded-lg bg-red-700 px-3.5 py-1.5 text-xs text-white transition hover:bg-red-800"
+                className="rounded-lg bg-[#1C1917] px-3.5 py-1.5 text-xs text-white transition hover:bg-[#292524]"
               >
                 <BilingualText
                   mode="inline"
@@ -246,9 +245,9 @@ export default function HomePage() {
         {/* Quick Login Card */}
         <section
           aria-labelledby="login-card-title"
-          className="overflow-hidden rounded-2xl border-2 border-slate-300 bg-white shadow-md"
+          className="overflow-hidden rounded-2xl border-2 border-[#E5E0D5] bg-white shadow-md"
         >
-          <div className="border-b-2 border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
+          <div className="border-b-2 border-[#E5E0D5] bg-[#F7F5F0] px-5 py-3.5 sm:px-6">
             <h2 id="login-card-title" className="text-base sm:text-lg">
               <BilingualText
                 mode="inline"
@@ -262,7 +261,7 @@ export default function HomePage() {
           <div
             role="tablist"
             aria-label={t("Login role", "Vai trò đăng nhập")}
-            className="grid grid-cols-2 border-b-2 border-slate-200 bg-slate-100"
+            className="grid grid-cols-2 border-b-2 border-[#E5E0D5] bg-[#EFECE4]"
           >
             <button
               id="tab-student"
@@ -271,15 +270,15 @@ export default function HomePage() {
               aria-selected={activeTab === "student"}
               aria-controls="panel-student"
               onClick={() => handleTabChange("student")}
-              className={`flex items-center justify-center gap-2.5 border-b-4 px-4 py-3.5 text-left transition focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none focus-visible:ring-inset ${
+              className={`flex items-center justify-center gap-2.5 border-b-4 px-4 py-3.5 text-left transition focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:outline-none focus-visible:ring-inset ${
                 activeTab === "student"
-                  ? "border-b-red-700 bg-white text-red-950"
-                  : "border-b-transparent bg-slate-100 text-slate-700 hover:bg-amber-50/70"
+                  ? "border-b-[#B91C1C] bg-white text-[#7F1D1D]"
+                  : "border-b-transparent bg-[#EFECE4] text-[#57534E] hover:bg-[#F7F5F0] hover:text-[#1C1917]"
               }`}
             >
               <UsersIcon
                 className={`h-5 w-5 shrink-0 ${
-                  activeTab === "student" ? "text-red-700" : ""
+                  activeTab === "student" ? "text-[#B91C1C]" : ""
                 }`}
               />
               <BilingualText
@@ -296,15 +295,15 @@ export default function HomePage() {
               aria-selected={activeTab === "teacher"}
               aria-controls="panel-teacher"
               onClick={() => handleTabChange("teacher")}
-              className={`flex items-center justify-center gap-2.5 border-b-4 border-l border-slate-200 px-4 py-3.5 text-left transition focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none focus-visible:ring-inset ${
+              className={`flex items-center justify-center gap-2.5 border-b-4 border-l border-[#E5E0D5] px-4 py-3.5 text-left transition focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:outline-none focus-visible:ring-inset ${
                 activeTab === "teacher"
-                  ? "border-b-red-700 bg-white text-red-950"
-                  : "border-b-transparent bg-slate-100 text-slate-700 hover:bg-amber-50/70"
+                  ? "border-b-[#B91C1C] bg-white text-[#7F1D1D]"
+                  : "border-b-transparent bg-[#EFECE4] text-[#57534E] hover:bg-[#F7F5F0] hover:text-[#1C1917]"
               }`}
             >
               <GraduationCapIcon
                 className={`h-5 w-5 shrink-0 ${
-                  activeTab === "teacher" ? "text-red-700" : ""
+                  activeTab === "teacher" ? "text-[#B91C1C]" : ""
                 }`}
               />
               <BilingualText
@@ -320,9 +319,9 @@ export default function HomePage() {
             {errorMsg ? (
               <div
                 role="alert"
-                className="mb-5 flex items-start gap-3 rounded-xl border-2 border-red-400 bg-red-50 p-3.5 text-red-950"
+                className="mb-5 flex items-start gap-3 rounded-xl border-2 border-[#FCA5A5] bg-[#FEF2F2] p-3.5 text-[#7F1D1D]"
               >
-                <AlertTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+                <AlertTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C]" />
                 <BilingualText
                   en={errorMsg.en}
                   vi={errorMsg.vi}
@@ -405,7 +404,7 @@ export default function HomePage() {
                               className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
                                 isSelected
                                   ? `${project.theme.cardBorderSelected} ${project.theme.iconText} bg-white`
-                                  : "border-slate-300 bg-white text-transparent"
+                                  : "border-[#E5E0D5] bg-white text-transparent"
                               }`}
                             >
                               <CheckCircleIcon className="h-4 w-4" />
@@ -460,7 +459,7 @@ export default function HomePage() {
                         setStudentPin(sanitizeGroupPin(event.target.value));
                         if (errorMsg) setErrorMsg(null);
                       }}
-                      className="w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3 pr-12 font-mono text-xl font-extrabold tracking-[0.35em] text-slate-950 placeholder:tracking-[0.35em] placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/20 focus:outline-none"
+                      className="w-full rounded-xl border-2 border-[#E5E0D5] bg-white px-4 py-3 pr-12 font-mono text-xl font-extrabold tracking-[0.35em] text-[#1C1917] placeholder:tracking-[0.35em] placeholder:text-[#78716C] focus:border-[#1C1917] focus:ring-2 focus:ring-[#1C1917]/20 focus:outline-none"
                     />
                     <button
                       type="button"
@@ -470,7 +469,7 @@ export default function HomePage() {
                           ? t(UI_TEXT.login.hidePin.en, UI_TEXT.login.hidePin.vi)
                           : t(UI_TEXT.login.showPin.en, UI_TEXT.login.showPin.vi)
                       }
-                      className="absolute inset-y-0 right-2 my-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+                      className="absolute inset-y-0 right-2 my-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#57534E] transition hover:bg-[#EFECE4] hover:text-[#1C1917]"
                     >
                       {showStudentPin ? (
                         <EyeOffIcon className="h-5 w-5" />
@@ -485,14 +484,14 @@ export default function HomePage() {
                     en={UI_TEXT.login.groupPinHint.en}
                     vi={UI_TEXT.login.groupPinHint.vi}
                     className="text-xs"
-                    enClassName="font-medium text-slate-700"
+                    enClassName="font-medium text-[#57534E]"
                   />
                 </div>
 
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className={`w-full rounded-xl px-5 py-3.5 text-center text-white shadow-sm transition focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 focus-visible:outline-none ${studentSubmitColor}`}
+                  className={`w-full rounded-xl px-5 py-3.5 text-center text-white shadow-sm transition focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2 focus-visible:outline-none ${studentSubmitColor}`}
                 >
                   <BilingualText
                     en={UI_TEXT.login.studentSubmit.en}
@@ -536,7 +535,7 @@ export default function HomePage() {
                         setTeacherPin(event.target.value);
                         if (errorMsg) setErrorMsg(null);
                       }}
-                      className="w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3 pr-12 font-mono text-xl font-extrabold tracking-[0.25em] text-slate-950 placeholder:tracking-[0.25em] placeholder:text-slate-400 focus:border-red-700 focus:ring-2 focus:ring-red-700/20 focus:outline-none"
+                      className="w-full rounded-xl border-2 border-[#E5E0D5] bg-white px-4 py-3 pr-12 font-mono text-xl font-extrabold tracking-[0.25em] text-[#1C1917] placeholder:tracking-[0.25em] placeholder:text-[#78716C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20 focus:outline-none"
                     />
                     <button
                       type="button"
@@ -546,7 +545,7 @@ export default function HomePage() {
                           ? t(UI_TEXT.login.hidePin.en, UI_TEXT.login.hidePin.vi)
                           : t(UI_TEXT.login.showPin.en, UI_TEXT.login.showPin.vi)
                       }
-                      className="absolute inset-y-0 right-2 my-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+                      className="absolute inset-y-0 right-2 my-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#57534E] transition hover:bg-[#EFECE4] hover:text-[#1C1917]"
                     >
                       {showTeacherPin ? (
                         <EyeOffIcon className="h-5 w-5" />
@@ -561,14 +560,14 @@ export default function HomePage() {
                     en={UI_TEXT.login.teacherPinHint.en}
                     vi={UI_TEXT.login.teacherPinHint.vi}
                     className="text-xs"
-                    enClassName="font-medium text-slate-700"
+                    enClassName="font-medium text-[#57534E]"
                   />
                 </div>
 
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-red-700 px-5 py-3.5 text-center text-white shadow-sm transition hover:bg-red-800 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  className="w-full rounded-xl bg-[#B91C1C] px-5 py-3.5 text-center text-white shadow-sm transition hover:bg-[#991B1B] focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   <BilingualText
                     en={UI_TEXT.login.teacherSubmit.en}
@@ -584,17 +583,17 @@ export default function HomePage() {
         </section>
 
         {/* Project Color Convention Footer Legend */}
-        <footer className="rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-xs">
+        <footer className="rounded-2xl border-2 border-[#E5E0D5] bg-white p-4 shadow-xs">
           <BilingualText
             as="p"
             mode="inline"
             en={UI_TEXT.login.projectLegendTitle.en}
             vi={UI_TEXT.login.projectLegendTitle.vi}
-            className="mb-3 text-xs uppercase tracking-wide text-slate-800"
+            className="mb-3 text-xs uppercase tracking-wide text-[#1C1917]"
           />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex items-center gap-3 rounded-xl border-2 border-red-300 bg-red-50/70 p-3">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-200 text-red-900">
+            <div className="flex items-center gap-3 rounded-xl border-2 border-[#FCA5A5] bg-[#FEF2F2] p-3">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FEE2E2] text-[#7F1D1D]">
                 <FlagpoleIcon className="h-5 w-5" />
               </span>
               <div className="min-w-0">
@@ -603,7 +602,7 @@ export default function HomePage() {
                   vi={`${PROJECTS.flagpole.label.vi}: ${PROJECTS.flagpole.name.vi}`}
                   tone="red"
                   className="text-sm"
-                  enClassName="font-bold text-red-900"
+                  enClassName="font-bold text-[#7F1D1D]"
                 />
                 <BilingualText
                   mode="inline"
@@ -615,8 +614,8 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl border-2 border-amber-400 bg-amber-50/80 p-3">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-200 text-amber-950">
+            <div className="flex items-center gap-3 rounded-xl border-2 border-[#FCD34D] bg-[#FFFBEB] p-3">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#78350F]">
                 <BuildingIcon className="h-5 w-5" />
               </span>
               <div className="min-w-0">
@@ -625,7 +624,7 @@ export default function HomePage() {
                   vi={`${PROJECTS.building.label.vi}: ${PROJECTS.building.name.vi}`}
                   tone="amber"
                   className="text-sm"
-                  enClassName="font-bold text-amber-950"
+                  enClassName="font-bold text-[#78350F]"
                 />
                 <BilingualText
                   mode="inline"

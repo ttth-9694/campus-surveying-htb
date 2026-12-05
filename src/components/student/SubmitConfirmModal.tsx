@@ -74,7 +74,7 @@ export function SubmitConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/60 p-4 backdrop-blur-xs"
       onClick={() => {
         if (!isSubmitting) {
           onCancel();
@@ -86,7 +86,7 @@ export function SubmitConfirmModal({
         aria-modal="true"
         aria-labelledby="submit-modal-title"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-lg overflow-hidden rounded-2xl border-2 border-slate-300 bg-white shadow-xl"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border-2 border-[#E5E0D5] bg-white shadow-xl"
       >
         <div className={`h-2 w-full ${theme.accentBar}`} />
 
@@ -111,7 +111,7 @@ export function SubmitConfirmModal({
                 UI_TEXT.submitModal.cancelBtn.vi
               )}
               onClick={onCancel}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 text-slate-700 transition hover:bg-slate-200 disabled:opacity-50"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5E0D5] bg-[#F7F5F0] text-[#57534E] transition hover:bg-[#E5E0D5] disabled:opacity-50"
             >
               <CloseIcon className="h-4 w-4" />
             </button>
@@ -122,11 +122,11 @@ export function SubmitConfirmModal({
             en={UI_TEXT.submitModal.body.en}
             vi={UI_TEXT.submitModal.body.vi}
             className="text-sm sm:text-base"
-            enClassName="font-semibold text-slate-900"
+            enClassName="font-semibold text-[#1C1917]"
           />
 
           {/* 3-Step Checklist */}
-          <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <div className="space-y-2 rounded-xl border border-[#E5E0D5] bg-[#F7F5F0] p-3.5">
             {checklistItems.map((item) => (
               <div
                 key={item.key}
@@ -138,8 +138,8 @@ export function SubmitConfirmModal({
                   vi={item.label.vi}
                 />
                 {item.done ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400 bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-950">
-                    <CheckCircleIcon className="h-3.5 w-3.5 text-emerald-700" />
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#86EFAC] bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-bold text-[#14532D]">
+                    <CheckCircleIcon className="h-3.5 w-3.5 text-[#15803D]" />
                     <BilingualText
                       mode="inline"
                       en={UI_TEXT.sync.statusCompleted.en}
@@ -148,7 +148,7 @@ export function SubmitConfirmModal({
                     />
                   </span>
                 ) : (
-                  <span className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                  <span className="rounded-md border border-[#E5E0D5] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#57534E]">
                     <BilingualText
                       mode="inline"
                       en={UI_TEXT.submitModal.incompleteStepBadge.en}
@@ -161,8 +161,8 @@ export function SubmitConfirmModal({
           </div>
 
           {!allTabsComplete ? (
-            <div className="flex items-start gap-2.5 rounded-xl border-2 border-amber-400 bg-amber-50 p-3 text-xs sm:text-sm">
-              <AlertTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-amber-800" />
+            <div className="flex items-start gap-2.5 rounded-xl border-2 border-[#FCD34D] bg-[#FFFBEB] p-3 text-xs sm:text-sm">
+              <AlertTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#92400E]" />
               <BilingualText
                 en={UI_TEXT.submitModal.incompleteWarning.en}
                 vi={UI_TEXT.submitModal.incompleteWarning.vi}
@@ -171,8 +171,8 @@ export function SubmitConfirmModal({
             </div>
           ) : null}
 
-          <div className="flex items-start gap-2.5 rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs">
-            <LockIcon className="mt-0.5 h-4 w-4 shrink-0 text-slate-700" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#E5E0D5] bg-[#F7F5F0] p-3 text-xs">
+            <LockIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#57534E]" />
             <BilingualText
               en={UI_TEXT.submitModal.lockWarning.en}
               vi={UI_TEXT.submitModal.lockWarning.vi}
@@ -184,7 +184,7 @@ export function SubmitConfirmModal({
               type="button"
               disabled={isSubmitting}
               onClick={onCancel}
-              className="inline-flex items-center justify-center rounded-xl border-2 border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 transition hover:bg-slate-100 disabled:opacity-50 sm:text-sm"
+              className="inline-flex items-center justify-center rounded-xl border-2 border-[#E5E0D5] bg-white px-4 py-2.5 text-xs font-semibold text-[#1C1917] transition hover:bg-[#EFECE4] disabled:opacity-50 sm:text-sm"
             >
               <BilingualText
                 mode="inline"

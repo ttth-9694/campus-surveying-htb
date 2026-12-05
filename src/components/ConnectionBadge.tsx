@@ -11,32 +11,32 @@ interface ConnectionStyle {
 
 const CONNECTION_STYLES: Record<ConnectionStatus, ConnectionStyle> = {
   connected: {
-    container: "border-emerald-400 bg-emerald-50 text-emerald-950",
-    dot: "bg-emerald-600",
+    container: "border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]",
+    dot: "bg-[#15803D]",
     tone: "emerald",
     label: UI_TEXT.connection.connected,
   },
   reconnecting: {
-    container: "border-amber-400 bg-amber-50 text-amber-950",
-    dot: "bg-amber-500 animate-pulse",
+    container: "border-[#FCD34D] bg-[#FFFBEB] text-[#78350F]",
+    dot: "bg-[#B45309] animate-pulse",
     tone: "amber",
     label: UI_TEXT.connection.reconnecting,
   },
   connecting: {
-    container: "border-slate-300 bg-slate-100 text-slate-900",
-    dot: "bg-slate-500 animate-pulse",
+    container: "border-[#E5E0D5] bg-[#F7F5F0] text-[#1C1917]",
+    dot: "bg-[#57534E] animate-pulse",
     tone: "default",
     label: UI_TEXT.connection.connecting,
   },
   unconfigured: {
-    container: "border-amber-400 bg-amber-50 text-amber-950",
-    dot: "bg-amber-600",
+    container: "border-[#FCD34D] bg-[#FFFBEB] text-[#78350F]",
+    dot: "bg-[#B45309]",
     tone: "amber",
     label: UI_TEXT.connection.unconfigured,
   },
   error: {
-    container: "border-red-400 bg-red-50 text-red-950",
-    dot: "bg-red-600",
+    container: "border-[#FCA5A5] bg-[#FEF2F2] text-[#7F1D1D]",
+    dot: "bg-[#B91C1C]",
     tone: "danger",
     label: UI_TEXT.connection.error,
   },

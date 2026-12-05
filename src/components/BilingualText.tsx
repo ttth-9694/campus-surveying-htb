@@ -34,12 +34,12 @@ export interface BilingualTextProps {
 }
 
 const VI_TONE_CLASSES: Record<BilingualTone, string> = {
-  default: "text-slate-600",
-  onDark: "text-slate-200",
-  emerald: "text-emerald-800",
-  red: "text-red-800",
-  amber: "text-amber-900",
-  danger: "text-red-800",
+  default: "text-[#57534E]",
+  onDark: "text-[#F7F5F0]/90",
+  emerald: "text-[#15803D]",
+  red: "text-[#7F1D1D]",
+  amber: "text-[#78350F]",
+  danger: "text-[#7F1D1D]",
 };
 
 function renderContainer(

@@ -12,10 +12,10 @@ export function FirebaseConfigNotice() {
     <aside
       role="status"
       aria-live="polite"
-      className="rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-xs"
+      className="rounded-xl border-2 border-[#FCD34D] bg-[#FFFBEB] p-4 text-[#78350F] shadow-xs"
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 inline-flex shrink-0 rounded-lg bg-amber-200 p-1.5 text-amber-950">
+        <span className="mt-0.5 inline-flex shrink-0 rounded-lg bg-[#FEF3C7] p-1.5 text-[#78350F]">
           <AlertTriangleIcon className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1 space-y-2">
@@ -32,7 +32,7 @@ export function FirebaseConfigNotice() {
             vi={UI_TEXT.firebaseNotice.body.vi}
             tone="amber"
             className="text-xs sm:text-sm"
-            enClassName="font-medium text-amber-950"
+            enClassName="font-medium text-[#78350F]"
           />
           <div className="pt-1">
             <BilingualText
@@ -46,7 +46,7 @@ export function FirebaseConfigNotice() {
               {missingFirebaseKeys.map((keyName) => (
                 <code
                   key={keyName}
-                  className="rounded border border-amber-300 bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-950"
+                  className="rounded border border-[#FCD34D] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#78350F]"
                 >
                   {keyName}
                 </code>

@@ -276,14 +276,14 @@ export function Tab3SolutionForm({
 
   const saveBadgeStyle =
     effectiveSaveStatus === "saved"
-      ? "border-emerald-400 bg-emerald-50 text-emerald-950"
+      ? "border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]"
       : effectiveSaveStatus === "saving"
-        ? "border-sky-400 bg-sky-50 text-sky-950"
+        ? "border-[#D0C8B8] bg-[#F7F5F0] text-[#1C1917]"
         : effectiveSaveStatus === "error"
-          ? "border-red-400 bg-red-50 text-red-950"
+          ? "border-[#FCA5A5] bg-[#FEF2F2] text-[#7F1D1D]"
           : effectiveSaveStatus === "locked" || effectiveSaveStatus === "local"
-            ? "border-amber-400 bg-amber-50 text-amber-950"
-            : "border-slate-300 bg-slate-100 text-slate-800";
+            ? "border-[#FCD34D] bg-[#FFFBEB] text-[#78350F]"
+            : "border-[#E5E0D5] bg-[#EFECE4] text-[#1C1917]";
 
   const conclusionText =
     project === "flagpole"
@@ -300,7 +300,7 @@ export function Tab3SolutionForm({
   return (
     <section className="space-y-4">
       {/* Header & Quick Data Strip */}
-      <div className="overflow-hidden rounded-2xl border-2 border-slate-300 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border-2 border-[#E5E0D5] bg-white shadow-sm">
         <div className={`h-1.5 w-full ${theme.accentBar}`} />
 
         <div className="space-y-4 p-5 sm:p-6">
@@ -325,7 +325,7 @@ export function Tab3SolutionForm({
                   en={UI_TEXT.tab3.subheading.en}
                   vi={UI_TEXT.tab3.subheading.vi}
                   className="text-xs sm:text-sm"
-                  enClassName="font-medium text-slate-700"
+                  enClassName="font-medium text-[#57534E]"
                 />
               </div>
             </div>
@@ -355,19 +355,19 @@ export function Tab3SolutionForm({
           </div>
 
           {/* Recorded Field Data Quick Reference */}
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E5E0D5] bg-[#F7F5F0] px-3.5 py-2.5">
             <BilingualText
               mode="inline"
               en={UI_TEXT.tab3.quickDataTitle.en}
               vi={UI_TEXT.tab3.quickDataTitle.vi}
-              className="mr-1 text-xs text-slate-700"
+              className="mr-1 text-xs text-[#57534E]"
             />
             {quickStats.map((stat) => (
               <span
                 key={stat.symbol}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs font-bold text-slate-950"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E0D5] bg-white px-2.5 py-1 font-mono text-xs font-bold text-[#1C1917]"
               >
-                <span className="text-slate-600">{stat.symbol} =</span>
+                <span className="text-[#57534E]">{stat.symbol} =</span>
                 <span>{stat.value.length > 0 ? `${stat.value}${stat.unit}` : "—"}</span>
               </span>
             ))}
@@ -388,9 +388,9 @@ export function Tab3SolutionForm({
           return (
             <div
               key={step.key}
-              className="rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-xs sm:p-5"
+              className="rounded-2xl border-2 border-[#E5E0D5] bg-white p-4 shadow-xs sm:p-5"
             >
-              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-3">
                 <div className="flex items-start gap-3">
                   <span
                     className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-sm font-extrabold ${theme.badgeBg}`}
@@ -412,7 +412,7 @@ export function Tab3SolutionForm({
                 {lines.map((line, index) => (
                   <div
                     key={line.id}
-                    className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 sm:flex-row sm:items-center"
+                    className="flex flex-col gap-2 rounded-xl border border-[#E5E0D5] bg-[#F7F5F0]/70 p-2.5 sm:flex-row sm:items-center"
                   >
                     <input
                       type="text"
@@ -433,8 +433,8 @@ export function Tab3SolutionForm({
                       }
                       className={`w-full rounded-xl border-2 px-3 py-2.5 text-sm font-medium focus:outline-none sm:w-52 sm:shrink-0 ${
                         isReadOnly
-                          ? "cursor-not-allowed border-slate-300 bg-slate-100 text-slate-800"
-                          : "border-slate-300 bg-white text-slate-950 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/20"
+                          ? "cursor-not-allowed border-[#E5E0D5] bg-[#EFECE4] text-[#1C1917]"
+                          : "border-[#E5E0D5] bg-white text-[#1C1917] focus:border-[#1C1917] focus:ring-2 focus:ring-[#1C1917]/20"
                       }`}
                     />
 
@@ -472,7 +472,7 @@ export function Tab3SolutionForm({
                           UI_TEXT.tab3.deleteLine.vi
                         )}
                         onClick={() => handleDeleteLine(step.key, line.id)}
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center self-end rounded-xl border-2 border-slate-300 bg-white text-slate-600 transition hover:border-red-400 hover:bg-red-50 hover:text-red-700 sm:self-center"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center self-end rounded-xl border-2 border-[#E5E0D5] bg-white text-[#57534E] transition hover:border-[#FCA5A5] hover:bg-[#FEF2F2] hover:text-[#B91C1C] sm:self-center"
                       >
                         <TrashIcon className="h-4 w-4" />
                       </button>
@@ -486,7 +486,7 @@ export function Tab3SolutionForm({
                   <button
                     type="button"
                     onClick={() => handleAddLine(step.key)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-900 transition hover:border-slate-500 hover:bg-white"
+                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#E5E0D5] bg-[#F7F5F0] px-3 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#57534E] hover:bg-white"
                   >
                     <PlusIcon className="h-4 w-4 shrink-0" />
                     <BilingualText
@@ -517,18 +517,18 @@ export function Tab3SolutionForm({
             enClassName={`font-extrabold ${theme.headingText}`}
           />
 
-          <div className="flex flex-col gap-3 rounded-xl border-2 border-slate-300 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl border-2 border-[#E5E0D5] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
             <BilingualText
               as="label"
               htmlFor="tab3-final-height"
               en={conclusionText.en}
               vi={conclusionText.vi}
               className="text-sm sm:text-base"
-              enClassName="font-bold text-slate-950"
+              enClassName="font-bold text-[#1C1917]"
             />
 
             <div className="flex items-center gap-2 sm:w-52 sm:shrink-0">
-              <span className="font-mono text-base font-extrabold text-slate-700">
+              <span className="font-mono text-base font-extrabold text-[#57534E]">
                 h ≈
               </span>
               <input
@@ -545,13 +545,13 @@ export function Tab3SolutionForm({
                 }
                 className={`min-w-0 flex-1 rounded-xl border-2 px-3.5 py-2.5 text-right font-mono text-xl font-black focus:outline-none ${
                   isReadOnly
-                    ? "cursor-not-allowed border-slate-300 bg-slate-100 text-slate-800"
+                    ? "cursor-not-allowed border-[#E5E0D5] bg-[#EFECE4] text-[#1C1917]"
                     : finalHeightError !== null
-                      ? "border-red-500 bg-white text-red-950 focus:ring-2 focus:ring-red-400/30"
-                      : "border-slate-300 bg-white text-slate-950 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/20"
+                      ? "border-[#B91C1C] bg-white text-[#7F1D1D] focus:ring-2 focus:ring-[#FCA5A5]/30"
+                      : "border-[#E5E0D5] bg-white text-[#1C1917] focus:border-[#1C1917] focus:ring-2 focus:ring-[#1C1917]/20"
                 }`}
               />
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-slate-300 bg-slate-50 font-mono text-base font-extrabold text-slate-900">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#E5E0D5] bg-[#F7F5F0] font-mono text-base font-extrabold text-[#1C1917]">
                 m
               </span>
             </div>
@@ -560,9 +560,9 @@ export function Tab3SolutionForm({
           {finalHeightError ? (
             <div
               role="alert"
-              className="flex items-center gap-2 text-xs text-red-900"
+              className="flex items-center gap-2 text-xs text-[#7F1D1D]"
             >
-              <AlertTriangleIcon className="h-4 w-4 shrink-0 text-red-700" />
+              <AlertTriangleIcon className="h-4 w-4 shrink-0 text-[#B91C1C]" />
               <BilingualText
                 mode="inline"
                 en={finalHeightError.en}

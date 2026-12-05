@@ -247,21 +247,21 @@ export function GeometryLayers({
 
   const accentStroke =
     accent === "red"
-      ? "#DC2626"
+      ? "#B91C1C"
       : accent === "amber"
-        ? "#D97706"
+        ? "#B45309"
         : "#B91C1C";
   const accentFill =
     accent === "red"
-      ? "rgba(220, 38, 38, 0.14)"
+      ? "rgba(185, 28, 28, 0.13)"
       : accent === "amber"
-        ? "rgba(217, 119, 6, 0.16)"
-        : "rgba(185, 28, 28, 0.12)";
+        ? "rgba(180, 83, 9, 0.15)"
+        : "rgba(185, 28, 28, 0.11)";
   const accentText =
     accent === "red"
-      ? "#991B1B"
+      ? "#7F1D1D"
       : accent === "amber"
-        ? "#92400E"
+        ? "#78350F"
         : "#7F1D1D";
 
   return (
@@ -276,7 +276,7 @@ export function GeometryLayers({
           <path
             d={`M ${GRID_SIZE} 0 L 0 0 0 ${GRID_SIZE}`}
             fill="none"
-            stroke="#E2E8F0"
+            stroke="#EDE8DE"
             strokeWidth={1}
           />
         </pattern>
@@ -294,7 +294,7 @@ export function GeometryLayers({
           <path
             d={`M ${GRID_SIZE * 5} 0 L 0 0 0 ${GRID_SIZE * 5}`}
             fill="none"
-            stroke="#CBD5E1"
+            stroke="#E5E0D5"
             strokeWidth={1.1}
           />
         </pattern>
@@ -320,7 +320,7 @@ export function GeometryLayers({
             width={SVG_WIDTH - 1.5}
             height={SVG_HEIGHT - 1.5}
             fill="none"
-            stroke="#CBD5E1"
+            stroke="#E5E0D5"
             strokeWidth={1.5}
           />
           <line
@@ -328,7 +328,7 @@ export function GeometryLayers({
             y1={GROUND_Y}
             x2={SVG_WIDTH - 20}
             y2={GROUND_Y}
-            stroke="#94A3B8"
+            stroke="#A8A29E"
             strokeWidth={1.5}
             strokeDasharray="8 6"
           />
@@ -338,7 +338,7 @@ export function GeometryLayers({
             textAnchor="end"
             fontSize={11}
             fontWeight={600}
-            fill="#64748B"
+            fill="#57534E"
           >
             {t(UI_TEXT.tab2.groundRef.en, UI_TEXT.tab2.groundRef.vi)}
           </text>
@@ -362,16 +362,16 @@ export function GeometryLayers({
           const isSelected = selectedId === arc.id;
           const isDeleteHover = hoveredDeleteId === arc.id;
           const stroke = isDeleteHover
-            ? "#DC2626"
+            ? "#B91C1C"
             : isSelected
-              ? "#0284C7"
+              ? "#0369A1"
               : accentStroke;
           const fill = isDeleteHover
-            ? "rgba(220, 38, 38, 0.16)"
+            ? "rgba(185, 28, 28, 0.16)"
             : isSelected
-              ? "rgba(2, 132, 199, 0.18)"
+              ? "rgba(3, 105, 161, 0.16)"
               : accentFill;
-          const textColor = isDeleteHover ? "#991B1B" : accentText;
+          const textColor = isDeleteHover ? "#7F1D1D" : accentText;
 
           return (
             <g key={arc.id}>
@@ -422,15 +422,15 @@ export function GeometryLayers({
           const isSelected = selectedId === ra.id;
           const isDeleteHover = hoveredDeleteId === ra.id;
           const stroke = isDeleteHover
-            ? "#DC2626"
+            ? "#B91C1C"
             : isSelected
-              ? "#0284C7"
-              : "#0F172A";
+              ? "#0369A1"
+              : "#1C1917";
           const fill = isDeleteHover
-            ? "rgba(220, 38, 38, 0.16)"
+            ? "rgba(185, 28, 28, 0.16)"
             : isSelected
-              ? "rgba(2, 132, 199, 0.18)"
-              : "rgba(15, 23, 42, 0.08)";
+              ? "rgba(3, 105, 161, 0.16)"
+              : "rgba(28, 25, 23, 0.07)";
 
           return (
             <g key={ra.id}>
@@ -459,12 +459,12 @@ export function GeometryLayers({
           const isSelected = selectedId === seg.id;
           const isDeleteHover = hoveredDeleteId === seg.id;
           const stroke = isDeleteHover
-            ? "#DC2626"
+            ? "#B91C1C"
             : isSelected
-              ? "#0284C7"
+              ? "#0369A1"
               : seg.dashed
-                ? "#475569"
-                : "#0F172A";
+                ? "#57534E"
+                : "#1C1917";
 
           const labelPos =
             seg.label && seg.label.trim().length > 0
@@ -479,7 +479,7 @@ export function GeometryLayers({
                   y1={p1.y}
                   x2={p2.x}
                   y2={p2.y}
-                  stroke="rgba(2, 132, 199, 0.25)"
+                  stroke="rgba(3, 105, 161, 0.24)"
                   strokeWidth={8}
                   strokeLinecap="round"
                 />
@@ -502,8 +502,8 @@ export function GeometryLayers({
                     width={estimatePillWidth(seg.label, 24)}
                     height={22}
                     rx={6}
-                    fill="rgba(255, 255, 255, 0.92)"
-                    stroke="#CBD5E1"
+                    fill="rgba(255, 255, 255, 0.94)"
+                    stroke="#E5E0D5"
                     strokeWidth={1}
                   />
                   <text
@@ -513,7 +513,7 @@ export function GeometryLayers({
                     dominantBaseline="central"
                     fontSize={13}
                     fontWeight={700}
-                    fill={isDeleteHover ? "#991B1B" : "#0F172A"}
+                    fill={isDeleteHover ? "#7F1D1D" : "#1C1917"}
                   >
                     {seg.label}
                   </text>
@@ -546,10 +546,10 @@ export function GeometryLayers({
                 }
                 stroke={
                   isDeleteHover
-                    ? "#DC2626"
+                    ? "#B91C1C"
                     : isSelected
-                      ? "#0284C7"
-                      : "#94A3B8"
+                      ? "#0369A1"
+                      : "#A8A29E"
                 }
                 strokeWidth={isSelected || isDeleteHover ? 2 : 1.2}
               />
@@ -560,7 +560,7 @@ export function GeometryLayers({
                 dominantBaseline="central"
                 fontSize={14}
                 fontWeight={700}
-                fill={isDeleteHover ? "#991B1B" : "#0F172A"}
+                fill={isDeleteHover ? "#7F1D1D" : "#1C1917"}
               >
                 {lbl.text}
               </text>
@@ -583,9 +583,9 @@ export function GeometryLayers({
           );
 
           const fill = isDeleteHover
-            ? "#DC2626"
+            ? "#B91C1C"
             : isSelected
-              ? "#0284C7"
+              ? "#0369A1"
               : accentStroke;
 
           return (
@@ -598,10 +598,10 @@ export function GeometryLayers({
                   fill="none"
                   stroke={
                     isDeleteHover
-                      ? "#DC2626"
+                      ? "#B91C1C"
                       : isStepHighlighted
-                        ? "#D97706"
-                        : "#0284C7"
+                        ? "#B45309"
+                        : "#0369A1"
                   }
                   strokeWidth={2.5}
                 />
@@ -624,7 +624,7 @@ export function GeometryLayers({
                   dominantBaseline="central"
                   fontSize={15}
                   fontWeight={800}
-                  fill={isDeleteHover ? "#991B1B" : "#0F172A"}
+                  fill={isDeleteHover ? "#7F1D1D" : "#1C1917"}
                   paintOrder="stroke"
                   stroke="#FFFFFF"
                   strokeWidth={4.5}
@@ -636,7 +636,7 @@ export function GeometryLayers({
 
               {isStepHighlighted ? (
                 <g>
-                  <circle cx={pt.x + 11} cy={pt.y - 11} r={8} fill="#D97706" />
+                  <circle cx={pt.x + 11} cy={pt.y - 11} r={8} fill="#B45309" />
                   <text
                     x={pt.x + 11}
                     y={pt.y - 11}

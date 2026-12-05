@@ -49,7 +49,7 @@ export function LatexDisplay({
         throwOnError: false,
         strict: "ignore",
         trust: false,
-        errorColor: "#64748b",
+        errorColor: "#57534e",
       });
       return { html, fallback: sanitized };
     } catch {
@@ -59,7 +59,7 @@ export function LatexDisplay({
 
   if (!rendered.html) {
     return (
-      <span className={`font-medium text-slate-400 ${className}`}>
+      <span className={`font-medium text-[#78716C] ${className}`}>
         {rendered.fallback}
       </span>
     );
@@ -67,7 +67,7 @@ export function LatexDisplay({
 
   return (
     <span
-      className={`inline-block max-w-full overflow-x-auto align-middle text-slate-900 ${className}`}
+      className={`inline-block max-w-full overflow-x-auto align-middle text-[#1C1917] ${className}`}
       dangerouslySetInnerHTML={{ __html: rendered.html }}
     />
   );

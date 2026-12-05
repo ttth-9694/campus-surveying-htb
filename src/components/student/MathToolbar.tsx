@@ -209,11 +209,11 @@ export function MathToolbar({
   }
 
   const containerBorder =
-    accent === "red" ? "border-red-300" : "border-amber-400";
+    accent === "red" ? "border-[#FCA5A5]" : "border-[#FCD34D]";
   const buttonHover =
     accent === "red"
-      ? "hover:border-red-600 hover:bg-red-50"
-      : "hover:border-amber-600 hover:bg-amber-50";
+      ? "hover:border-[#B91C1C] hover:bg-[#FEF2F2]"
+      : "hover:border-[#B45309] hover:bg-[#FFFBEB]";
 
   return (
     <div
@@ -231,7 +231,7 @@ export function MathToolbar({
         {noFieldPrompt ? (
           <span
             role="status"
-            className="rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs text-amber-950"
+            className="rounded-lg border border-[#FCD34D] bg-[#FFFBEB] px-2.5 py-1 text-xs text-[#78350F]"
           >
             <BilingualText
               mode="inline"
@@ -250,7 +250,7 @@ export function MathToolbar({
               mode="inline"
               en={group.title.en}
               vi={group.title.vi}
-              className="block text-[11px] text-slate-700"
+              className="block text-[11px] text-[#57534E]"
             />
             <div className="flex flex-wrap gap-1.5">
               {group.buttons.map((btn) => (
@@ -262,7 +262,7 @@ export function MathToolbar({
                   aria-label={t(btn.label.en, btn.label.vi)}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => handleInsert(btn.template)}
-                  className={`inline-flex min-h-[42px] min-w-[44px] items-center justify-center rounded-xl border-2 border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base font-semibold text-slate-950 shadow-2xs transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${buttonHover}`}
+                  className={`inline-flex min-h-[42px] min-w-[44px] items-center justify-center rounded-xl border-2 border-[#E5E0D5] bg-[#F7F5F0] px-2.5 py-1.5 text-base font-semibold text-[#1C1917] shadow-2xs transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${buttonHover}`}
                 >
                   <span dangerouslySetInnerHTML={{ __html: btn.displayHtml }} />
                 </button>
@@ -272,7 +272,7 @@ export function MathToolbar({
         ))}
       </div>
 
-      <p className="mt-2.5 border-t border-slate-200 pt-2 text-xs text-slate-700">
+      <p className="mt-2.5 border-t border-[#E5E0D5] pt-2 text-xs text-[#57534E]">
         <BilingualText
           mode="inline"
           en={UI_TEXT.mathToolbar.hint.en}

@@ -207,14 +207,14 @@ export function Tab1FieldDataForm({
 
   const saveBadgeStyle =
     effectiveSaveStatus === "saved"
-      ? "border-emerald-400 bg-emerald-50 text-emerald-950"
+      ? "border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]"
       : effectiveSaveStatus === "saving"
-        ? "border-sky-400 bg-sky-50 text-sky-950"
+        ? "border-[#D0C8B8] bg-[#F7F5F0] text-[#1C1917]"
         : effectiveSaveStatus === "error"
-          ? "border-red-400 bg-red-50 text-red-950"
+          ? "border-[#FCA5A5] bg-[#FEF2F2] text-[#7F1D1D]"
           : effectiveSaveStatus === "locked" || effectiveSaveStatus === "local"
-            ? "border-amber-400 bg-amber-50 text-amber-950"
-            : "border-slate-300 bg-slate-100 text-slate-800";
+            ? "border-[#FCD34D] bg-[#FFFBEB] text-[#78350F]"
+            : "border-[#E5E0D5] bg-[#EFECE4] text-[#1C1917]";
 
   const measurementRows: readonly {
     readonly key: "h0" | "bc" | "beta" | "alpha";
@@ -261,12 +261,12 @@ export function Tab1FieldDataForm({
   ];
 
   return (
-    <section className="overflow-hidden rounded-2xl border-2 border-slate-300 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-2xl border-2 border-[#E5E0D5] bg-white shadow-sm">
       <div className={`h-1.5 w-full ${theme.accentBar}`} />
 
       <div className="space-y-5 p-5 sm:p-6">
         {/* Section Header */}
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E0D5] pb-4">
           <div className="flex items-start gap-3">
             <span
               className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconText}`}
@@ -287,7 +287,7 @@ export function Tab1FieldDataForm({
                 en={UI_TEXT.tab1.subheading.en}
                 vi={UI_TEXT.tab1.subheading.vi}
                 className="text-xs sm:text-sm"
-                enClassName="font-medium text-slate-700"
+                enClassName="font-medium text-[#57534E]"
               />
             </div>
           </div>
@@ -295,8 +295,8 @@ export function Tab1FieldDataForm({
           <div className="flex flex-wrap items-center gap-2">
             {/* Valid/Complete Indicator */}
             {isCompleteValid ? (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-950">
-                <CheckCircleIcon className="h-4 w-4 text-emerald-700" />
+              <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#86EFAC] bg-[#F0FDF4] px-2.5 py-1 text-xs font-bold text-[#14532D]">
+                <CheckCircleIcon className="h-4 w-4 text-[#15803D]" />
                 <BilingualText
                   mode="inline"
                   en={UI_TEXT.tab1.validComplete.en}
@@ -305,7 +305,7 @@ export function Tab1FieldDataForm({
                 />
               </span>
             ) : (
-              <span className="inline-flex items-center rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs text-slate-700">
+              <span className="inline-flex items-center rounded-lg border border-[#E5E0D5] bg-[#EFECE4] px-2.5 py-1 text-xs text-[#57534E]">
                 <BilingualText
                   mode="inline"
                   en={UI_TEXT.tab1.incompleteBadge.en}
@@ -344,9 +344,9 @@ export function Tab1FieldDataForm({
         {alphaOrderError ? (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-xl border-2 border-red-400 bg-red-50 p-3.5 text-red-950"
+            className="flex items-start gap-3 rounded-xl border-2 border-[#FCA5A5] bg-[#FEF2F2] p-3.5 text-[#7F1D1D]"
           >
-            <AlertTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+            <AlertTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C]" />
             <BilingualText
               en={alphaOrderError.en}
               vi={alphaOrderError.vi}
@@ -370,10 +370,10 @@ export function Tab1FieldDataForm({
                 key={row.key}
                 className={`rounded-2xl border-2 p-4 transition ${
                   hasError
-                    ? "border-red-400 bg-red-50/40"
+                    ? "border-[#FCA5A5] bg-[#FEF2F2]/40"
                     : isReadOnly
-                      ? "border-slate-300 bg-slate-50"
-                      : "border-slate-200 bg-slate-50/60 hover:border-slate-300"
+                      ? "border-[#E5E0D5] bg-[#F7F5F0]"
+                      : "border-[#E5E0D5] bg-[#F7F5F0]/60 hover:border-[#E5E0D5]"
                 }`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -391,10 +391,10 @@ export function Tab1FieldDataForm({
                         en={row.label.en}
                         vi={row.label.vi}
                         className="text-sm sm:text-base"
-                        enClassName="font-bold text-slate-950"
+                        enClassName="font-bold text-[#1C1917]"
                       />
                       {row.extraNote ? (
-                        <p className="inline-block rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs">
+                        <p className="inline-block rounded-md border border-[#FCD34D] bg-[#FFFBEB] px-2 py-0.5 text-xs">
                           <BilingualText
                             mode="inline"
                             en={row.extraNote.en}
@@ -421,13 +421,13 @@ export function Tab1FieldDataForm({
                       }
                       className={`min-w-0 flex-1 rounded-xl border-2 px-3.5 py-2.5 text-right font-mono text-xl font-extrabold focus:outline-none ${
                         isReadOnly
-                          ? "cursor-not-allowed border-slate-300 bg-slate-100 text-slate-800"
+                          ? "cursor-not-allowed border-[#E5E0D5] bg-[#EFECE4] text-[#1C1917]"
                           : hasError
-                            ? "border-red-500 bg-white text-red-950 focus:ring-2 focus:ring-red-400/30"
-                            : "border-slate-300 bg-white text-slate-950 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/20"
+                            ? "border-[#B91C1C] bg-white text-[#7F1D1D] focus:ring-2 focus:ring-[#FCA5A5]/30"
+                            : "border-[#E5E0D5] bg-white text-[#1C1917] focus:border-[#1C1917] focus:ring-2 focus:ring-[#1C1917]/20"
                       }`}
                     />
-                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-slate-300 bg-white font-mono text-base font-extrabold text-slate-900">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#E5E0D5] bg-white font-mono text-base font-extrabold text-[#1C1917]">
                       {row.unit}
                     </span>
                   </div>
@@ -470,8 +470,8 @@ export function Tab1FieldDataForm({
             onChange={(event) => updateField("note", event.target.value)}
             className={`w-full rounded-xl border-2 px-4 py-3 text-sm sm:text-base focus:outline-none ${
               isReadOnly
-                ? "cursor-not-allowed border-slate-300 bg-slate-100 text-slate-800"
-                : "border-slate-300 bg-white text-slate-950 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/20"
+                ? "cursor-not-allowed border-[#E5E0D5] bg-[#EFECE4] text-[#1C1917]"
+                : "border-[#E5E0D5] bg-white text-[#1C1917] focus:border-[#1C1917] focus:ring-2 focus:ring-[#1C1917]/20"
             }`}
           />
         </div>

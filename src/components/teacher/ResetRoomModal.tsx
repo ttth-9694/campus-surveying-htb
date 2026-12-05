@@ -46,7 +46,7 @@ export function ResetRoomModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/60 p-4 backdrop-blur-xs"
       onClick={() => {
         if (!isResetting) {
           onClose();
@@ -58,20 +58,20 @@ export function ResetRoomModal({
         aria-modal="true"
         aria-labelledby="reset-room-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg overflow-hidden rounded-2xl border-2 border-red-300 bg-white shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border-2 border-[#FCA5A5] bg-white shadow-2xl"
       >
-        <div className="h-2 w-full bg-red-700" />
+        <div className="h-2 w-full bg-[#B91C1C]" />
 
         <div className="space-y-4 p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-700">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#B91C1C]">
                 <AlertTriangleIcon className="h-5 w-5" />
               </span>
               <div>
                 <h2
                   id="reset-room-title"
-                  className="text-lg font-extrabold text-slate-900"
+                  className="text-lg font-extrabold text-[#1C1917]"
                 >
                   <BilingualText
                     en={UI_TEXT.resetRoomModal.title.en}
@@ -81,8 +81,8 @@ export function ResetRoomModal({
                 </h2>
                 <BilingualText
                   className="mt-1"
-                  enClassName="text-xs font-medium text-slate-600"
-                  viClassName="text-[11px] italic text-slate-500"
+                  enClassName="text-xs font-medium text-[#57534E]"
+                  viClassName="text-[11px] italic text-[#57534E]"
                   en={UI_TEXT.resetRoomModal.subtitle.en}
                   vi={UI_TEXT.resetRoomModal.subtitle.vi}
                 />
@@ -97,22 +97,22 @@ export function ResetRoomModal({
                 UI_TEXT.resetRoomModal.cancelBtn.en,
                 UI_TEXT.resetRoomModal.cancelBtn.vi
               )}
-              className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+              className="rounded-lg border border-[#E5E0D5] p-2 text-[#57534E] transition hover:bg-[#EFECE4] hover:text-[#1C1917] disabled:opacity-50"
             >
               <CloseIcon className="h-4 w-4" />
             </button>
           </div>
 
-          <ul className="space-y-2 rounded-xl border border-red-200 bg-red-50/70 p-4">
+          <ul className="space-y-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2]/70 p-4">
             {UI_TEXT.resetRoomModal.warningItems.map((item) => (
               <li key={item.en} className="flex items-start gap-2 text-xs">
                 <span
                   aria-hidden="true"
-                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600"
+                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B91C1C]"
                 />
                 <BilingualText
-                  enClassName="font-semibold text-slate-800"
-                  viClassName="text-[11px] italic text-slate-600"
+                  enClassName="font-semibold text-[#1C1917]"
+                  viClassName="text-[11px] italic text-[#57534E]"
                   en={item.en}
                   vi={item.vi}
                 />
@@ -121,18 +121,18 @@ export function ResetRoomModal({
           </ul>
 
           <BilingualText
-            enClassName="text-xs font-bold text-red-700"
-            viClassName="text-[11px] italic text-red-600"
+            enClassName="text-xs font-bold text-[#B91C1C]"
+            viClassName="text-[11px] italic text-[#B91C1C]"
             en={UI_TEXT.resetRoomModal.irreversible.en}
             vi={UI_TEXT.resetRoomModal.irreversible.vi}
           />
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E5E0D5] pt-4">
             <button
               type="button"
               disabled={isResetting}
               onClick={onClose}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 disabled:opacity-50"
+              className="rounded-xl border border-[#E5E0D5] bg-white px-4 py-2 text-xs font-semibold text-[#1C1917] transition hover:bg-[#EFECE4] disabled:opacity-50"
             >
               <BilingualText
                 mode="inline"
@@ -145,7 +145,7 @@ export function ResetRoomModal({
               type="button"
               disabled={isResetting}
               onClick={onConfirm}
-              className="inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-red-800 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#B91C1C] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#991B1B] disabled:opacity-60"
             >
               <TrashIcon className="h-4 w-4 shrink-0" />
               <BilingualText

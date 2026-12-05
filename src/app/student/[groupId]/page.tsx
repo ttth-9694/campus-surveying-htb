@@ -74,7 +74,7 @@ function formatClockTime(timestampMs: number): string {
 function SessionCheckingCard({ isReady }: { readonly isReady: boolean }) {
   return (
     <div className="bg-survey-grid flex min-h-screen items-center justify-center p-4">
-      <div className="rounded-2xl border-2 border-slate-300 bg-white px-6 py-5 text-center shadow-sm">
+      <div className="rounded-2xl border-2 border-[#E5E0D5] bg-white px-6 py-5 text-center shadow-sm">
         <BilingualText
           en={
             !isReady
@@ -513,8 +513,8 @@ function StudentGroupContent() {
 
   const glowClass =
     validGroup.project === "flagpole"
-      ? "winner-glow-red ring-2 ring-red-500 shadow-lg shadow-red-200/70"
-      : "winner-glow-amber ring-2 ring-amber-500 shadow-lg shadow-amber-200/80";
+      ? "winner-glow-red ring-2 ring-[#B91C1C] shadow-[0_10px_26px_-6px_rgba(185,28,28,0.22)]"
+      : "winner-glow-amber ring-2 ring-[#B45309] shadow-[0_10px_26px_-6px_rgba(180,83,9,0.24)]";
 
   const submitDisabled =
     effectiveReadOnly || !canSync || isSubmitting;
@@ -559,23 +559,23 @@ function StudentGroupContent() {
     Number(liveProgress.tab3Done);
 
   const progressFillColor =
-    validGroup.project === "flagpole" ? "bg-red-600" : "bg-amber-500";
+    validGroup.project === "flagpole" ? "bg-[#B91C1C]" : "bg-[#B45309]";
 
   const activeStepCircleClass =
     validGroup.project === "flagpole"
-      ? "bg-red-600 text-white border-red-600"
-      : "bg-amber-600 text-white border-amber-600";
+      ? "bg-[#B91C1C] text-white border-[#B91C1C]"
+      : "bg-[#B45309] text-white border-[#B45309]";
 
   const activeTabBorder =
     validGroup.project === "flagpole"
-      ? "border-b-red-600 bg-white text-red-900"
-      : "border-b-amber-500 bg-white text-amber-950";
+      ? "border-b-[#B91C1C] bg-white text-[#7F1D1D]"
+      : "border-b-[#B45309] bg-white text-[#78350F]";
 
   return (
     <div className="bg-survey-grid flex min-h-screen flex-col">
       <div className={`h-1.5 w-full ${project.theme.accentBar}`} />
 
-      <header className="border-b-2 border-slate-300 bg-white shadow-xs">
+      <header className="border-b-2 border-[#E5E0D5] bg-white shadow-xs">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             <LanguageSwitcher />
@@ -610,7 +610,7 @@ function StudentGroupContent() {
                   mode="inline"
                   en={UI_TEXT.studentPage.title.en}
                   vi={UI_TEXT.studentPage.title.vi}
-                  className="text-xs text-slate-700"
+                  className="text-xs text-[#57534E]"
                 />
               </div>
             </div>
@@ -624,7 +624,7 @@ function StudentGroupContent() {
               type="button"
               disabled={submitDisabled}
               onClick={() => setShowSubmitModal(true)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold text-white shadow-xs transition disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 ${project.theme.buttonBg}`}
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold text-white shadow-xs transition disabled:cursor-not-allowed disabled:bg-[#E5E0D5] disabled:text-[#57534E] ${project.theme.buttonBg}`}
             >
               <SendIcon className="h-4 w-4 shrink-0" />
               <BilingualText
@@ -647,7 +647,7 @@ function StudentGroupContent() {
             <button
               type="button"
               onClick={() => void handleSignOut()}
-              className="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 transition hover:border-red-400 hover:bg-red-50 hover:text-red-950"
+              className="inline-flex items-center gap-2 rounded-lg border-2 border-[#E5E0D5] bg-white px-3 py-2 text-xs text-[#1C1917] transition hover:border-[#FCA5A5] hover:bg-[#FEF2F2] hover:text-[#7F1D1D]"
             >
               <SignOutIcon className="h-4 w-4 shrink-0" />
               <BilingualText
@@ -671,9 +671,9 @@ function StudentGroupContent() {
         {error && !isReconnecting ? (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-xl border-2 border-red-400 bg-red-50 p-4 text-red-950"
+            className="flex items-start gap-3 rounded-xl border-2 border-[#FCA5A5] bg-[#FEF2F2] p-4 text-[#7F1D1D]"
           >
-            <AlertTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+            <AlertTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C]" />
             <div className="space-y-1">
               <BilingualText
                 en={UI_TEXT.studentSync.syncErrorTitle.en}
@@ -681,7 +681,7 @@ function StudentGroupContent() {
                 tone="danger"
                 className="text-sm"
               />
-              <p className="font-mono text-xs text-red-900">{error}</p>
+              <p className="font-mono text-xs text-[#7F1D1D]">{error}</p>
             </div>
           </div>
         ) : null}
@@ -690,9 +690,9 @@ function StudentGroupContent() {
         {connectionStatus === "connected" && !sessionExists ? (
           <aside
             role="status"
-            className="flex items-start gap-3 rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-xs"
+            className="flex items-start gap-3 rounded-2xl border-2 border-[#E5E0D5] bg-white p-4 shadow-xs"
           >
-            <ClockIcon className="mt-0.5 h-5 w-5 shrink-0 text-slate-700" />
+            <ClockIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#57534E]" />
             <div className="space-y-1">
               <BilingualText
                 as="h2"
@@ -705,7 +705,7 @@ function StudentGroupContent() {
                 en={UI_TEXT.studentSync.waitingRoomBody.en}
                 vi={UI_TEXT.studentSync.waitingRoomBody.vi}
                 className="text-xs sm:text-sm"
-                enClassName="font-medium text-slate-700"
+                enClassName="font-medium text-[#57534E]"
               />
             </div>
           </aside>
@@ -715,9 +715,9 @@ function StudentGroupContent() {
         {isWaitingStart && !isSubmitted ? (
           <div
             role="status"
-            className="flex items-start gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50/90 p-4 text-amber-950 shadow-sm sm:p-5"
+            className="flex items-start gap-3 rounded-2xl border-2 border-[#FCD34D] bg-[#FFFBEB]/90 p-4 text-[#78350F] shadow-sm sm:p-5"
           >
-            <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-200 text-amber-950">
+            <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDE68A] text-[#78350F]">
               <LockIcon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1 space-y-1.5">
@@ -726,9 +726,9 @@ function StudentGroupContent() {
                   en={UI_TEXT.studentSync.waitingStartTitle.en}
                   vi={UI_TEXT.studentSync.waitingStartTitle.vi}
                   className="text-sm sm:text-base"
-                  enClassName="font-extrabold text-amber-950"
+                  enClassName="font-extrabold text-[#78350F]"
                 />
-                <span className="rounded-md border border-amber-400 bg-white px-2.5 py-0.5 text-xs font-bold text-amber-950">
+                <span className="rounded-md border border-[#FCD34D] bg-white px-2.5 py-0.5 text-xs font-bold text-[#78350F]">
                   <BilingualText
                     mode="inline"
                     en={UI_TEXT.sync.readOnlyBadge.en}
@@ -740,7 +740,7 @@ function StudentGroupContent() {
                 en={UI_TEXT.studentSync.waitingStartBody.en}
                 vi={UI_TEXT.studentSync.waitingStartBody.vi}
                 className="text-xs sm:text-sm"
-                enClassName="font-medium text-amber-900"
+                enClassName="font-medium text-[#78350F]"
               />
             </div>
           </div>
@@ -750,9 +750,9 @@ function StudentGroupContent() {
         {isStopped && !isSubmitted ? (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-2xl border-2 border-amber-500 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5"
+            className="flex items-start gap-3 rounded-2xl border-2 border-[#B45309] bg-[#FFFBEB] p-4 text-[#78350F] shadow-sm sm:p-5"
           >
-            <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-200 text-amber-950">
+            <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDE68A] text-[#78350F]">
               <LockIcon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1 space-y-1">
@@ -761,14 +761,14 @@ function StudentGroupContent() {
                 vi={UI_TEXT.studentSync.sessionStoppedBanner.vi}
                 tone="amber"
                 className="text-sm sm:text-base"
-                enClassName="font-extrabold text-amber-950"
+                enClassName="font-extrabold text-[#78350F]"
               />
               <BilingualText
                 en={UI_TEXT.studentSync.sessionStoppedHint.en}
                 vi={UI_TEXT.studentSync.sessionStoppedHint.vi}
                 tone="amber"
                 className="text-xs sm:text-sm"
-                enClassName="font-medium text-amber-900"
+                enClassName="font-medium text-[#78350F]"
               />
             </div>
           </div>
@@ -801,8 +801,8 @@ function StudentGroupContent() {
               />
               <div className="flex flex-wrap items-center gap-2">
                 {isFirstSubmitted ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-amber-400 bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-950">
-                    <TrophyIcon className="h-3.5 w-3.5 text-amber-700" />
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#FCD34D] bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-bold text-[#78350F]">
+                    <TrophyIcon className="h-3.5 w-3.5 text-[#B45309]" />
                     <BilingualText
                       mode="inline"
                       en={UI_TEXT.sync.firstSubmitted.en}
@@ -822,12 +822,12 @@ function StudentGroupContent() {
                   />
                 </span>
                 {group.submittedAt !== null ? (
-                  <span className="rounded-md border border-slate-300 bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-slate-900">
+                  <span className="rounded-md border border-[#E5E0D5] bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-[#1C1917]">
                     {formatClockTime(group.submittedAt)}
                   </span>
                 ) : null}
                 {group.elapsedSec !== null ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-900">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-white px-2.5 py-0.5 text-xs font-bold text-[#1C1917]">
                     <BilingualText
                       mode="inline"
                       en={UI_TEXT.teacherModes.totalTimeLabel.en}
@@ -849,10 +849,10 @@ function StudentGroupContent() {
             role="status"
             className={`rounded-xl border-2 p-3.5 text-sm ${
               submitFeedback.kind === "success"
-                ? "border-emerald-400 bg-emerald-50 text-emerald-950"
+                ? "border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]"
                 : submitFeedback.kind === "warning"
-                  ? "border-amber-400 bg-amber-50 text-amber-950"
-                  : "border-red-400 bg-red-50 text-red-950"
+                  ? "border-[#FCD34D] bg-[#FFFBEB] text-[#78350F]"
+                  : "border-[#FCA5A5] bg-[#FEF2F2] text-[#7F1D1D]"
             }`}
           >
             <BilingualText
@@ -870,14 +870,14 @@ function StudentGroupContent() {
         ) : null}
 
         {/* Unified Step 1 – Step 2 – Step 3 Bar + Integrated Progress Bar */}
-        <div className="overflow-hidden rounded-2xl border-2 border-slate-300 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-2xl border-2 border-[#E5E0D5] bg-white shadow-xs">
           <div
             role="tablist"
             aria-label={t(
               "Student worksheet steps",
               "Các bước thực hành của tổ"
             )}
-            className="grid grid-cols-1 bg-slate-100 sm:grid-cols-3"
+            className="grid grid-cols-1 bg-[#EFECE4] sm:grid-cols-3"
           >
             {steps.map((step, index) => {
               const Icon = step.icon;
@@ -894,23 +894,23 @@ function StudentGroupContent() {
                   onClick={() => setActiveTab(step.id)}
                   className={`flex items-center justify-between gap-2.5 border-b-4 px-4 py-2.5 text-left transition ${
                     index > 0
-                      ? "border-t border-slate-300 sm:border-t-0 sm:border-l"
+                      ? "border-t border-[#E5E0D5] sm:border-t-0 sm:border-l"
                       : ""
                   } ${
                     isSelected
                       ? activeTabBorder
-                      : "border-b-transparent bg-slate-50 text-slate-700 hover:bg-slate-100"
+                      : "border-b-transparent bg-[#F7F5F0] text-[#57534E] hover:bg-[#EFECE4]"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {step.done ? (
-                      <CheckCircleIcon className="h-6 w-6 shrink-0 text-emerald-600" />
+                      <CheckCircleIcon className="h-6 w-6 shrink-0 text-[#15803D]" />
                     ) : (
                       <span
                         className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-extrabold ${
                           isSelected
                             ? activeStepCircleClass
-                            : "border-slate-400 bg-white text-slate-700"
+                            : "border-[#D0C8B8] bg-white text-[#57534E]"
                         }`}
                       >
                         {step.stepNum}
@@ -937,15 +937,15 @@ function StudentGroupContent() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-1.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0D5] bg-[#F7F5F0] px-4 py-1.5 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <BilingualText
                 mode="inline"
                 en={UI_TEXT.sync.progress.en}
                 vi={UI_TEXT.sync.progress.vi}
               />
-              <span className="text-slate-400">·</span>
-              <span className="text-slate-700">
+              <span className="text-[#78716C]">·</span>
+              <span className="text-[#57534E]">
                 <BilingualText
                   mode="inline"
                   en={`${UI_TEXT.studentTabs.stepsCompletedLabel.en}: ${completedStepsCount}/3`}
@@ -954,7 +954,7 @@ function StudentGroupContent() {
               </span>
             </div>
 
-            <span className="font-mono text-sm font-extrabold text-slate-950">
+            <span className="font-mono text-sm font-extrabold text-[#1C1917]">
               {liveProgress.percent}%
             </span>
           </div>
@@ -964,7 +964,7 @@ function StudentGroupContent() {
             aria-valuenow={liveProgress.percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2 w-full bg-slate-200"
+            className="h-2 w-full bg-[#E5E0D5]"
           >
             <div
               className={`h-full transition-all duration-300 ${progressFillColor}`}
