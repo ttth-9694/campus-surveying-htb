@@ -1,0 +1,1057 @@
+"use client";
+
+import { useParams, useRouter } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { BilingualText } from "@/components/BilingualText";
+import { ConnectionBadge } from "@/components/ConnectionBadge";
+import { FirebaseConfigNotice } from "@/components/FirebaseConfigNotice";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { NetworkStatusBanner } from "@/components/NetworkStatusBanner";
+import { useLanguage } from "@/contexts/LanguageContext";
+import {
+  AlertTriangleIcon,
+  BuildingIcon,
+  CalculatorIcon,
+  CheckCircleIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  CompassIcon,
+  FlagpoleIcon,
+  LockIcon,
+  SendIcon,
+  SignOutIcon,
+  TrophyIcon,
+} from "@/components/ProjectIcons";
+import { SubmitConfirmModal } from "@/components/student/SubmitConfirmModal";
+import { Tab1FieldDataForm } from "@/components/student/Tab1FieldData";
+import { Tab2GeometryCanvas } from "@/components/student/Tab2GeometryCanvas";
+import { Tab3SolutionForm } from "@/components/student/Tab3Solution";
+import {
+  formatDurationMMSS,
+  isTransientNetworkError,
+  useOnlineStatus,
+  useStudentGroupSession,
+} from "@/hooks/useSessionSync";
+import {
+  DEFAULT_ROOM_CODE,
+  GROUPS_BY_ID,
+  PROJECTS,
+  isValidGroupId,
+  safeDecodeParam,
+} from "@/lib/constants";
+import {
+  clearGroupDraft,
+  clearGroupDraftTab,
+  loadGroupDraft,
+  saveGroupDraftPatch,
+  useStoredGroupDraft,
+} from "@/lib/draftStorage";
+import { UI_TEXT, type BilingualString } from "@/lib/i18n";
+import { clearSession, useAuthSession } from "@/lib/session";
+import {
+  computeGroupProgress,
+  updateGroupTab1,
+  updateGroupTab2,
+  updateGroupTab3,
+} from "@/lib/sessionService";
+import type {
+  ConnectionStatus,
+  Tab1FieldData,
+  Tab2DrawingData,
+  Tab3SolutionData,
+} from "@/types/surveying";
+
+type StudentTabId = "tab1" | "tab2" | "tab3";
+
+function formatClockTime(timestampMs: number): string {
+  return new Date(timestampMs).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
+function SessionCheckingCard({ isReady }: { readonly isReady: boolean }) {
+  return (
+    <div className="bg-survey-grid flex min-h-screen items-center justify-center p-4">
+      <div className="rounded-2xl border-2 border-slate-300 bg-white px-6 py-5 text-center shadow-sm">
+        <BilingualText
+          en={
+            !isReady
+              ? UI_TEXT.common.verifyingSession.en
+              : UI_TEXT.common.redirecting.en
+          }
+          vi={
+            !isReady
+              ? UI_TEXT.common.verifyingSession.vi
+              : UI_TEXT.common.redirecting.vi
+          }
+          className="items-center text-base"
+        />
+      </div>
+    </div>
+  );
+}
+
+function StudentGroupContent() {
+  const router = useRouter();
+  const params = useParams();
+  const roomCode = DEFAULT_ROOM_CODE;
+  const groupIdParam = safeDecodeParam(params.groupId).toLowerCase();
+
+  const { session: authSession, isReady } = useAuthSession();
+  const { t } = useLanguage();
+
+  const [activeTab, setActiveTab] = useState<StudentTabId>("tab1");
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [overrides, setOverrides] = useState<{
+    readonly resetAt: number | null;
+    readonly tab1: Tab1FieldData | null;
+    readonly tab2: Tab2DrawingData | null;
+    readonly tab3: Tab3SolutionData | null;
+  }>({ resetAt: null, tab1: null, tab2: null, tab3: null });
+  const [submitFeedback, setSubmitFeedback] = useState<{
+    readonly kind: "success" | "warning" | "error";
+    readonly text: BilingualString;
+  } | null>(null);
+
+  const flushTab1Ref = useRef<(() => Promise<void>) | null>(null);
+  const flushTab2Ref = useRef<(() => Promise<void>) | null>(null);
+  const flushTab3Ref = useRef<(() => Promise<void>) | null>(null);
+  const syncingDraftAtRef = useRef<number | null>(null);
+
+  const registerFlushTab1 = useCallback((fn: () => Promise<void>) => {
+    flushTab1Ref.current = fn;
+  }, []);
+
+  const registerFlushTab2 = useCallback((fn: () => Promise<void>) => {
+    flushTab2Ref.current = fn;
+  }, []);
+
+  const registerFlushTab3 = useCallback((fn: () => Promise<void>) => {
+    flushTab3Ref.current = fn;
+  }, []);
+
+  const validGroup = isValidGroupId(groupIdParam)
+    ? GROUPS_BY_ID[groupIdParam]
+    : null;
+
+  const isAuthorized =
+    validGroup !== null &&
+    authSession !== null &&
+    authSession.role === "student" &&
+    authSession.groupId === validGroup.id;
+
+  useEffect(() => {
+    if (isReady && !isAuthorized) {
+      router.replace("/");
+    }
+  }, [isReady, isAuthorized, router]);
+
+  const {
+    session,
+    group,
+    sessionExists,
+    connectionStatus,
+    error,
+    isStopped,
+    isWaitingStart,
+    isSubmitted,
+    isFirstSubmitted,
+    isReadOnly,
+    isSubmitting,
+    markOffline,
+    submitReport,
+  } = useStudentGroupSession(roomCode, validGroup?.id ?? null, isAuthorized);
+
+  const isOnline = useOnlineStatus();
+  const storedDraft = useStoredGroupDraft(roomCode, validGroup?.id ?? null);
+
+  const activeGroupId = validGroup?.id ?? null;
+  const sessionResetAt = session?.lastResetAt ?? null;
+  const isDraftStaleByReset =
+    storedDraft !== null &&
+    sessionResetAt !== null &&
+    storedDraft.savedAt <= sessionResetAt;
+  const effectiveReadOnly =
+    isReadOnly || (connectionStatus === "connecting" && storedDraft === null);
+  const activeDraft =
+    effectiveReadOnly || isDraftStaleByReset ? null : storedDraft;
+  const canSyncForEffect =
+    isOnline && connectionStatus === "connected" && sessionExists;
+
+  useEffect(() => {
+    if (!activeGroupId || storedDraft === null || !sessionExists) {
+      return;
+    }
+    if (isReadOnly || isDraftStaleByReset) {
+      clearGroupDraft(roomCode, activeGroupId);
+    }
+  }, [
+    activeGroupId,
+    isDraftStaleByReset,
+    isReadOnly,
+    roomCode,
+    sessionExists,
+    storedDraft,
+  ]);
+
+  useEffect(() => {
+    if (!canSyncForEffect) {
+      syncingDraftAtRef.current = null;
+      return;
+    }
+    if (isReadOnly || !activeGroupId) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void (async () => {
+      // 1. Flush any in-memory debounced edits made while offline (without reload)
+      await Promise.all([
+        flushTab1Ref.current?.().catch(() => undefined),
+        flushTab2Ref.current?.().catch(() => undefined),
+        flushTab3Ref.current?.().catch(() => undefined),
+      ]);
+
+      if (cancelled) {
+        return;
+      }
+
+      // 2. Upload any remaining localStorage backup restored across F5 reload
+      const remaining = loadGroupDraft(roomCode, activeGroupId);
+      if (
+        !remaining ||
+        (sessionResetAt !== null && remaining.savedAt <= sessionResetAt) ||
+        syncingDraftAtRef.current === remaining.savedAt
+      ) {
+        return;
+      }
+
+      const targetSavedAt = remaining.savedAt;
+      syncingDraftAtRef.current = targetSavedAt;
+      let hadError = false;
+
+      const isStillSameDraft = () =>
+        loadGroupDraft(roomCode, activeGroupId)?.savedAt === targetSavedAt;
+
+      if (remaining.tab1Data && !cancelled) {
+        const res = await updateGroupTab1(
+          roomCode,
+          activeGroupId,
+          remaining.tab1Data
+        );
+        if (res.ok) {
+          if (isStillSameDraft()) {
+            clearGroupDraftTab(roomCode, activeGroupId, "tab1Data");
+          }
+        } else if (res.reason === "locked") {
+          clearGroupDraft(roomCode, activeGroupId);
+          return;
+        } else {
+          hadError = true;
+        }
+      }
+
+      if (remaining.tab2Drawing && !cancelled) {
+        const res = await updateGroupTab2(
+          roomCode,
+          activeGroupId,
+          remaining.tab2Drawing
+        );
+        if (res.ok) {
+          if (isStillSameDraft()) {
+            clearGroupDraftTab(roomCode, activeGroupId, "tab2Drawing");
+          }
+        } else if (res.reason === "locked") {
+          clearGroupDraft(roomCode, activeGroupId);
+          return;
+        } else {
+          hadError = true;
+        }
+      }
+
+      if (remaining.tab3Solution && !cancelled) {
+        const res = await updateGroupTab3(
+          roomCode,
+          activeGroupId,
+          remaining.tab3Solution
+        );
+        if (res.ok) {
+          if (isStillSameDraft()) {
+            clearGroupDraftTab(roomCode, activeGroupId, "tab3Solution");
+          }
+        } else if (res.reason === "locked") {
+          clearGroupDraft(roomCode, activeGroupId);
+          return;
+        } else {
+          hadError = true;
+        }
+      }
+
+      if (hadError && syncingDraftAtRef.current === targetSavedAt) {
+        syncingDraftAtRef.current = null;
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeGroupId,
+    canSyncForEffect,
+    isReadOnly,
+    roomCode,
+    sessionResetAt,
+  ]);
+
+  const handleTab1DraftChange = useCallback(
+    (draft: Tab1FieldData) => {
+      setOverrides((prev) => ({
+        resetAt: sessionResetAt,
+        tab1: draft,
+        tab2: prev.resetAt === sessionResetAt ? prev.tab2 : null,
+        tab3: prev.resetAt === sessionResetAt ? prev.tab3 : null,
+      }));
+      if (activeGroupId) {
+        saveGroupDraftPatch(roomCode, activeGroupId, { tab1Data: draft });
+      }
+    },
+    [activeGroupId, roomCode, sessionResetAt, setOverrides]
+  );
+
+  const handleTab2DraftChange = useCallback(
+    (draft: Tab2DrawingData) => {
+      setOverrides((prev) => ({
+        resetAt: sessionResetAt,
+        tab1: prev.resetAt === sessionResetAt ? prev.tab1 : null,
+        tab2: draft,
+        tab3: prev.resetAt === sessionResetAt ? prev.tab3 : null,
+      }));
+      if (activeGroupId) {
+        saveGroupDraftPatch(roomCode, activeGroupId, { tab2Drawing: draft });
+      }
+    },
+    [activeGroupId, roomCode, sessionResetAt, setOverrides]
+  );
+
+  const handleTab3DraftChange = useCallback(
+    (draft: Tab3SolutionData) => {
+      setOverrides((prev) => ({
+        resetAt: sessionResetAt,
+        tab1: prev.resetAt === sessionResetAt ? prev.tab1 : null,
+        tab2: prev.resetAt === sessionResetAt ? prev.tab2 : null,
+        tab3: draft,
+      }));
+      if (activeGroupId) {
+        saveGroupDraftPatch(roomCode, activeGroupId, { tab3Solution: draft });
+      }
+    },
+    [activeGroupId, roomCode, sessionResetAt, setOverrides]
+  );
+
+  const handleTab1Synced = useCallback(() => {
+    setOverrides((prev) =>
+      prev.resetAt === sessionResetAt ? { ...prev, tab1: null } : prev
+    );
+    if (activeGroupId) {
+      clearGroupDraftTab(roomCode, activeGroupId, "tab1Data");
+    }
+  }, [activeGroupId, roomCode, sessionResetAt, setOverrides]);
+
+  const handleTab2Synced = useCallback(() => {
+    setOverrides((prev) =>
+      prev.resetAt === sessionResetAt ? { ...prev, tab2: null } : prev
+    );
+    if (activeGroupId) {
+      clearGroupDraftTab(roomCode, activeGroupId, "tab2Drawing");
+    }
+  }, [activeGroupId, roomCode, sessionResetAt, setOverrides]);
+
+  const handleTab3Synced = useCallback(() => {
+    setOverrides((prev) =>
+      prev.resetAt === sessionResetAt ? { ...prev, tab3: null } : prev
+    );
+    if (activeGroupId) {
+      clearGroupDraftTab(roomCode, activeGroupId, "tab3Solution");
+    }
+  }, [activeGroupId, roomCode, sessionResetAt, setOverrides]);
+
+  async function handleSignOut() {
+    await Promise.all([
+      flushTab1Ref.current?.().catch(() => undefined),
+      flushTab2Ref.current?.().catch(() => undefined),
+      flushTab3Ref.current?.().catch(() => undefined),
+    ]);
+    await markOffline();
+    clearSession();
+    router.replace("/");
+  }
+
+  async function handleConfirmSubmit() {
+    setSubmitFeedback(null);
+    await Promise.all([
+      flushTab1Ref.current?.(),
+      flushTab2Ref.current?.(),
+      flushTab3Ref.current?.(),
+    ]);
+
+    const result = await submitReport();
+    setShowSubmitModal(false);
+
+    if (result.ok) {
+      if (validGroup) {
+        clearGroupDraft(roomCode, validGroup.id);
+      }
+      setSubmitFeedback({
+        kind: "success",
+        text: UI_TEXT.studentSync.submitSuccess,
+      });
+      return;
+    }
+
+    if (result.reason === "session_stopped") {
+      setSubmitFeedback({
+        kind: "warning",
+        text: UI_TEXT.studentSync.submitStoppedError,
+      });
+      return;
+    }
+
+    if (result.reason === "session_not_started") {
+      setSubmitFeedback({
+        kind: "warning",
+        text: UI_TEXT.studentSync.submitNotStartedError,
+      });
+      return;
+    }
+
+    if (result.reason === "already_submitted") {
+      if (validGroup) {
+        clearGroupDraft(roomCode, validGroup.id);
+      }
+      setSubmitFeedback({
+        kind: "warning",
+        text: UI_TEXT.studentSync.submitAlreadyDone,
+      });
+      return;
+    }
+
+    if (result.reason === "not_configured") {
+      setSubmitFeedback({
+        kind: "warning",
+        text: UI_TEXT.studentSync.submitNeedFirebase,
+      });
+      return;
+    }
+
+    if (!isOnline || isTransientNetworkError(result.message)) {
+      setSubmitFeedback({
+        kind: "warning",
+        text: UI_TEXT.networkBanner.title,
+      });
+      return;
+    }
+
+    setSubmitFeedback({
+      kind: "error",
+      text: {
+        en: result.message
+          ? `${UI_TEXT.studentSync.syncErrorTitle.en}: ${result.message}`
+          : UI_TEXT.studentSync.syncErrorTitle.en,
+        vi: result.message
+          ? `${UI_TEXT.studentSync.syncErrorTitle.vi}: ${result.message}`
+          : UI_TEXT.studentSync.syncErrorTitle.vi,
+      },
+    });
+  }
+
+  if (!isReady || !isAuthorized || !validGroup || !group) {
+    return <SessionCheckingCard isReady={isReady} />;
+  }
+
+  const project = PROJECTS[validGroup.project];
+  const ProjectIcon =
+    validGroup.project === "flagpole" ? FlagpoleIcon : BuildingIcon;
+  const isTransientError = error !== null && isTransientNetworkError(error);
+  const isReconnecting =
+    connectionStatus !== "unconfigured" && (!isOnline || isTransientError);
+  const badgeStatus: ConnectionStatus = isReconnecting
+    ? "reconnecting"
+    : connectionStatus;
+  const canSync = isOnline && connectionStatus === "connected" && sessionExists;
+
+  const matchedTab1Override =
+    overrides.resetAt === sessionResetAt ? overrides.tab1 : null;
+  const matchedTab2Override =
+    overrides.resetAt === sessionResetAt ? overrides.tab2 : null;
+  const matchedTab3Override =
+    overrides.resetAt === sessionResetAt ? overrides.tab3 : null;
+
+  const baseTab1Data = activeDraft?.tab1Data ?? group.tab1Data;
+  const baseTab2Data = activeDraft?.tab2Drawing ?? group.tab2Drawing;
+  const baseTab3Data = activeDraft?.tab3Solution ?? group.tab3Solution;
+
+  const effectiveTab1Data = effectiveReadOnly
+    ? group.tab1Data
+    : (matchedTab1Override ?? baseTab1Data);
+  const effectiveTab2Data = effectiveReadOnly
+    ? group.tab2Drawing
+    : (matchedTab2Override ?? baseTab2Data);
+  const effectiveTab3Data = effectiveReadOnly
+    ? group.tab3Solution
+    : (matchedTab3Override ?? baseTab3Data);
+
+  const resetInstanceKey = `${roomCode}-${validGroup.id}-${sessionResetAt ?? 0}`;
+
+  const liveProgress = computeGroupProgress(
+    effectiveTab1Data,
+    effectiveTab2Data,
+    effectiveTab3Data
+  );
+
+  const glowClass =
+    validGroup.project === "flagpole"
+      ? "winner-glow-red ring-2 ring-red-500 shadow-lg shadow-red-200/70"
+      : "winner-glow-amber ring-2 ring-amber-500 shadow-lg shadow-amber-200/80";
+
+  const submitDisabled =
+    effectiveReadOnly || !canSync || isSubmitting;
+
+  const steps: readonly {
+    readonly id: StudentTabId;
+    readonly stepNum: number;
+    readonly badge: BilingualString;
+    readonly name: BilingualString;
+    readonly done: boolean;
+    readonly icon: typeof ClipboardListIcon;
+  }[] = [
+    {
+      id: "tab1",
+      stepNum: 1,
+      badge: UI_TEXT.studentTabs.step1Badge,
+      name: UI_TEXT.studentTabs.step1Name,
+      done: liveProgress.tab1Done,
+      icon: ClipboardListIcon,
+    },
+    {
+      id: "tab2",
+      stepNum: 2,
+      badge: UI_TEXT.studentTabs.step2Badge,
+      name: UI_TEXT.studentTabs.step2Name,
+      done: liveProgress.tab2Done,
+      icon: CompassIcon,
+    },
+    {
+      id: "tab3",
+      stepNum: 3,
+      badge: UI_TEXT.studentTabs.step3Badge,
+      name: UI_TEXT.studentTabs.step3Name,
+      done: liveProgress.tab3Done,
+      icon: CalculatorIcon,
+    },
+  ];
+
+  const completedStepsCount =
+    Number(liveProgress.tab1Done) +
+    Number(liveProgress.tab2Done) +
+    Number(liveProgress.tab3Done);
+
+  const progressFillColor =
+    validGroup.project === "flagpole" ? "bg-red-600" : "bg-amber-500";
+
+  const activeStepCircleClass =
+    validGroup.project === "flagpole"
+      ? "bg-red-600 text-white border-red-600"
+      : "bg-amber-600 text-white border-amber-600";
+
+  const activeTabBorder =
+    validGroup.project === "flagpole"
+      ? "border-b-red-600 bg-white text-red-900"
+      : "border-b-amber-500 bg-white text-amber-950";
+
+  return (
+    <div className="bg-survey-grid flex min-h-screen flex-col">
+      <div className={`h-1.5 w-full ${project.theme.accentBar}`} />
+
+      <header className="border-b-2 border-slate-300 bg-white shadow-xs">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-3">
+            <LanguageSwitcher />
+            <div className="flex items-start gap-3">
+              <span
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${project.theme.iconBg} ${project.theme.iconText}`}
+              >
+                <ProjectIcon className="h-6 w-6" />
+              </span>
+              <div className="space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <BilingualText
+                    mode="inline"
+                    en={validGroup.name.en}
+                    vi={validGroup.name.vi}
+                    tone={project.theme.subtitleTone}
+                    className="text-base sm:text-lg"
+                    enClassName={`font-extrabold ${project.theme.headingText}`}
+                  />
+                  <span
+                    className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${project.theme.badgeBg}`}
+                  >
+                    <BilingualText
+                      mode="inline"
+                      en={`${project.label.en}: ${project.name.en}`}
+                      vi={`${project.label.vi}: ${project.name.vi}`}
+                      tone={project.theme.subtitleTone}
+                    />
+                  </span>
+                </div>
+                <BilingualText
+                  mode="inline"
+                  en={UI_TEXT.studentPage.title.en}
+                  vi={UI_TEXT.studentPage.title.vi}
+                  className="text-xs text-slate-700"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ConnectionBadge status={badgeStatus} />
+
+            {/* Submit Report Button */}
+            <button
+              type="button"
+              disabled={submitDisabled}
+              onClick={() => setShowSubmitModal(true)}
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold text-white shadow-xs transition disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 ${project.theme.buttonBg}`}
+            >
+              <SendIcon className="h-4 w-4 shrink-0" />
+              <BilingualText
+                en={
+                  isSubmitting
+                    ? UI_TEXT.studentSync.submittingBtn.en
+                    : UI_TEXT.studentTabs.submitBtn.en
+                }
+                vi={
+                  isSubmitting
+                    ? UI_TEXT.studentSync.submittingBtn.vi
+                    : UI_TEXT.studentTabs.submitBtn.vi
+                }
+                tone={submitDisabled ? "default" : "onDark"}
+                className="text-left"
+              />
+            </button>
+
+            {/* Sign Out */}
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 transition hover:border-red-400 hover:bg-red-50 hover:text-red-950"
+            >
+              <SignOutIcon className="h-4 w-4 shrink-0" />
+              <BilingualText
+                en={UI_TEXT.common.signOut.en}
+                vi={UI_TEXT.common.signOut.vi}
+                className="text-left"
+              />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3 px-4 py-3 sm:px-6 sm:py-4">
+        <FirebaseConfigNotice />
+
+        <NetworkStatusBanner
+          visible={isReconnecting}
+          hasPendingDraft={activeDraft !== null}
+        />
+
+        {error && !isReconnecting ? (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-xl border-2 border-red-400 bg-red-50 p-4 text-red-950"
+          >
+            <AlertTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+            <div className="space-y-1">
+              <BilingualText
+                en={UI_TEXT.studentSync.syncErrorTitle.en}
+                vi={UI_TEXT.studentSync.syncErrorTitle.vi}
+                tone="danger"
+                className="text-sm"
+              />
+              <p className="font-mono text-xs text-red-900">{error}</p>
+            </div>
+          </div>
+        ) : null}
+
+        {/* Waiting for Teacher to open room in Firestore */}
+        {connectionStatus === "connected" && !sessionExists ? (
+          <aside
+            role="status"
+            className="flex items-start gap-3 rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-xs"
+          >
+            <ClockIcon className="mt-0.5 h-5 w-5 shrink-0 text-slate-700" />
+            <div className="space-y-1">
+              <BilingualText
+                as="h2"
+                en={UI_TEXT.studentSync.waitingRoomTitle.en}
+                vi={UI_TEXT.studentSync.waitingRoomTitle.vi}
+                className="text-sm sm:text-base"
+              />
+              <BilingualText
+                as="p"
+                en={UI_TEXT.studentSync.waitingRoomBody.en}
+                vi={UI_TEXT.studentSync.waitingRoomBody.vi}
+                className="text-xs sm:text-sm"
+                enClassName="font-medium text-slate-700"
+              />
+            </div>
+          </aside>
+        ) : null}
+
+        {/* Waiting for Teacher START Banner */}
+        {isWaitingStart && !isSubmitted ? (
+          <div
+            role="status"
+            className="flex items-start gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50/90 p-4 text-amber-950 shadow-sm sm:p-5"
+          >
+            <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-200 text-amber-950">
+              <LockIcon className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <BilingualText
+                  en={UI_TEXT.studentSync.waitingStartTitle.en}
+                  vi={UI_TEXT.studentSync.waitingStartTitle.vi}
+                  className="text-sm sm:text-base"
+                  enClassName="font-extrabold text-amber-950"
+                />
+                <span className="rounded-md border border-amber-400 bg-white px-2.5 py-0.5 text-xs font-bold text-amber-950">
+                  <BilingualText
+                    mode="inline"
+                    en={UI_TEXT.sync.readOnlyBadge.en}
+                    vi={UI_TEXT.sync.readOnlyBadge.vi}
+                  />
+                </span>
+              </div>
+              <BilingualText
+                en={UI_TEXT.studentSync.waitingStartBody.en}
+                vi={UI_TEXT.studentSync.waitingStartBody.vi}
+                className="text-xs sm:text-sm"
+                enClassName="font-medium text-amber-900"
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {/* Teacher Stopped Session Lock Banner */}
+        {isStopped && !isSubmitted ? (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-2xl border-2 border-amber-500 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5"
+          >
+            <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-200 text-amber-950">
+              <LockIcon className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1 space-y-1">
+              <BilingualText
+                en={UI_TEXT.studentSync.sessionStoppedBanner.en}
+                vi={UI_TEXT.studentSync.sessionStoppedBanner.vi}
+                tone="amber"
+                className="text-sm sm:text-base"
+                enClassName="font-extrabold text-amber-950"
+              />
+              <BilingualText
+                en={UI_TEXT.studentSync.sessionStoppedHint.en}
+                vi={UI_TEXT.studentSync.sessionStoppedHint.vi}
+                tone="amber"
+                className="text-xs sm:text-sm"
+                enClassName="font-medium text-amber-900"
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {/* Submitted Confirmation Banner */}
+        {isSubmitted ? (
+          <div
+            role="status"
+            className={`flex items-start gap-3 rounded-2xl border-2 p-4 shadow-sm sm:p-5 ${project.theme.cardBorderSelected} ${project.theme.cardBgSelected} ${
+              isFirstSubmitted ? glowClass : ""
+            }`}
+          >
+            <span
+              className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white ${project.theme.iconText}`}
+            >
+              {isFirstSubmitted ? (
+                <TrophyIcon className="h-5 w-5" />
+              ) : (
+                <CheckCircleIcon className="h-5 w-5" />
+              )}
+            </span>
+            <div className="min-w-0 flex-1 space-y-2">
+              <BilingualText
+                en={UI_TEXT.studentSync.submittedBanner.en}
+                vi={UI_TEXT.studentSync.submittedBanner.vi}
+                tone={project.theme.subtitleTone}
+                className="text-sm sm:text-base"
+                enClassName={`font-extrabold ${project.theme.headingText}`}
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                {isFirstSubmitted ? (
+                  <span className="inline-flex items-center gap-1 rounded-md border border-amber-400 bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-950">
+                    <TrophyIcon className="h-3.5 w-3.5 text-amber-700" />
+                    <BilingualText
+                      mode="inline"
+                      en={UI_TEXT.sync.firstSubmitted.en}
+                      vi={UI_TEXT.sync.firstSubmitted.vi}
+                      tone="amber"
+                    />
+                  </span>
+                ) : null}
+                <span
+                  className={`rounded-md border px-2.5 py-0.5 text-xs font-bold ${project.theme.badgeBg}`}
+                >
+                  <BilingualText
+                    mode="inline"
+                    en={UI_TEXT.sync.readOnlyBadge.en}
+                    vi={UI_TEXT.sync.readOnlyBadge.vi}
+                    tone={project.theme.subtitleTone}
+                  />
+                </span>
+                {group.submittedAt !== null ? (
+                  <span className="rounded-md border border-slate-300 bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-slate-900">
+                    {formatClockTime(group.submittedAt)}
+                  </span>
+                ) : null}
+                {group.elapsedSec !== null ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-900">
+                    <BilingualText
+                      mode="inline"
+                      en={UI_TEXT.teacherModes.totalTimeLabel.en}
+                      vi={UI_TEXT.teacherModes.totalTimeLabel.vi}
+                    />
+                    <span className="font-mono">
+                      {formatDurationMMSS(group.elapsedSec)}
+                    </span>
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {/* Submit Feedback Alert */}
+        {submitFeedback ? (
+          <div
+            role="status"
+            className={`rounded-xl border-2 p-3.5 text-sm ${
+              submitFeedback.kind === "success"
+                ? "border-emerald-400 bg-emerald-50 text-emerald-950"
+                : submitFeedback.kind === "warning"
+                  ? "border-amber-400 bg-amber-50 text-amber-950"
+                  : "border-red-400 bg-red-50 text-red-950"
+            }`}
+          >
+            <BilingualText
+              en={submitFeedback.text.en}
+              vi={submitFeedback.text.vi}
+              tone={
+                submitFeedback.kind === "success"
+                  ? "emerald"
+                  : submitFeedback.kind === "warning"
+                    ? "amber"
+                    : "danger"
+              }
+            />
+          </div>
+        ) : null}
+
+        {/* Unified Step 1 – Step 2 – Step 3 Bar + Integrated Progress Bar */}
+        <div className="overflow-hidden rounded-2xl border-2 border-slate-300 bg-white shadow-xs">
+          <div
+            role="tablist"
+            aria-label={t(
+              "Student worksheet steps",
+              "Các bước thực hành của tổ"
+            )}
+            className="grid grid-cols-1 bg-slate-100 sm:grid-cols-3"
+          >
+            {steps.map((step, index) => {
+              const Icon = step.icon;
+              const isSelected = activeTab === step.id;
+
+              return (
+                <button
+                  key={step.id}
+                  id={`worksheet-tab-${step.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={`worksheet-panel-${step.id}`}
+                  onClick={() => setActiveTab(step.id)}
+                  className={`flex items-center justify-between gap-2.5 border-b-4 px-4 py-2.5 text-left transition ${
+                    index > 0
+                      ? "border-t border-slate-300 sm:border-t-0 sm:border-l"
+                      : ""
+                  } ${
+                    isSelected
+                      ? activeTabBorder
+                      : "border-b-transparent bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    {step.done ? (
+                      <CheckCircleIcon className="h-6 w-6 shrink-0 text-emerald-600" />
+                    ) : (
+                      <span
+                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-extrabold ${
+                          isSelected
+                            ? activeStepCircleClass
+                            : "border-slate-400 bg-white text-slate-700"
+                        }`}
+                      >
+                        {step.stepNum}
+                      </span>
+                    )}
+
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1.5 text-xs sm:text-sm">
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <BilingualText
+                          mode="inline"
+                          en={`${step.badge.en}: ${step.name.en}`}
+                          vi={`${step.badge.vi}: ${step.name.vi}`}
+                          tone={
+                            isSelected ? project.theme.subtitleTone : "default"
+                          }
+                          className="leading-snug"
+                        />
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <BilingualText
+                mode="inline"
+                en={UI_TEXT.sync.progress.en}
+                vi={UI_TEXT.sync.progress.vi}
+              />
+              <span className="text-slate-400">·</span>
+              <span className="text-slate-700">
+                <BilingualText
+                  mode="inline"
+                  en={`${UI_TEXT.studentTabs.stepsCompletedLabel.en}: ${completedStepsCount}/3`}
+                  vi={`${UI_TEXT.studentTabs.stepsCompletedLabel.vi}: ${completedStepsCount}/3`}
+                />
+              </span>
+            </div>
+
+            <span className="font-mono text-sm font-extrabold text-slate-950">
+              {liveProgress.percent}%
+            </span>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-valuenow={liveProgress.percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-2 w-full bg-slate-200"
+          >
+            <div
+              className={`h-full transition-all duration-300 ${progressFillColor}`}
+              style={{ width: `${liveProgress.percent}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Keep Step 1 & Step 3 mounted so MathLive fields and local drafts stay preserved */}
+        <div
+          id="worksheet-panel-tab1"
+          role="tabpanel"
+          aria-labelledby="worksheet-tab-tab1"
+          className={activeTab === "tab1" ? "block" : "hidden"}
+        >
+          <Tab1FieldDataForm
+            key={`step1-${resetInstanceKey}`}
+            roomCode={roomCode}
+            groupId={validGroup.id}
+            project={validGroup.project}
+            data={baseTab1Data}
+            isReadOnly={effectiveReadOnly}
+            canSync={canSync}
+            onDraftChange={handleTab1DraftChange}
+            onSynced={handleTab1Synced}
+            registerFlush={registerFlushTab1}
+          />
+        </div>
+
+        <div
+          id="worksheet-panel-tab2"
+          role="tabpanel"
+          aria-labelledby="worksheet-tab-tab2"
+          className={activeTab === "tab2" ? "block" : "hidden"}
+        >
+          <Tab2GeometryCanvas
+            key={`step2-${resetInstanceKey}`}
+            roomCode={roomCode}
+            groupId={validGroup.id}
+            project={validGroup.project}
+            data={baseTab2Data}
+            isReadOnly={effectiveReadOnly}
+            canSync={canSync}
+            onDraftChange={handleTab2DraftChange}
+            onSynced={handleTab2Synced}
+            registerFlush={registerFlushTab2}
+          />
+        </div>
+
+        <div
+          id="worksheet-panel-tab3"
+          role="tabpanel"
+          aria-labelledby="worksheet-tab-tab3"
+          className={activeTab === "tab3" ? "block" : "hidden"}
+        >
+          <Tab3SolutionForm
+            key={`step3-${resetInstanceKey}`}
+            roomCode={roomCode}
+            groupId={validGroup.id}
+            project={validGroup.project}
+            data={baseTab3Data}
+            fieldData={effectiveTab1Data}
+            isReadOnly={effectiveReadOnly}
+            canSync={canSync}
+            onDraftChange={handleTab3DraftChange}
+            onSynced={handleTab3Synced}
+            registerFlush={registerFlushTab3}
+          />
+        </div>
+      </main>
+
+      <SubmitConfirmModal
+        open={showSubmitModal}
+        project={validGroup.project}
+        progress={liveProgress}
+        isSubmitting={isSubmitting}
+        onConfirm={() => void handleConfirmSubmit()}
+        onCancel={() => setShowSubmitModal(false)}
+      />
+    </div>
+  );
+}
+
+export default function StudentGroupPage() {
+  return (
+    <Suspense fallback={<SessionCheckingCard isReady={false} />}>
+      <StudentGroupContent />
+    </Suspense>
+  );
+}

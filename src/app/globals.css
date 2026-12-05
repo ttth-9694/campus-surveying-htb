@@ -1,26 +1,128 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --ML__static-fonts: true;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
+    "Roboto", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", "Liberation Mono",
+    Menlo, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.bg-survey-grid {
+  background-color: #f8fafc;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@keyframes winner-pulse-red {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgba(239, 68, 68, 0.35),
+      0 10px 25px -5px rgba(220, 38, 38, 0.25);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(239, 68, 68, 0.55),
+      0 14px 30px -4px rgba(220, 38, 38, 0.38);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes winner-pulse-amber {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgba(245, 158, 11, 0.38),
+      0 10px 25px -5px rgba(217, 119, 6, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(245, 158, 11, 0.58),
+      0 14px 30px -4px rgba(217, 119, 6, 0.42);
+  }
+}
+
+.winner-glow-red {
+  animation: winner-pulse-red 2.2s ease-in-out infinite;
+}
+
+.winner-glow-amber {
+  animation: winner-pulse-amber 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winner-glow-red {
+    animation: none;
+    box-shadow:
+      0 0 0 4px rgba(239, 68, 68, 0.45),
+      0 10px 20px -5px rgba(220, 38, 38, 0.28);
+  }
+
+  .winner-glow-amber {
+    animation: none;
+    box-shadow:
+      0 0 0 4px rgba(245, 158, 11, 0.48),
+      0 10px 20px -5px rgba(217, 119, 6, 0.32);
+  }
+}
+
+/* MathLive daylight high-contrast editor styling */
+math-field {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  padding: 0.5rem 0.75rem;
+  background-color: #ffffff;
+  color: #0f172a;
+  border-radius: 0.75rem;
+  border: none;
+  outline: none;
+  --caret-color: #0f172a;
+  --selection-background-color: #cbd5e1;
+  --selection-color: #0f172a;
+  --placeholder-color: #64748b;
+  --contains-highlight-background-color: rgba(15, 23, 42, 0.05);
+}
+
+.math-field-red {
+  --caret-color: #b91c1c;
+  --selection-background-color: #fecaca;
+}
+
+.math-field-amber {
+  --caret-color: #b45309;
+  --selection-background-color: #fde68a;
+}
+
+math-field::part(virtual-keyboard-toggle),
+math-field::part(menu-toggle) {
+  display: none;
+}
+
+math-field::part(content) {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.katex-readonly .katex {
+  font-size: 1.18em;
+  color: #0f172a;
 }
