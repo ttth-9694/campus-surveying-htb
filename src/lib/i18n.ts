@@ -22,8 +22,8 @@ export const UI_TEXT = {
       vi: "Chưa cấu hình Firebase (Đang chạy ở chế độ cục bộ)",
     },
     body: {
-      en: "Copy .env.local.example to .env.local and fill in your Firebase Web App credentials to enable real-time Firestore sync. Quick PIN login for Stage 1 still works locally.",
-      vi: "Hãy sao chép tệp .env.local.example thành .env.local và điền thông tin Firebase Web App để bật đồng bộ Firestore theo thời gian thực. Đăng nhập bằng mã PIN ở Giai đoạn 1 vẫn hoạt động bình thường.",
+      en: "Copy .env.local.example to .env.local and fill in your Firebase Web App credentials to enable real-time Firestore sync. Quick password login for Stage 1 still works locally.",
+      vi: "Hãy sao chép tệp .env.local.example thành .env.local và điền thông tin Firebase Web App để bật đồng bộ Firestore theo thời gian thực. Đăng nhập bằng mật khẩu ở Giai đoạn 1 vẫn hoạt động bình thường.",
     },
     missingLabel: {
       en: "Missing keys",
@@ -59,21 +59,53 @@ export const UI_TEXT = {
       en: "Select Your Group",
       vi: "Chọn Tổ thực hành",
     },
+    systemSubtitle: {
+      en: "Activity Reporting System",
+      vi: "Hệ thống báo cáo hoạt động",
+    },
+    signInTitle: {
+      en: "Sign In",
+      vi: "Đăng nhập",
+    },
+    passwordLabel: {
+      en: "Password",
+      vi: "Mật khẩu",
+    },
+    passwordPlaceholder: {
+      en: "Enter password...",
+      vi: "Nhập mật khẩu...",
+    },
+    passwordHint: {
+      en: "Enter your teacher or group password to sign in.",
+      vi: "Nhập mật khẩu giáo viên hoặc mật khẩu tổ để đăng nhập.",
+    },
+    signInSubmit: {
+      en: "Sign In",
+      vi: "Đăng nhập",
+    },
+    showPassword: {
+      en: "Show password",
+      vi: "Hiện mật khẩu",
+    },
+    hidePassword: {
+      en: "Hide password",
+      vi: "Ẩn mật khẩu",
+    },
     groupPin: {
-      en: "Group PIN",
-      vi: "Mã PIN tổ",
+      en: "Group Password",
+      vi: "Mật khẩu tổ",
     },
     groupPinHint: {
-      en: "4-digit PIN assigned to your group",
-      vi: "Mã PIN gồm 4 chữ số được giao cho tổ",
+      en: "4-digit password assigned to your group",
+      vi: "Mật khẩu gồm 4 chữ số được giao cho tổ",
     },
     teacherPin: {
-      en: "Teacher PIN",
-      vi: "Mã PIN Giáo viên",
+      en: "Teacher Password",
+      vi: "Mật khẩu Giáo viên",
     },
     teacherPinHint: {
-      en: "Enter the instructor access PIN",
-      vi: "Nhập mã PIN dành cho giáo viên",
+      en: "Enter the instructor access password",
+      vi: "Nhập mật khẩu dành cho giáo viên",
     },
     generateCode: {
       en: "Generate",
@@ -88,12 +120,12 @@ export const UI_TEXT = {
       vi: "Mở bảng điều khiển Giáo viên",
     },
     showPin: {
-      en: "Show PIN",
-      vi: "Hiện mã PIN",
+      en: "Show password",
+      vi: "Hiện mật khẩu",
     },
     hidePin: {
-      en: "Hide PIN",
-      vi: "Ẩn mã PIN",
+      en: "Hide password",
+      vi: "Ẩn mật khẩu",
     },
     resumeBanner: {
       en: "Active session detected",
@@ -121,21 +153,29 @@ export const UI_TEXT = {
       en: "Please select one of the 4 student groups.",
       vi: "Vui lòng chọn 1 trong 4 tổ thực hành.",
     },
+    emptyPassword: {
+      en: "Please enter your password.",
+      vi: "Vui lòng nhập mật khẩu.",
+    },
+    wrongPassword: {
+      en: "Incorrect password. Please check and try again.",
+      vi: "Mật khẩu không đúng. Vui lòng kiểm tra và thử lại.",
+    },
     invalidGroupPinFormat: {
-      en: "Please enter the 4-digit Group PIN.",
-      vi: "Vui lòng nhập đầy đủ mã PIN tổ gồm 4 chữ số.",
+      en: "Please enter the 4-digit Group password.",
+      vi: "Vui lòng nhập đầy đủ mật khẩu tổ gồm 4 chữ số.",
     },
     wrongGroupPin: {
-      en: "Incorrect Group PIN for the selected group. Please check and try again.",
-      vi: "Mã PIN không đúng với tổ đã chọn. Vui lòng kiểm tra và thử lại.",
+      en: "Incorrect Group password for the selected group. Please check and try again.",
+      vi: "Mật khẩu không đúng với tổ đã chọn. Vui lòng kiểm tra và thử lại.",
     },
     emptyTeacherPin: {
-      en: "Please enter the Teacher PIN.",
-      vi: "Vui lòng nhập Mã PIN Giáo viên.",
+      en: "Please enter the Teacher password.",
+      vi: "Vui lòng nhập Mật khẩu Giáo viên.",
     },
     wrongTeacherPin: {
-      en: "Incorrect Teacher PIN. Please try again.",
-      vi: "Mã PIN Giáo viên không đúng. Vui lòng thử lại.",
+      en: "Incorrect Teacher password. Please try again.",
+      vi: "Mật khẩu Giáo viên không đúng. Vui lòng thử lại.",
     },
   },
   common: {
