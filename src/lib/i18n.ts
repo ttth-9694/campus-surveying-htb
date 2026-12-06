@@ -591,6 +591,14 @@ export const UI_TEXT = {
       en: "Submit Report",
       vi: "Nộp báo cáo",
     },
+    prevStepBtn: {
+      en: "Previous",
+      vi: "Quay lại",
+    },
+    nextStepBtn: {
+      en: "Next",
+      vi: "Tiếp theo",
+    },
   },
   tab1: {
     heading: {

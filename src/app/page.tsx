@@ -125,22 +125,35 @@ export default function HomePage() {
 
   return (
     <div
-      className="relative flex min-h-screen w-full flex-col overflow-hidden bg-cover bg-center bg-no-repeat"
+      className="relative flex min-h-screen w-full flex-col overflow-hidden bg-cover bg-bottom bg-no-repeat"
       style={{ backgroundImage: "url('/anh-bia.jpg')" }}
     >
-      {/* Ultra-light cover scrim keeping campus photo bright & sharp */}
-      <div aria-hidden="true" className="absolute inset-0 z-0 bg-slate-950/20" />
+      {/* Smooth vertical Deep Navy -> Soft Blue -> Transparent gradient for welcome screen */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-0 bg-gradient-to-b from-slate-950/70 via-transparent to-slate-950/25"
+        className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-300 ${
+          showLoginModal ? "opacity-0" : "opacity-100"
+        }`}
+        style={{
+          backgroundImage:
+            "linear-gradient(to bottom, rgba(9, 27, 54, 0.97) 0%, rgba(15, 43, 84, 0.95) 22%, rgba(23, 62, 114, 0.72) 33%, rgba(30, 80, 140, 0.30) 44%, rgba(30, 80, 140, 0) 58%, transparent 100%)",
+        }}
+      />
+
+      {/* Balanced soft scrim when 2-column Sign-In modal is open */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-0 bg-slate-950/20 bg-gradient-to-b from-[#091B36]/55 via-slate-950/15 to-slate-950/25 transition-opacity duration-300 ${
+          showLoginModal ? "opacity-100" : "opacity-0"
+        }`}
       />
 
       {/* Persistent 4-corner Golden Glow drafting backdrop (z-10) */}
       <SurveyingBackdropDecor />
 
-      {/* Top Glassmorphic Welcome Header Bar (hidden when modal is open to avoid duplicate logo/title) */}
+      {/* Seamless Top Header (blends directly into deep navy sky; hidden when modal is open) */}
       {!showLoginModal ? (
-        <header className="relative z-20 w-full border-b border-amber-300/25 bg-slate-950/55 text-white shadow-lg backdrop-blur-md">
+        <header className="relative z-20 w-full text-white">
           <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-6 py-5 md:flex-row md:items-center md:justify-between md:px-10 md:py-6">
             {/* Left / Center Brand: Circular School Logo + Unit + Lesson Title */}
             <div className="flex min-w-0 flex-1 items-center gap-4 md:gap-5">
@@ -148,7 +161,7 @@ export default function HomePage() {
               <img
                 src="/logo.jpg"
                 alt={t("School Logo", "Logo trường")}
-                className="h-14 w-14 shrink-0 rounded-full object-cover shadow-lg ring-2 ring-amber-300/85 md:h-16 md:w-16"
+                className="h-14 w-14 shrink-0 rounded-full object-cover shadow-lg ring-2 ring-[#FDE047]/85 md:h-16 md:w-16"
               />
               <div className="min-w-0 space-y-1">
                 <BilingualText
@@ -157,8 +170,8 @@ export default function HomePage() {
                   vi={UI_TEXT.school.vi}
                   tone="onDark"
                   className="text-xs tracking-wider uppercase md:text-sm"
-                  enClassName="font-bold text-amber-300 drop-shadow-sm"
-                  viClassName="text-[11px] font-semibold not-italic text-amber-200/90 drop-shadow-sm md:text-xs"
+                  enClassName="font-bold text-[#FDE047] drop-shadow-sm"
+                  viClassName="text-[11px] font-semibold not-italic text-[#FEF08A]/90 drop-shadow-sm md:text-xs"
                 />
                 <BilingualText
                   as="h1"

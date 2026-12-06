@@ -10,6 +10,7 @@ import { NetworkStatusBanner } from "@/components/NetworkStatusBanner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   AlertTriangleIcon,
+  ArrowRightIcon,
   BuildingIcon,
   CalculatorIcon,
   CheckCircleIcon,
@@ -571,6 +572,17 @@ function StudentGroupContent() {
       ? "border-b-[#B91C1C] bg-white text-[#7F1D1D]"
       : "border-b-[#B45309] bg-white text-[#78350F]";
 
+  const previousTab: StudentTabId | null =
+    activeTab === "tab3" ? "tab2" : activeTab === "tab2" ? "tab1" : null;
+  const nextTab: StudentTabId | null =
+    activeTab === "tab1" ? "tab2" : activeTab === "tab2" ? "tab3" : null;
+  const currentStepNumber =
+    activeTab === "tab1" ? 1 : activeTab === "tab2" ? 2 : 3;
+  const handleGoToStep = (targetTab: StudentTabId) => {
+    setActiveTab(targetTab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <div className="bg-survey-grid flex min-h-screen flex-col">
       <div className={`h-1.5 w-full ${project.theme.accentBar}`} />
@@ -1034,6 +1046,70 @@ function StudentGroupContent() {
             registerFlush={registerFlushTab3}
           />
         </div>
+
+        <nav
+          aria-label="Step navigation"
+          className="flex items-center justify-between gap-3 rounded-xl border border-[#E5E0D5] bg-white px-4 py-3 shadow-2xs"
+        >
+          <button
+            type="button"
+            disabled={previousTab === null}
+            onClick={() => {
+              if (previousTab) handleGoToStep(previousTab);
+            }}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-[#E5E0D5] bg-[#F7F5F0] px-4 py-2.5 text-xs font-bold text-[#1C1917] transition hover:border-[#D0C8B8] hover:bg-[#EFECE4] focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 sm:px-5 sm:text-sm"
+          >
+            <ArrowRightIcon className="h-4 w-4 shrink-0 rotate-180" />
+            <BilingualText
+              mode="inline"
+              en={UI_TEXT.studentTabs.prevStepBtn.en}
+              vi={UI_TEXT.studentTabs.prevStepBtn.vi}
+            />
+          </button>
+
+          <span className="hidden font-mono text-xs font-bold text-[#57534E] sm:inline-block">
+            {currentStepNumber} / 3
+          </span>
+
+          {nextTab !== null ? (
+            <button
+              type="button"
+              onClick={() => handleGoToStep(nextTab)}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:text-sm ${project.theme.buttonBg} ${project.theme.focusRing}`}
+            >
+              <BilingualText
+                mode="inline"
+                en={UI_TEXT.studentTabs.nextStepBtn.en}
+                vi={UI_TEXT.studentTabs.nextStepBtn.vi}
+                tone="onDark"
+              />
+              <ArrowRightIcon className="h-4 w-4 shrink-0" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={submitDisabled}
+              onClick={() => setShowSubmitModal(true)}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#E5E0D5] disabled:text-[#57534E] sm:text-sm ${project.theme.buttonBg} ${project.theme.focusRing}`}
+            >
+              <SendIcon className="h-4 w-4 shrink-0" />
+              <BilingualText
+                mode="inline"
+                en={
+                  isSubmitting
+                    ? UI_TEXT.studentSync.submittingBtn.en
+                    : UI_TEXT.studentTabs.submitBtn.en
+                }
+                vi={
+                  isSubmitting
+                    ? UI_TEXT.studentSync.submittingBtn.vi
+                    : UI_TEXT.studentTabs.submitBtn.vi
+                }
+                tone={submitDisabled ? "default" : "onDark"}
+              />
+            </button>
+          )}
+        </nav>
       </main>
 
       <SubmitConfirmModal
