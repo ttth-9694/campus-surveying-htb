@@ -139,3 +139,197 @@ math-field::part(content) {
   font-size: 1.18em;
   color: #1c1917;
 }
+
+/* Login backdrop surveying SVG animations (GPU-friendly) */
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, -6px, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes protractor-sweep {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes protractor-arc-sweep {
+  0%,
+  100% {
+    stroke-dashoffset: 50.27;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tape-extend {
+  0%,
+  100% {
+    transform: scaleX(0.62);
+  }
+  50% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes orbit-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vertex-glow {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes dash-flow-slow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -52;
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.8) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.26) rotate(12deg);
+  }
+}
+
+@keyframes foreground-ray-glide {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+.svg-gold-glow {
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85))
+    drop-shadow(0 0 14px rgba(245, 158, 11, 0.55));
+}
+
+.svg-gold-glow-soft {
+  filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.72))
+    drop-shadow(0 0 10px rgba(245, 158, 11, 0.42));
+}
+
+.svg-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.svg-protractor-sweep {
+  animation: protractor-sweep 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.svg-protractor-arc-sweep {
+  animation: protractor-arc-sweep 8s ease-in-out infinite;
+}
+
+.svg-tape-extend {
+  animation: tape-extend 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.svg-orbit-spin-slow {
+  animation: orbit-spin-slow 24s linear infinite;
+  will-change: transform;
+}
+
+.svg-vertex-glow {
+  animation: vertex-glow 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.svg-dash-flow-slow {
+  animation: dash-flow-slow 9s linear infinite;
+}
+
+.svg-star-twinkle {
+  animation: star-twinkle 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.svg-foreground-ray-glide {
+  animation: foreground-ray-glide 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.login-modal-backdrop {
+  animation: modal-backdrop-in 220ms ease-out both;
+}
+
+.login-modal-card {
+  animation: modal-card-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-float-slow,
+  .svg-protractor-sweep,
+  .svg-protractor-arc-sweep,
+  .svg-tape-extend,
+  .svg-orbit-spin-slow,
+  .svg-vertex-glow,
+  .svg-dash-flow-slow,
+  .svg-star-twinkle,
+  .svg-foreground-ray-glide,
+  .login-modal-backdrop,
+  .login-modal-card {
+    animation: none;
+  }
+
+  .svg-protractor-arc-sweep {
+    stroke-dashoffset: 26.81;
+  }
+}

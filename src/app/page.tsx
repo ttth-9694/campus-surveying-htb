@@ -2,18 +2,30 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { BilingualText } from "@/components/BilingualText";
 import { FirebaseConfigNotice } from "@/components/FirebaseConfigNotice";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import {
   AlertTriangleIcon,
   BuildingIcon,
+  CloseIcon,
   EyeIcon,
   EyeOffIcon,
   FlagpoleIcon,
   LockIcon,
 } from "@/components/ProjectIcons";
+import {
+  LeftCardCornerWatermark,
+  SurveyingBackdropDecor,
+  SurveyingForegroundOverlay,
+} from "@/components/SurveyingBackdropDecor";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   GROUPS,
@@ -29,9 +41,46 @@ export default function HomePage() {
   const { session, isReady } = useAuthSession();
   const { lang, t } = useLanguage();
 
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<BilingualString | null>(null);
+
+  const passwordInputRef = useRef<HTMLInputElement | null>(null);
+
+  const openLoginModal = useCallback(() => {
+    setErrorMsg(null);
+    setShowLoginModal(true);
+  }, []);
+
+  const closeLoginModal = useCallback(() => {
+    setShowLoginModal(false);
+    setErrorMsg(null);
+    setPassword("");
+    setShowPassword(false);
+  }, []);
+
+  useEffect(() => {
+    if (!showLoginModal) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeLoginModal();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    const frameId = window.requestAnimationFrame(() => {
+      passwordInputRef.current?.focus();
+    });
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [closeLoginModal, showLoginModal]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,368 +125,454 @@ export default function HomePage() {
 
   return (
     <div
-      className="relative flex min-h-screen w-full flex-col items-center justify-center bg-cover bg-center bg-no-repeat p-4 sm:p-6 lg:p-8"
+      className="relative flex min-h-screen w-full flex-col overflow-hidden bg-cover bg-center bg-no-repeat"
       style={{ backgroundImage: "url('/anh-bia.jpg')" }}
     >
-      {/* Daylight-friendly dark scrim over background photo */}
-      <div aria-hidden="true" className="absolute inset-0 bg-slate-950/60" />
+      {/* Ultra-light cover scrim keeping campus photo bright & sharp */}
+      <div aria-hidden="true" className="absolute inset-0 z-0 bg-slate-950/20" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-0 bg-gradient-to-b from-slate-950/70 via-transparent to-slate-950/25"
+      />
 
-      {/* Firebase Configuration Notice (shown only when .env.local keys are missing) */}
-      <div className="relative z-10 mb-4 w-full max-w-5xl empty:hidden">
-        <FirebaseConfigNotice />
-      </div>
+      {/* Persistent 4-corner Golden Glow drafting backdrop (z-10) */}
+      <SurveyingBackdropDecor />
 
-      {/* Compact Active Session Resume Strip (only when already signed in) */}
-      {isReady && session && resumeHref ? (
-        <div className="relative z-10 mb-4 flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 rounded-xl border border-white/20 bg-slate-900/70 px-4 py-2.5 text-white shadow-lg backdrop-blur-md">
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <BilingualText
-              mode="inline"
-              en={UI_TEXT.login.resumeBanner.en}
-              vi={UI_TEXT.login.resumeBanner.vi}
-              tone="onDark"
-            />
-            {session.role === "student" ? (
-              <span
-                className={`rounded-md border px-2 py-0.5 text-xs font-bold ${
-                  PROJECTS[GROUPS_BY_ID[session.groupId].project].theme.badgeBg
-                }`}
-              >
+      {/* Top Glassmorphic Welcome Header Bar (hidden when modal is open to avoid duplicate logo/title) */}
+      {!showLoginModal ? (
+        <header className="relative z-20 w-full border-b border-amber-300/25 bg-slate-950/55 text-white shadow-lg backdrop-blur-md">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-6 py-5 md:flex-row md:items-center md:justify-between md:px-10 md:py-6">
+            {/* Left / Center Brand: Circular School Logo + Unit + Lesson Title */}
+            <div className="flex min-w-0 flex-1 items-center gap-4 md:gap-5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.jpg"
+                alt={t("School Logo", "Logo trường")}
+                className="h-14 w-14 shrink-0 rounded-full object-cover shadow-lg ring-2 ring-amber-300/85 md:h-16 md:w-16"
+              />
+              <div className="min-w-0 space-y-1">
                 <BilingualText
-                  mode="inline"
-                  en={GROUPS_BY_ID[session.groupId].name.en}
-                  vi={GROUPS_BY_ID[session.groupId].name.vi}
-                  tone={
-                    PROJECTS[GROUPS_BY_ID[session.groupId].project].theme
-                      .subtitleTone
-                  }
-                />
-              </span>
-            ) : (
-              <span className="rounded-md border border-white/30 bg-[#B91C1C] px-2.5 py-0.5 text-xs font-bold text-white">
-                <BilingualText
-                  mode="inline"
-                  en={UI_TEXT.teacherPage.roleBadge.en}
-                  vi={UI_TEXT.teacherPage.roleBadge.vi}
+                  as="p"
+                  en={UI_TEXT.school.en}
+                  vi={UI_TEXT.school.vi}
                   tone="onDark"
+                  className="text-xs tracking-wider uppercase md:text-sm"
+                  enClassName="font-bold text-amber-300 drop-shadow-sm"
+                  viClassName="text-[11px] font-semibold not-italic text-amber-200/90 drop-shadow-sm md:text-xs"
                 />
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={clearSession}
-              className="rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs text-white transition hover:bg-white/20"
-            >
-              <BilingualText
-                mode="inline"
-                en={UI_TEXT.common.signOut.en}
-                vi={UI_TEXT.common.signOut.vi}
-                tone="onDark"
-              />
-            </button>
-            <Link
-              href={resumeHref}
-              className="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#C2410C] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:from-[#7F1D1D] hover:to-[#B91C1C]"
-            >
-              <BilingualText
-                mode="inline"
-                en={UI_TEXT.login.resumeAction.en}
-                vi={UI_TEXT.login.resumeAction.vi}
-                tone="onDark"
-              />
-            </Link>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Centered 2-Column Glassmorphic Card */}
-      <main className="relative z-10 grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl border border-white/20 shadow-2xl md:grid-cols-12">
-        {/* Left Column (~58%): Dark Frosted Glass Overview */}
-        <section
-          aria-label={t("Activity Overview", "Tổng quan tiết học")}
-          className="flex flex-col justify-between gap-8 border-b border-white/15 bg-slate-900/55 p-6 text-white backdrop-blur-md sm:p-8 md:col-span-7 md:border-r md:border-b-0 lg:p-10"
-        >
-          {/* Top Row: School Logo + Name + Activity Badge */}
-          <div className="flex items-center gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo.jpg"
-              alt={t("School Logo", "Logo trường")}
-              className="h-14 w-14 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white/80"
-            />
-            <div className="min-w-0 space-y-1.5">
-              <BilingualText
-                as="p"
-                en={UI_TEXT.school.en}
-                vi={UI_TEXT.school.vi}
-                tone="onDark"
-                className="text-xs tracking-wider uppercase sm:text-sm"
-                enClassName="font-extrabold text-white"
-                viClassName="text-[11px] font-semibold not-italic text-white/80"
-              />
-              <span className="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs text-white backdrop-blur-xs">
                 <BilingualText
-                  mode="inline"
-                  en={UI_TEXT.activityBadge.en}
-                  vi={UI_TEXT.activityBadge.vi}
+                  as="h1"
+                  en={UI_TEXT.lessonTitle.en}
+                  vi={UI_TEXT.lessonTitle.vi}
                   tone="onDark"
-                  viClassName="text-white/85"
+                  enClassName="text-xl font-extrabold leading-tight text-white drop-shadow md:text-3xl"
+                  viClassName="mt-0.5 text-sm font-medium italic text-white/90 drop-shadow-sm md:text-base"
                 />
-              </span>
-            </div>
-          </div>
-
-          {/* Center Hero Title & Subtitle */}
-          <div className="space-y-4">
-            <BilingualText
-              as="h1"
-              en={UI_TEXT.lessonTitle.en}
-              vi={UI_TEXT.lessonTitle.vi}
-              tone="onDark"
-              enClassName="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[2.05rem]"
-              viClassName="mt-2 text-sm font-medium italic leading-snug text-white/85 sm:text-base"
-            />
-
-            <div
-              aria-hidden="true"
-              className="h-1 w-16 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#F59E0B]"
-            />
-
-            <BilingualText
-              as="p"
-              en={UI_TEXT.login.systemSubtitle.en}
-              vi={UI_TEXT.login.systemSubtitle.vi}
-              enClassName="text-sm font-bold tracking-widest text-amber-300 uppercase sm:text-base"
-              viClassName="mt-0.5 text-xs font-semibold italic tracking-wide text-amber-200/90"
-            />
-          </div>
-
-          {/* Bottom: Compact 2-Project Glass Cards */}
-          <div className="space-y-2.5">
-            <BilingualText
-              as="p"
-              mode="inline"
-              en={UI_TEXT.login.projectLegendTitle.en}
-              vi={UI_TEXT.login.projectLegendTitle.vi}
-              tone="onDark"
-              className="text-[11px] tracking-wider text-white/75 uppercase"
-              enClassName="font-bold text-white/80"
-              viClassName="text-white/70"
-            />
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {/* Project 1: School Flagpole (Terracotta Red) */}
-              <div className="flex items-start gap-3 rounded-xl border border-red-400/50 bg-red-950/35 p-3.5 backdrop-blur-xs">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#B91C1C] text-white shadow-xs">
-                  <FlagpoleIcon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <BilingualText
-                    en={`${PROJECTS.flagpole.label.en} – ${PROJECTS.flagpole.name.en}`}
-                    vi={`${PROJECTS.flagpole.label.vi} – ${PROJECTS.flagpole.name.vi}`}
-                    tone="onDark"
-                    className="text-sm"
-                    enClassName="font-bold text-white"
-                    viClassName="text-[11px] text-red-100/90"
-                  />
-                  <BilingualText
-                    mode="inline"
-                    en={PROJECTS.flagpole.groupRange.en}
-                    vi={PROJECTS.flagpole.groupRange.vi}
-                    tone="onDark"
-                    className="mt-1 text-xs"
-                    enClassName="font-semibold text-red-200"
-                    viClassName="text-red-100/80"
-                  />
-                </div>
-              </div>
-
-              {/* Project 2: Classroom Building (Honey Gold) */}
-              <div className="flex items-start gap-3 rounded-xl border border-amber-400/50 bg-amber-950/35 p-3.5 backdrop-blur-xs">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#B45309] text-white shadow-xs">
-                  <BuildingIcon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <BilingualText
-                    en={`${PROJECTS.building.label.en} – ${PROJECTS.building.name.en}`}
-                    vi={`${PROJECTS.building.label.vi} – ${PROJECTS.building.name.vi}`}
-                    tone="onDark"
-                    className="text-sm"
-                    enClassName="font-bold text-white"
-                    viClassName="text-[11px] text-amber-100/90"
-                  />
-                  <BilingualText
-                    mode="inline"
-                    en={PROJECTS.building.groupRange.en}
-                    vi={PROJECTS.building.groupRange.vi}
-                    tone="onDark"
-                    className="mt-1 text-xs"
-                    enClassName="font-semibold text-amber-200"
-                    viClassName="text-amber-100/80"
-                  />
-                </div>
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* Right Column (~42%): Minimal Crisp Light Sign-In Form */}
-        <section
-          aria-labelledby="login-heading"
-          className="flex flex-col justify-between bg-white/95 p-6 text-[#1C1917] backdrop-blur-md sm:p-8 md:col-span-5 lg:p-10"
-        >
-          {/* Top-right Language Switcher */}
-          <div className="flex justify-end">
-            <LanguageSwitcher />
-          </div>
-
-          {/* Vertically Centered Minimal Form */}
-          <div className="my-auto py-8 sm:py-10">
-            <div className="text-center">
-              <h2
-                id="login-heading"
-                className="text-2xl font-extrabold tracking-tight sm:text-3xl"
-              >
-                {lang === "vi" ? (
-                  <>
-                    <span className="text-[#B91C1C]">Đăng</span>{" "}
-                    <span className="text-[#1C1917]">nhập</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="text-[#B91C1C]">Sign</span>{" "}
-                    <span className="text-[#1C1917]">In</span>
-                    {lang === "bi" ? (
-                      <span className="mt-1 block text-sm font-semibold italic text-[#57534E]">
-                        {UI_TEXT.login.signInTitle.vi}
-                      </span>
-                    ) : null}
-                  </>
-                )}
-              </h2>
-              <div
-                aria-hidden="true"
-                className="mx-auto mt-3 h-1 w-12 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#B45309]"
-              />
-            </div>
-
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="mt-8 space-y-5"
-            >
-              {errorMsg ? (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2.5 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] px-3.5 py-2.5 text-[#7F1D1D]"
-                >
-                  <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#B91C1C]" />
-                  <BilingualText
-                    en={errorMsg.en}
-                    vi={errorMsg.vi}
-                    tone="danger"
-                    className="text-xs sm:text-sm"
-                  />
+            {/* Right Corner: Optional Session Resume + Sign In Button + EN | VI | BI Switcher */}
+            <div className="flex shrink-0 flex-wrap items-center gap-3 md:justify-end">
+              {isReady && session && resumeHref ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {session.role === "student" ? (
+                    <span
+                      className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${
+                        PROJECTS[GROUPS_BY_ID[session.groupId].project].theme
+                          .badgeBg
+                      }`}
+                    >
+                      <BilingualText
+                        mode="inline"
+                        en={GROUPS_BY_ID[session.groupId].name.en}
+                        vi={GROUPS_BY_ID[session.groupId].name.vi}
+                        tone={
+                          PROJECTS[GROUPS_BY_ID[session.groupId].project].theme
+                            .subtitleTone
+                        }
+                      />
+                    </span>
+                  ) : (
+                    <span className="rounded-md border border-amber-300/40 bg-[#B91C1C] px-2 py-0.5 text-[11px] font-bold text-white">
+                      <BilingualText
+                        mode="inline"
+                        en={UI_TEXT.teacherPage.roleBadge.en}
+                        vi={UI_TEXT.teacherPage.roleBadge.vi}
+                        tone="onDark"
+                      />
+                    </span>
+                  )}
+                  <Link
+                    href={resumeHref}
+                    className="rounded-lg bg-white/15 px-2.5 py-1.5 text-xs font-bold text-white ring-1 ring-white/25 transition hover:bg-white/25"
+                  >
+                    <BilingualText
+                      mode="inline"
+                      en={UI_TEXT.login.resumeAction.en}
+                      vi={UI_TEXT.login.resumeAction.vi}
+                      tone="onDark"
+                    />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={clearSession}
+                    className="cursor-pointer rounded-lg border border-white/20 bg-transparent px-2.5 py-1.5 text-xs text-white/85 transition hover:bg-white/15 hover:text-white"
+                  >
+                    <BilingualText
+                      mode="inline"
+                      en={UI_TEXT.common.signOut.en}
+                      vi={UI_TEXT.common.signOut.vi}
+                      tone="onDark"
+                    />
+                  </button>
                 </div>
               ) : null}
 
-              <div className="space-y-2">
-                <BilingualText
-                  as="label"
-                  htmlFor="access-password"
-                  mode="inline"
-                  en={UI_TEXT.login.passwordLabel.en}
-                  vi={UI_TEXT.login.passwordLabel.vi}
-                  className="text-sm text-[#1C1917]"
-                />
-
-                <div className="relative">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[#57534E]"
-                  >
-                    <LockIcon className="h-5 w-5" />
-                  </span>
-
-                  <input
-                    id="access-password"
-                    type={showPassword ? "text" : "password"}
-                    autoFocus
-                    autoComplete="off"
-                    maxLength={32}
-                    placeholder={t(
-                      UI_TEXT.login.passwordPlaceholder.en,
-                      UI_TEXT.login.passwordPlaceholder.vi
-                    )}
-                    value={password}
-                    onChange={(event) => {
-                      setPassword(event.target.value);
-                      if (errorMsg) {
-                        setErrorMsg(null);
-                      }
-                    }}
-                    className={`w-full rounded-xl border-2 border-[#E5E0D5] bg-[#F7F5F0]/70 py-3.5 pr-12 pl-11 text-base font-semibold text-[#1C1917] transition placeholder:font-normal placeholder:tracking-normal placeholder:text-[#78716C] focus:border-[#B91C1C] focus:bg-white focus:ring-2 focus:ring-[#B91C1C]/20 focus:outline-none ${
-                      !showPassword && password.length > 0
-                        ? "tracking-[0.2em]"
-                        : ""
-                    }`}
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={
-                      showPassword
-                        ? t(
-                            UI_TEXT.login.hidePassword.en,
-                            UI_TEXT.login.hidePassword.vi
-                          )
-                        : t(
-                            UI_TEXT.login.showPassword.en,
-                            UI_TEXT.login.showPassword.vi
-                          )
-                    }
-                    className="absolute inset-y-0 right-2 my-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#57534E] transition hover:bg-[#EFECE4] hover:text-[#1C1917]"
-                  >
-                    {showPassword ? (
-                      <EyeOffIcon className="h-5 w-5" />
-                    ) : (
-                      <EyeIcon className="h-5 w-5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
               <button
-                type="submit"
-                className="w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#991B1B] to-[#C2410C] px-5 py-3.5 text-center font-bold text-white shadow-md transition hover:from-[#7F1D1D] hover:to-[#B91C1C] focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99]"
+                type="button"
+                onClick={openLoginModal}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-amber-300/40 bg-gradient-to-r from-[#B91C1C] to-[#C2410C] px-4 py-2 text-xs font-bold text-white shadow-md transition hover:from-[#991B1B] hover:to-[#B91C1C] focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none active:scale-[0.98] sm:text-sm"
               >
+                <LockIcon className="h-3.5 w-3.5 shrink-0 text-amber-200 sm:h-4 sm:w-4" />
                 <BilingualText
+                  mode="inline"
                   en={UI_TEXT.login.signInSubmit.en}
                   vi={UI_TEXT.login.signInSubmit.vi}
                   tone="onDark"
-                  className="items-center text-base"
                   enClassName="font-bold text-white"
+                  viClassName="text-amber-100/95"
                 />
               </button>
 
-              <BilingualText
-                as="p"
-                en={UI_TEXT.login.passwordHint.en}
-                vi={UI_TEXT.login.passwordHint.vi}
-                className="items-center text-center text-xs"
-                enClassName="font-medium text-[#57534E]"
-                viClassName="text-[11px] italic text-[#78716C]"
-              />
-            </form>
+              <LanguageSwitcher />
+            </div>
           </div>
+        </header>
+      ) : null}
 
-          <div className="hidden h-7 md:block" aria-hidden="true" />
-        </section>
+      {/* Open Middle Stage showcasing campus cover & animated geometry */}
+      <main className="relative z-20 flex flex-1 flex-col items-center p-4 sm:p-6">
+        {/* Firebase Configuration Notice (shown only when .env.local keys are missing) */}
+        <div className="w-full max-w-5xl empty:hidden">
+          <FirebaseConfigNotice />
+        </div>
       </main>
+
+      {/* 2-Column Glassmorphic Sign-In Modal (shown after clicking Sign In) */}
+      {showLoginModal ? (
+        <div
+          onClick={closeLoginModal}
+          className="login-modal-backdrop fixed inset-0 z-30 flex items-center justify-center bg-slate-950/20 p-4 sm:p-6 lg:p-8"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="login-heading"
+            onClick={(event) => event.stopPropagation()}
+            className="login-modal-card relative z-10 w-full md:w-[70vw] md:min-w-[760px] md:max-w-[980px]"
+          >
+            <div className="relative z-20 grid w-full grid-cols-1 overflow-hidden rounded-2xl border border-white/30 shadow-2xl md:grid-cols-12">
+              {/* Left Column (~58%): Clear Translucent Dark Glass Overview */}
+              <section
+                aria-label={t("Activity Overview", "Tổng quan tiết học")}
+                className="relative flex flex-col justify-between gap-5 overflow-hidden border-b border-white/20 bg-slate-950/35 p-6 text-white backdrop-blur-md md:col-span-7 md:border-r md:border-b-0 md:p-7"
+              >
+                <LeftCardCornerWatermark />
+
+                {/* Top Row: School Logo + Name + Activity Badge */}
+                <div className="relative z-10 flex items-center gap-3.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/logo.jpg"
+                    alt={t("School Logo", "Logo trường")}
+                    className="h-12 w-12 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white/85"
+                  />
+                  <div className="min-w-0 space-y-1">
+                    <BilingualText
+                      as="p"
+                      en={UI_TEXT.school.en}
+                      vi={UI_TEXT.school.vi}
+                      tone="onDark"
+                      className="text-[11px] tracking-wider uppercase sm:text-xs"
+                      enClassName="font-extrabold text-white drop-shadow-sm"
+                      viClassName="text-[11px] font-semibold not-italic text-white/90 drop-shadow-sm"
+                    />
+                    <span className="inline-flex items-center rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[11px] text-white drop-shadow-sm backdrop-blur-xs">
+                      <BilingualText
+                        mode="inline"
+                        en={UI_TEXT.activityBadge.en}
+                        vi={UI_TEXT.activityBadge.vi}
+                        tone="onDark"
+                        viClassName="text-white/90"
+                      />
+                    </span>
+                  </div>
+                </div>
+
+                {/* Center Hero Title & Subtitle */}
+                <div className="relative z-10 space-y-3">
+                  <BilingualText
+                    as="h2"
+                    en={UI_TEXT.lessonTitle.en}
+                    vi={UI_TEXT.lessonTitle.vi}
+                    tone="onDark"
+                    enClassName="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm md:text-3xl"
+                    viClassName="mt-1.5 text-xs font-medium italic leading-snug text-white/90 drop-shadow-sm sm:text-sm"
+                  />
+
+                  <div
+                    aria-hidden="true"
+                    className="h-1 w-14 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#F59E0B]"
+                  />
+
+                  <BilingualText
+                    as="p"
+                    en={UI_TEXT.login.systemSubtitle.en}
+                    vi={UI_TEXT.login.systemSubtitle.vi}
+                    enClassName="text-xs font-bold tracking-widest text-amber-300 uppercase drop-shadow-sm sm:text-sm"
+                    viClassName="mt-0.5 text-[11px] font-semibold italic tracking-wide text-amber-200/95 drop-shadow-sm"
+                  />
+                </div>
+
+                {/* Bottom: Compact 2-Project Glass Cards */}
+                <div className="relative z-10 space-y-2">
+                  <BilingualText
+                    as="p"
+                    mode="inline"
+                    en={UI_TEXT.login.projectLegendTitle.en}
+                    vi={UI_TEXT.login.projectLegendTitle.vi}
+                    tone="onDark"
+                    className="text-[10px] tracking-wider text-white/80 uppercase drop-shadow-sm"
+                    enClassName="font-bold text-white/90"
+                    viClassName="text-white/80"
+                  />
+
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {/* Project 1: School Flagpole (Terracotta Red) */}
+                    <div className="flex items-start gap-2.5 rounded-xl border border-red-400/55 bg-red-950/30 p-2.5 backdrop-blur-xs">
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#B91C1C] text-white shadow-xs">
+                        <FlagpoleIcon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <BilingualText
+                          en={`${PROJECTS.flagpole.label.en} – ${PROJECTS.flagpole.name.en}`}
+                          vi={`${PROJECTS.flagpole.label.vi} – ${PROJECTS.flagpole.name.vi}`}
+                          tone="onDark"
+                          className="text-xs"
+                          enClassName="font-bold text-white drop-shadow-sm"
+                          viClassName="text-[10px] text-red-100/95 drop-shadow-sm"
+                        />
+                        <BilingualText
+                          mode="inline"
+                          en={PROJECTS.flagpole.groupRange.en}
+                          vi={PROJECTS.flagpole.groupRange.vi}
+                          tone="onDark"
+                          className="mt-0.5 text-[11px]"
+                          enClassName="font-semibold text-red-200 drop-shadow-sm"
+                          viClassName="text-red-100/85"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Project 2: Classroom Building (Honey Gold) */}
+                    <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/55 bg-amber-950/30 p-2.5 backdrop-blur-xs">
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#B45309] text-white shadow-xs">
+                        <BuildingIcon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <BilingualText
+                          en={`${PROJECTS.building.label.en} – ${PROJECTS.building.name.en}`}
+                          vi={`${PROJECTS.building.label.vi} – ${PROJECTS.building.name.vi}`}
+                          tone="onDark"
+                          className="text-xs"
+                          enClassName="font-bold text-white drop-shadow-sm"
+                          viClassName="text-[10px] text-amber-100/95 drop-shadow-sm"
+                        />
+                        <BilingualText
+                          mode="inline"
+                          en={PROJECTS.building.groupRange.en}
+                          vi={PROJECTS.building.groupRange.vi}
+                          tone="onDark"
+                          className="mt-0.5 text-[11px]"
+                          enClassName="font-semibold text-amber-200 drop-shadow-sm"
+                          viClassName="text-amber-100/85"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Right Column (~42%): Translucent Light Frosted Glass Sign-In Form */}
+              <section
+                aria-labelledby="login-heading"
+                className="flex flex-col justify-between bg-white/75 p-6 text-[#1C1917] backdrop-blur-md md:col-span-5 md:p-7"
+              >
+                {/* Top-right Language Switcher + Close Button */}
+                <div className="flex items-center justify-end gap-2">
+                  <LanguageSwitcher />
+                  <button
+                    type="button"
+                    onClick={closeLoginModal}
+                    aria-label={t("Close sign-in window", "Đóng khung đăng nhập")}
+                    title={t("Close (Esc)", "Đóng (Esc)")}
+                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#E5E0D5] bg-white/85 text-[#57534E] shadow-2xs transition hover:bg-[#EFECE4] hover:text-[#1C1917] focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:outline-none"
+                  >
+                    <CloseIcon className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Vertically Centered Minimal Form */}
+                <div className="my-auto py-4 md:py-5">
+                  <div className="text-center">
+                    <h2
+                      id="login-heading"
+                      className="text-2xl font-extrabold tracking-tight"
+                    >
+                      {lang === "vi" ? (
+                        <>
+                          <span className="text-[#B91C1C]">Đăng</span>{" "}
+                          <span className="text-[#1C1917]">nhập</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-[#B91C1C]">Sign</span>{" "}
+                          <span className="text-[#1C1917]">In</span>
+                          {lang === "bi" ? (
+                            <span className="mt-0.5 block text-xs font-semibold italic text-[#57534E]">
+                              {UI_TEXT.login.signInTitle.vi}
+                            </span>
+                          ) : null}
+                        </>
+                      )}
+                    </h2>
+                    <div
+                      aria-hidden="true"
+                      className="mx-auto mt-2 h-1 w-10 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#B45309]"
+                    />
+                  </div>
+
+                  <form
+                    onSubmit={handleSubmit}
+                    noValidate
+                    className="mt-5 space-y-3.5"
+                  >
+                    {errorMsg ? (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2]/95 px-3 py-2 text-[#7F1D1D]"
+                      >
+                        <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#B91C1C]" />
+                        <BilingualText
+                          en={errorMsg.en}
+                          vi={errorMsg.vi}
+                          tone="danger"
+                          className="text-xs"
+                        />
+                      </div>
+                    ) : null}
+
+                    <div className="space-y-1.5">
+                      <BilingualText
+                        as="label"
+                        htmlFor="access-password"
+                        mode="inline"
+                        en={UI_TEXT.login.passwordLabel.en}
+                        vi={UI_TEXT.login.passwordLabel.vi}
+                        className="text-xs sm:text-sm text-[#1C1917]"
+                      />
+
+                      <div className="relative">
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[#57534E]"
+                        >
+                          <LockIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                        </span>
+
+                        <input
+                          ref={passwordInputRef}
+                          id="access-password"
+                          type={showPassword ? "text" : "password"}
+                          autoFocus
+                          autoComplete="off"
+                          maxLength={32}
+                          placeholder={t(
+                            UI_TEXT.login.passwordPlaceholder.en,
+                            UI_TEXT.login.passwordPlaceholder.vi
+                          )}
+                          value={password}
+                          onChange={(event) => {
+                            setPassword(event.target.value);
+                            if (errorMsg) {
+                              setErrorMsg(null);
+                            }
+                          }}
+                          className={`w-full rounded-xl border-2 border-[#E5E0D5]/90 bg-white/85 py-2.5 pr-11 pl-10 text-sm font-semibold text-[#1C1917] transition placeholder:font-normal placeholder:tracking-normal placeholder:text-[#78716C] focus:border-[#B91C1C] focus:bg-white/95 focus:ring-2 focus:ring-[#B91C1C]/20 focus:outline-none sm:text-base ${
+                            !showPassword && password.length > 0
+                              ? "tracking-[0.2em]"
+                              : ""
+                          }`}
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={
+                            showPassword
+                              ? t(
+                                  UI_TEXT.login.hidePassword.en,
+                                  UI_TEXT.login.hidePassword.vi
+                                )
+                              : t(
+                                  UI_TEXT.login.showPassword.en,
+                                  UI_TEXT.login.showPassword.vi
+                                )
+                          }
+                          className="absolute inset-y-0 right-1.5 my-auto inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#57534E] transition hover:bg-[#EFECE4]/90 hover:text-[#1C1917]"
+                        >
+                          {showPassword ? (
+                            <EyeOffIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                          ) : (
+                            <EyeIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#991B1B] to-[#C2410C] px-4 py-2.5 text-center font-bold text-white shadow-md transition hover:from-[#7F1D1D] hover:to-[#B91C1C] focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] sm:py-3"
+                    >
+                      <BilingualText
+                        en={UI_TEXT.login.signInSubmit.en}
+                        vi={UI_TEXT.login.signInSubmit.vi}
+                        tone="onDark"
+                        className="items-center text-sm sm:text-base"
+                        enClassName="font-bold text-white"
+                      />
+                    </button>
+
+                    <BilingualText
+                      as="p"
+                      en={UI_TEXT.login.passwordHint.en}
+                      vi={UI_TEXT.login.passwordHint.vi}
+                      className="items-center text-center text-[11px]"
+                      enClassName="font-medium text-[#1C1917]/80"
+                      viClassName="text-[11px] italic text-[#44403C]"
+                    />
+                  </form>
+                </div>
+
+                <div className="hidden h-4 md:block" aria-hidden="true" />
+              </section>
+            </div>
+
+            {/* Subtle luminous gold overlay drifting across card borders (z-30, click-through) */}
+            <SurveyingForegroundOverlay />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
