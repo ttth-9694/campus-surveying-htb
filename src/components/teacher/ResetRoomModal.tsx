@@ -71,7 +71,7 @@ export function ResetRoomModal({
               <div>
                 <h2
                   id="reset-room-title"
-                  className="text-lg font-extrabold text-[#1C1917]"
+                  className="text-lg font-extrabold text-[var(--text)]"
                 >
                   <BilingualText
                     en={UI_TEXT.resetRoomModal.title.en}
@@ -81,8 +81,8 @@ export function ResetRoomModal({
                 </h2>
                 <BilingualText
                   className="mt-1"
-                  enClassName="text-xs font-medium text-[#57534E]"
-                  viClassName="text-[11px] italic text-[#57534E]"
+                  enClassName="text-xs font-medium text-[var(--muted)]"
+                  viClassName="text-[11px] italic text-[var(--muted)]"
                   en={UI_TEXT.resetRoomModal.subtitle.en}
                   vi={UI_TEXT.resetRoomModal.subtitle.vi}
                 />
@@ -97,7 +97,7 @@ export function ResetRoomModal({
                 UI_TEXT.resetRoomModal.cancelBtn.en,
                 UI_TEXT.resetRoomModal.cancelBtn.vi
               )}
-              className="rounded-lg border border-[#E5E0D5] p-2 text-[#57534E] transition hover:bg-[#EFECE4] hover:text-[#1C1917] disabled:opacity-50"
+              className="rounded-lg border border-[var(--border)] p-2 text-[var(--muted)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)] disabled:opacity-50"
             >
               <CloseIcon className="h-4 w-4" />
             </button>
@@ -111,8 +111,8 @@ export function ResetRoomModal({
                   className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B91C1C]"
                 />
                 <BilingualText
-                  enClassName="font-semibold text-[#1C1917]"
-                  viClassName="text-[11px] italic text-[#57534E]"
+                  enClassName="font-semibold text-[var(--text)]"
+                  viClassName="text-[11px] italic text-[var(--muted)]"
                   en={item.en}
                   vi={item.vi}
                 />
@@ -127,12 +127,12 @@ export function ResetRoomModal({
             vi={UI_TEXT.resetRoomModal.irreversible.vi}
           />
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E5E0D5] pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border)] pt-4">
             <button
               type="button"
               disabled={isResetting}
               onClick={onClose}
-              className="rounded-xl border border-[#E5E0D5] bg-white px-4 py-2 text-xs font-semibold text-[#1C1917] transition hover:bg-[#EFECE4] disabled:opacity-50"
+              className="rounded-xl border border-[var(--border)] bg-[var(--card-bg)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--surface-subtle)] disabled:opacity-50"
             >
               <BilingualText
                 mode="inline"

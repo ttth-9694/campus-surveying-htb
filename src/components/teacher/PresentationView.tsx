@@ -95,10 +95,10 @@ function UnifiedSolutionCard({
   );
 
   return (
-    <div className="flex flex-1 flex-col justify-between rounded-xl border border-[#E5E0D5] bg-[#F7F5F0]/70 p-4">
+    <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--page-bg)] p-4">
       {allLines.length === 0 ? (
         <div className="flex flex-1 items-center justify-center py-8 text-center">
-          <p className="text-xs italic text-[#78716C] sm:text-sm">
+          <p className="text-xs italic text-[var(--muted-light)] sm:text-sm">
             <BilingualText
               mode="inline"
               en={UI_TEXT.presentation.noFormulaYet.en}
@@ -107,14 +107,14 @@ function UnifiedSolutionCard({
           </p>
         </div>
       ) : (
-        <div className="space-y-3 rounded-xl border border-[#E5E0D5]/90 bg-white p-4 shadow-2xs">
+        <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] p-4 shadow-2xs">
           {allLines.map((line) => (
             <div
               key={line.id}
-              className="border-b border-[#EFECE4] pb-2.5 last:border-b-0 last:pb-0"
+              className="border-b border-[var(--surface-subtle)] pb-2.5 last:border-b-0 last:pb-0"
             >
               {line.caption.trim() ? (
-                <p className="mb-1 text-xs font-medium text-[#57534E]">
+                <p className="mb-1 text-xs font-medium text-[var(--muted)]">
                   {line.caption}
                 </p>
               ) : null}
@@ -133,8 +133,8 @@ function UnifiedSolutionCard({
           className={`inline-flex flex-col items-end rounded-xl border-2 px-4 py-2.5 shadow-xs ${project.theme.cardBorderSelected} ${project.theme.cardBgSelected}`}
         >
           <BilingualText
-            enClassName="text-[11px] font-bold uppercase tracking-wide text-[#57534E]"
-            viClassName="text-[10px] italic text-[#57534E]"
+            enClassName="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]"
+            viClassName="text-[10px] italic text-[var(--muted)]"
             en={UI_TEXT.presentation.conclusionLabel.en}
             vi={UI_TEXT.presentation.conclusionLabel.vi}
           />
@@ -194,29 +194,29 @@ function FieldMeasurementsTable({ group, compact = false }: FieldRowsProps) {
   ];
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E5E0D5] bg-white">
+    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card-bg)]">
       <table className="w-full text-left text-sm">
-        <tbody className="divide-y divide-[#EFECE4]">
+        <tbody className="divide-y divide-[var(--surface-subtle)]">
           {rows.map((row) => (
             <tr key={row.symbol}>
-              <td className="w-14 px-3 py-2 font-mono text-sm font-bold text-[#1C1917]">
+              <td className="w-14 px-3 py-2 font-mono text-sm font-bold text-[var(--text)]">
                 {row.symbol}
               </td>
               <td className="px-2 py-2">
                 <BilingualText
-                  enClassName={compact ? "text-xs font-medium text-[#57534E]" : "text-xs font-semibold text-[#57534E]"}
-                  viClassName="text-[11px] italic text-[#57534E]"
+                  enClassName={compact ? "text-xs font-medium text-[var(--muted)]" : "text-xs font-semibold text-[var(--muted)]"}
+                  viClassName="text-[11px] italic text-[var(--muted)]"
                   en={row.labelEn}
                   vi={row.labelVi}
                 />
               </td>
-              <td className="px-3 py-2 text-right font-mono text-base font-bold text-[#1C1917]">
+              <td className="px-3 py-2 text-right font-mono text-base font-bold text-[var(--text)]">
                 {row.value ? (
                   <span>
-                    {row.value} <span className="text-xs font-normal text-[#57534E]">{row.unit}</span>
+                    {row.value} <span className="text-xs font-normal text-[var(--muted)]">{row.unit}</span>
                   </span>
                 ) : (
-                  <span className="text-xs font-normal italic text-[#78716C]">
+                  <span className="text-xs font-normal italic text-[var(--muted-light)]">
                     —
                   </span>
                 )}
@@ -226,8 +226,8 @@ function FieldMeasurementsTable({ group, compact = false }: FieldRowsProps) {
         </tbody>
       </table>
       {group.tab1Data.note.trim() ? (
-        <div className="border-t border-[#EFECE4] bg-[#F7F5F0] px-3 py-2 text-xs text-[#57534E]">
-          <span className="font-semibold text-[#57534E]">
+        <div className="border-t border-[var(--surface-subtle)] bg-[var(--page-bg)] px-3 py-2 text-xs text-[var(--muted)]">
+          <span className="font-semibold text-[var(--muted)]">
             <BilingualText
               mode="inline"
               en={UI_TEXT.tab1.noteLabel.en}
@@ -352,28 +352,28 @@ export function PresentationView({
   return (
     <div className="space-y-6">
       {/* Sub-mode Header & Switcher */}
-      <section className="rounded-2xl border border-[#E5E0D5] bg-white p-4 shadow-sm sm:p-5">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEF2F2] text-[#B91C1C]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--flagpole-soft)] text-[var(--flagpole)]">
               <PresentationIcon className="h-5 w-5" />
             </span>
             <BilingualText
-              enClassName="text-base font-bold text-[#1C1917] sm:text-lg"
-              viClassName="text-xs italic text-[#57534E]"
+              enClassName="text-base font-bold text-[var(--text)] sm:text-lg"
+              viClassName="text-xs italic text-[var(--muted)]"
               en={UI_TEXT.presentation.heading.en}
               vi={UI_TEXT.presentation.heading.vi}
             />
           </div>
 
-          <div className="inline-flex rounded-xl border border-[#E5E0D5] bg-[#EFECE4] p-1">
+          <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1">
             <button
               type="button"
               onClick={() => setSubMode("single")}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
                 subMode === "single"
-                  ? "bg-white text-[#1C1917] shadow-sm"
-                  : "text-[#57534E] hover:text-[#1C1917]"
+                  ? "bg-[var(--card-bg)] text-[var(--text)] shadow-sm"
+                  : "text-[var(--muted)] hover:text-[var(--text)]"
               }`}
             >
               <PresentationIcon className="h-4 w-4" />
@@ -388,8 +388,8 @@ export function PresentationView({
               onClick={() => setSubMode("compare")}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
                 subMode === "compare"
-                  ? "bg-white text-[#1C1917] shadow-sm"
-                  : "text-[#57534E] hover:text-[#1C1917]"
+                  ? "bg-[var(--card-bg)] text-[var(--text)] shadow-sm"
+                  : "text-[var(--muted)] hover:text-[var(--text)]"
               }`}
             >
               <CompareIcon className="h-4 w-4" />
@@ -418,7 +418,7 @@ export function PresentationView({
                   className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition ${
                     isSelected
                       ? `${proj.theme.cardBorderSelected} ${proj.theme.cardBgSelected} shadow-sm`
-                      : "border-[#E5E0D5] bg-[#F7F5F0]/70 hover:bg-[#EFECE4]"
+                      : "border-[var(--border)] bg-[var(--page-bg)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2">
@@ -433,8 +433,8 @@ export function PresentationView({
                     </span>
                     <div className="min-w-0">
                       <BilingualText
-                        enClassName="text-sm font-bold text-[#1C1917] truncate"
-                        viClassName="text-[11px] italic text-[#57534E] truncate"
+                        enClassName="text-sm font-bold text-[var(--text)] truncate"
+                        viClassName="text-[11px] italic text-[var(--muted)] truncate"
                         en={groupMeta.name.en}
                         vi={groupMeta.name.vi}
                       />
@@ -454,16 +454,16 @@ export function PresentationView({
               onClick={() => setCompareProject("flagpole")}
               className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                 compareProject === "flagpole"
-                  ? "border-[#B91C1C] bg-[#FEF2F2]/70 text-[#7F1D1D] shadow-xs"
-                  : "border-[#E5E0D5] bg-[#F7F5F0] text-[#57534E] hover:bg-[#EFECE4]"
+                  ? "border-[var(--flagpole)] bg-[var(--flagpole-soft)] text-[var(--flagpole-text)] shadow-xs"
+                  : "border-[var(--border)] bg-[var(--page-bg)] text-[var(--muted)] hover:bg-[var(--surface-subtle)]"
               }`}
             >
-              <FlagpoleIcon className="h-4 w-4 text-[#B91C1C]" />
+              <FlagpoleIcon className="h-4 w-4 text-[var(--flagpole)]" />
               <BilingualText
                 mode="inline"
                 en={UI_TEXT.presentation.compareFlagpole.en}
                 vi={UI_TEXT.presentation.compareFlagpole.vi}
-                tone={compareProject === "flagpole" ? "red" : "default"}
+                tone={compareProject === "flagpole" ? "flagpole" : "default"}
               />
             </button>
             <button
@@ -471,16 +471,16 @@ export function PresentationView({
               onClick={() => setCompareProject("building")}
               className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                 compareProject === "building"
-                  ? "border-[#B45309] bg-[#FFFBEB]/80 text-[#78350F] shadow-xs"
-                  : "border-[#E5E0D5] bg-[#F7F5F0] text-[#57534E] hover:bg-[#EFECE4]"
+                  ? "border-[var(--building)] bg-[var(--building-soft)] text-[var(--building-text)] shadow-xs"
+                  : "border-[var(--border)] bg-[var(--page-bg)] text-[var(--muted)] hover:bg-[var(--surface-subtle)]"
               }`}
             >
-              <BuildingIcon className="h-4 w-4 text-[#B45309]" />
+              <BuildingIcon className="h-4 w-4 text-[var(--building)]" />
               <BilingualText
                 mode="inline"
                 en={UI_TEXT.presentation.compareBuilding.en}
                 vi={UI_TEXT.presentation.compareBuilding.vi}
-                tone={compareProject === "building" ? "amber" : "default"}
+                tone={compareProject === "building" ? "building" : "default"}
               />
             </button>
           </div>
@@ -491,8 +491,8 @@ export function PresentationView({
       {subMode === "single" ? (
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column: Field Data & Geometry Viewer */}
-          <div className="space-y-4 rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm lg:col-span-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] pb-3">
+          <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-5 shadow-sm lg:col-span-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--surface-subtle)] pb-3">
               <div className="flex items-center gap-2.5">
                 <span
                   className={`flex h-9 w-9 items-center justify-center rounded-xl ${activeProject.theme.iconBg} ${activeProject.theme.iconText}`}
@@ -501,8 +501,8 @@ export function PresentationView({
                 </span>
                 <div>
                   <BilingualText
-                    enClassName="text-sm font-bold text-[#1C1917]"
-                    viClassName="text-xs italic text-[#57534E]"
+                    enClassName="text-sm font-bold text-[var(--text)]"
+                    viClassName="text-xs italic text-[var(--muted)]"
                     en={`${activeGroupMeta.name.en} · ${activeProject.name.en}`}
                     vi={`${activeGroupMeta.name.vi} · ${activeProject.name.vi}`}
                   />
@@ -538,10 +538,10 @@ export function PresentationView({
 
             <div>
               <div className="mb-2 flex items-center gap-1.5">
-                <ClipboardListIcon className="h-4 w-4 text-[#57534E]" />
+                <ClipboardListIcon className="h-4 w-4 text-[var(--muted)]" />
                 <BilingualText
-                  enClassName="text-xs font-bold uppercase tracking-wide text-[#57534E]"
-                  viClassName="text-[11px] italic text-[#57534E]"
+                  enClassName="text-xs font-bold uppercase tracking-wide text-[var(--muted)]"
+                  viClassName="text-[11px] italic text-[var(--muted)]"
                   en={UI_TEXT.presentation.fieldTableHeading.en}
                   vi={UI_TEXT.presentation.fieldTableHeading.vi}
                 />
@@ -551,10 +551,10 @@ export function PresentationView({
 
             <div>
               <div className="mb-2 flex items-center gap-1.5">
-                <CompassIcon className="h-4 w-4 text-[#57534E]" />
+                <CompassIcon className="h-4 w-4 text-[var(--muted)]" />
                 <BilingualText
-                  enClassName="text-xs font-bold uppercase tracking-wide text-[#57534E]"
-                  viClassName="text-[11px] italic text-[#57534E]"
+                  enClassName="text-xs font-bold uppercase tracking-wide text-[var(--muted)]"
+                  viClassName="text-[11px] italic text-[var(--muted)]"
                   en={UI_TEXT.presentation.diagramHeading.en}
                   vi={UI_TEXT.presentation.diagramHeading.vi}
                 />
@@ -566,10 +566,10 @@ export function PresentationView({
                   accent={activeAccent}
                 />
               ) : (
-                <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-[#E5E0D5] bg-[#F7F5F0] p-6 text-center">
+                <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--page-bg)] p-6 text-center">
                   <BilingualText
-                    enClassName="text-sm font-medium text-[#57534E]"
-                    viClassName="text-xs italic text-[#78716C]"
+                    enClassName="text-sm font-medium text-[var(--muted)]"
+                    viClassName="text-xs italic text-[var(--muted-light)]"
                     en={UI_TEXT.presentation.noDiagramYet.en}
                     vi={UI_TEXT.presentation.noDiagramYet.vi}
                   />
@@ -579,8 +579,8 @@ export function PresentationView({
           </div>
 
           {/* Right Column: Unified Step 3 Solution + Bottom-Right Conclusion */}
-          <div className="flex flex-col space-y-4 rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-3">
+          <div className="flex flex-col space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-5 shadow-sm lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--surface-subtle)] pb-3">
               <div className="flex items-center gap-2.5">
                 <span
                   className={`flex h-9 w-9 items-center justify-center rounded-xl ${activeProject.theme.iconBg} ${activeProject.theme.iconText}`}
@@ -588,8 +588,8 @@ export function PresentationView({
                   <CalculatorIcon className="h-4 w-4" />
                 </span>
                 <BilingualText
-                  enClassName="text-sm font-bold text-[#1C1917]"
-                  viClassName="text-xs italic text-[#57534E]"
+                  enClassName="text-sm font-bold text-[var(--text)]"
+                  viClassName="text-xs italic text-[var(--muted)]"
                   en={UI_TEXT.presentation.rightColHeading.en}
                   vi={UI_TEXT.presentation.rightColHeading.vi}
                 />
@@ -625,23 +625,23 @@ export function PresentationView({
           >
             <BilingualText
               enClassName={`text-sm font-bold ${compareTheme.theme.headingText}`}
-              viClassName="text-xs italic text-[#57534E]"
+              viClassName="text-xs italic text-[var(--muted)]"
               en={UI_TEXT.presentation.differenceBannerLabel.en}
               vi={UI_TEXT.presentation.differenceBannerLabel.vi}
             />
             {betweenGroupDiff !== null ? (
               <div className="flex items-center gap-3">
-                <span className="font-mono text-sm font-semibold text-[#57534E]">
+                <span className="font-mono text-sm font-semibold text-[var(--muted)]">
                   |{formatNumber(heightA!)} − {formatNumber(heightB!)}| =
                 </span>
-                <span className="rounded-xl bg-white px-4 py-1.5 font-mono text-xl font-black text-[#1C1917] shadow-xs">
+                <span className="rounded-xl bg-[var(--card-bg)] px-4 py-1.5 font-mono text-xl font-black text-[var(--text)] shadow-xs">
                   {formatNumber(betweenGroupDiff)} m
                 </span>
               </div>
             ) : (
               <BilingualText
-                enClassName="text-xs font-semibold text-[#57534E]"
-                viClassName="text-[11px] italic text-[#57534E]"
+                enClassName="text-xs font-semibold text-[var(--muted)]"
+                viClassName="text-[11px] italic text-[var(--muted)]"
                 en={UI_TEXT.presentation.differenceMissing.en}
                 vi={UI_TEXT.presentation.differenceMissing.vi}
               />
@@ -660,12 +660,12 @@ export function PresentationView({
               return (
               <article
                 key={meta.id}
-                className={`flex flex-col space-y-4 rounded-2xl border bg-white p-5 shadow-sm ${compareTheme.theme.cardBorder}`}
+                className={`flex flex-col space-y-4 rounded-2xl border bg-[var(--card-bg)] p-5 shadow-sm ${compareTheme.theme.cardBorder}`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--surface-subtle)] pb-3">
                   <BilingualText
-                    enClassName="text-base font-bold text-[#1C1917]"
-                    viClassName="text-xs italic text-[#57534E]"
+                    enClassName="text-base font-bold text-[var(--text)]"
+                    viClassName="text-xs italic text-[var(--muted)]"
                     en={meta.name.en}
                     vi={meta.name.vi}
                   />
@@ -696,10 +696,10 @@ export function PresentationView({
 
                 <div>
                   <div className="mb-2 flex items-center gap-1.5">
-                    <ClipboardListIcon className="h-3.5 w-3.5 text-[#57534E]" />
+                    <ClipboardListIcon className="h-3.5 w-3.5 text-[var(--muted)]" />
                     <BilingualText
-                      enClassName="text-[11px] font-bold uppercase tracking-wide text-[#57534E]"
-                      viClassName="text-[10px] italic text-[#57534E]"
+                      enClassName="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]"
+                      viClassName="text-[10px] italic text-[var(--muted)]"
                       en={UI_TEXT.presentation.fieldTableHeading.en}
                       vi={UI_TEXT.presentation.fieldTableHeading.vi}
                     />
@@ -709,10 +709,10 @@ export function PresentationView({
 
                 <div>
                   <div className="mb-2 flex items-center gap-1.5">
-                    <CompassIcon className="h-3.5 w-3.5 text-[#57534E]" />
+                    <CompassIcon className="h-3.5 w-3.5 text-[var(--muted)]" />
                     <BilingualText
-                      enClassName="text-[11px] font-bold uppercase tracking-wide text-[#57534E]"
-                      viClassName="text-[10px] italic text-[#57534E]"
+                      enClassName="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]"
+                      viClassName="text-[10px] italic text-[var(--muted)]"
                       en={UI_TEXT.presentation.diagramHeading.en}
                       vi={UI_TEXT.presentation.diagramHeading.vi}
                     />
@@ -724,10 +724,10 @@ export function PresentationView({
                       accent={compareAccent}
                     />
                   ) : (
-                    <div className="flex min-h-36 items-center justify-center rounded-xl border border-dashed border-[#E5E0D5] bg-[#F7F5F0] p-4 text-center">
+                    <div className="flex min-h-36 items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--page-bg)] p-4 text-center">
                       <BilingualText
-                        enClassName="text-xs font-medium text-[#57534E]"
-                        viClassName="text-[11px] italic text-[#78716C]"
+                        enClassName="text-xs font-medium text-[var(--muted)]"
+                        viClassName="text-[11px] italic text-[var(--muted-light)]"
                         en={UI_TEXT.presentation.noDiagramYet.en}
                         vi={UI_TEXT.presentation.noDiagramYet.vi}
                       />
@@ -737,10 +737,10 @@ export function PresentationView({
 
                 <div className="flex flex-1 flex-col space-y-2.5">
                   <div className="flex items-center gap-1.5">
-                    <CalculatorIcon className="h-3.5 w-3.5 text-[#57534E]" />
+                    <CalculatorIcon className="h-3.5 w-3.5 text-[var(--muted)]" />
                     <BilingualText
-                      enClassName="text-[11px] font-bold uppercase tracking-wide text-[#57534E]"
-                      viClassName="text-[10px] italic text-[#57534E]"
+                      enClassName="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]"
+                      viClassName="text-[10px] italic text-[var(--muted)]"
                       en={UI_TEXT.presentation.rightColHeading.en}
                       vi={UI_TEXT.presentation.rightColHeading.vi}
                     />
@@ -760,15 +760,15 @@ export function PresentationView({
       )}
 
       {/* Official Reference Heights & Error Comparison */}
-      <section className="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFFBEB] text-[#B45309]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--building-soft)] text-[var(--building)]">
               <CheckCircleIcon className="h-5 w-5" />
             </span>
             <BilingualText
-              enClassName="text-base font-bold text-[#1C1917]"
-              viClassName="text-xs italic text-[#57534E]"
+              enClassName="text-base font-bold text-[var(--text)]"
+              viClassName="text-xs italic text-[var(--muted)]"
               en={UI_TEXT.presentation.referenceCardTitle.en}
               vi={UI_TEXT.presentation.referenceCardTitle.vi}
             />
@@ -778,7 +778,7 @@ export function PresentationView({
             <button
               type="button"
               onClick={() => setSetupOpen((prev) => !prev)}
-              className="rounded-xl border border-[#E5E0D5] bg-white px-3.5 py-2 text-xs font-semibold text-[#57534E] transition hover:bg-[#EFECE4]"
+              className="rounded-xl border border-[var(--border)] bg-[var(--card-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-subtle)]"
             >
               <BilingualText
                 mode="inline"
@@ -801,8 +801,8 @@ export function PresentationView({
               onClick={() => void handleToggleReveal()}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold shadow-sm transition disabled:opacity-60 ${
                 effectiveReveal
-                  ? "border border-[#E5E0D5] bg-[#EFECE4] text-[#1C1917] hover:bg-[#E5E0D5]"
-                  : "bg-[#B91C1C] text-white hover:bg-[#991B1B]"
+                  ? "border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] hover:bg-[var(--border)]"
+                  : "bg-[var(--flagpole)] text-white hover:bg-[var(--flagpole-hover)]"
               }`}
             >
               {effectiveReveal ? (
@@ -832,15 +832,15 @@ export function PresentationView({
         {setupOpen ? (
           <form
             onSubmit={(e) => void handleSaveReferences(e)}
-            className="mt-4 rounded-xl border border-[#E5E0D5] bg-[#F7F5F0] p-4"
+            className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#57534E]">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--muted)]">
                 <input
                   type="checkbox"
                   checked={maskInputs}
                   onChange={(e) => setMaskInputs(e.target.checked)}
-                  className="h-4 w-4 rounded border-[#E5E0D5] text-[#B91C1C] focus:ring-[#B91C1C]"
+                  className="h-4 w-4 rounded border-[var(--border)] text-[var(--flagpole)] accent-[var(--flagpole)] focus:ring-[var(--flagpole)]"
                 />
                 <BilingualText
                   mode="inline"
@@ -849,7 +849,7 @@ export function PresentationView({
                 />
               </label>
               {savedNotice ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-semibold text-[#166534]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--sync-pill)] px-2.5 py-0.5 text-xs font-semibold text-[var(--sync-text)]">
                   <CheckIcon className="h-3.5 w-3.5" />
                   <BilingualText
                     mode="inline"
@@ -865,7 +865,7 @@ export function PresentationView({
               <div>
                 <label
                   htmlFor="ref-flagpole"
-                  className="mb-1.5 block text-xs font-semibold text-[#57534E]"
+                  className="mb-1.5 block text-xs font-semibold text-[var(--muted)]"
                 >
                   <BilingualText
                     en={UI_TEXT.presentation.flagpoleRefLabel.en}
@@ -879,14 +879,14 @@ export function PresentationView({
                   value={flagpoleInputValue}
                   onChange={(e) => handleFieldChange("flagpole", e.target.value)}
                   placeholder={t("e.g. 12.5", "VD: 12.5")}
-                  className="w-full rounded-xl border border-[#E5E0D5] bg-white px-3.5 py-2 font-mono text-base font-semibold text-[#1C1917] focus:border-[#B91C1C] focus:outline-none focus:ring-2 focus:ring-[#FECACA]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--card-bg)] px-3.5 py-2 font-mono text-base font-semibold text-[var(--text)] focus:border-[var(--flagpole)] focus:outline-none focus:ring-2 focus:ring-[var(--flagpole-border)]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="ref-building"
-                  className="mb-1.5 block text-xs font-semibold text-[#57534E]"
+                  className="mb-1.5 block text-xs font-semibold text-[var(--muted)]"
                 >
                   <BilingualText
                     en={UI_TEXT.presentation.buildingRefLabel.en}
@@ -900,7 +900,7 @@ export function PresentationView({
                   value={buildingInputValue}
                   onChange={(e) => handleFieldChange("building", e.target.value)}
                   placeholder={t("e.g. 16.2", "VD: 16.2")}
-                  className="w-full rounded-xl border border-[#E5E0D5] bg-white px-3.5 py-2 font-mono text-base font-semibold text-[#1C1917] focus:border-[#B45309] focus:outline-none focus:ring-2 focus:ring-[#FDE68A]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--card-bg)] px-3.5 py-2 font-mono text-base font-semibold text-[var(--text)] focus:border-[var(--building)] focus:outline-none focus:ring-2 focus:ring-[var(--building-border)]"
                 />
               </div>
             </div>
@@ -909,7 +909,7 @@ export function PresentationView({
               <button
                 type="submit"
                 disabled={isSavingRef}
-                className="rounded-xl bg-[#1C1917] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#292524] disabled:opacity-60"
+                className="rounded-xl bg-[var(--text)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--text-hover)] disabled:opacity-60"
               >
                 <BilingualText
                   mode="inline"
@@ -932,19 +932,19 @@ export function PresentationView({
 
         {/* Hidden vs Revealed Error Table */}
         {!effectiveReveal ? (
-          <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-[#E5E0D5] bg-[#F7F5F0] px-4 py-4">
-            <EyeOffIcon className="h-5 w-5 shrink-0 text-[#78716C]" />
+          <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--page-bg)] px-4 py-4">
+            <EyeOffIcon className="h-5 w-5 shrink-0 text-[var(--muted-light)]" />
             <BilingualText
-              enClassName="text-sm font-semibold text-[#57534E]"
-              viClassName="text-xs italic text-[#57534E]"
+              enClassName="text-sm font-semibold text-[var(--muted)]"
+              viClassName="text-xs italic text-[var(--muted)]"
               en={UI_TEXT.presentation.hiddenBannerTitle.en}
               vi={UI_TEXT.presentation.hiddenBannerTitle.vi}
             />
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#E5E0D5]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--border)]">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-[#F7F5F0] text-xs uppercase text-[#57534E]">
+              <thead className="bg-[var(--page-bg)] text-xs uppercase text-[var(--muted)]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">
                     <BilingualText
@@ -984,7 +984,7 @@ export function PresentationView({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFECE4] bg-white">
+              <tbody className="divide-y divide-[var(--surface-subtle)] bg-[var(--card-bg)]">
                 {GROUPS.map((groupMeta) => {
                   const doc = groups[groupMeta.id];
                   const proj = PROJECTS[groupMeta.project];
@@ -1020,11 +1020,11 @@ export function PresentationView({
                             };
 
                   return (
-                    <tr key={groupMeta.id} className="hover:bg-[#F7F5F0]/70">
+                    <tr key={groupMeta.id} className="hover:bg-[var(--page-bg)]">
                       <td className="px-4 py-3">
                         <BilingualText
-                          enClassName="font-bold text-[#1C1917]"
-                          viClassName="text-xs italic text-[#57534E]"
+                          enClassName="font-bold text-[var(--text)]"
+                          viClassName="text-xs italic text-[var(--muted)]"
                           en={groupMeta.name.en}
                           vi={groupMeta.name.vi}
                         />
@@ -1041,13 +1041,13 @@ export function PresentationView({
                           />
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-base font-bold text-[#1C1917]">
+                      <td className="px-4 py-3 text-right font-mono text-base font-bold text-[var(--text)]">
                         {measured !== null ? `${formatNumber(measured)} m` : "—"}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-base font-bold text-[#57534E]">
+                      <td className="px-4 py-3 text-right font-mono text-base font-bold text-[var(--muted)]">
                         {official !== null ? `${formatNumber(official)} m` : "—"}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-base font-bold text-[#1C1917]">
+                      <td className="px-4 py-3 text-right font-mono text-base font-bold text-[var(--text)]">
                         {absError !== null ? `${formatNumber(absError)} m` : "—"}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -1061,7 +1061,7 @@ export function PresentationView({
                             </span>
                           </span>
                         ) : (
-                          <span className="font-mono text-[#78716C]">—</span>
+                          <span className="font-mono text-[var(--muted-light)]">—</span>
                         )}
                       </td>
                     </tr>
@@ -1074,35 +1074,35 @@ export function PresentationView({
       </section>
 
       {/* Collapsible 4 Guiding Critique Questions */}
-      <section className="rounded-2xl border border-[#E5E0D5] bg-white shadow-sm">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] shadow-sm">
         <button
           type="button"
           onClick={() => setQuestionsOpen((prev) => !prev)}
-          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-[#F7F5F0]"
+          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-[var(--page-bg)]"
         >
           <BilingualText
-            enClassName="text-sm font-bold text-[#1C1917]"
-            viClassName="text-xs italic text-[#57534E]"
+            enClassName="text-sm font-bold text-[var(--text)]"
+            viClassName="text-xs italic text-[var(--muted)]"
             en={UI_TEXT.presentation.critiqueToggleShow.en}
             vi={UI_TEXT.presentation.critiqueToggleShow.vi}
           />
           <ChevronDownIcon
-            className={`h-5 w-5 text-[#57534E] transition-transform ${
+            className={`h-5 w-5 text-[var(--muted)] transition-transform ${
               questionsOpen ? "rotate-180" : ""
             }`}
           />
         </button>
 
         {questionsOpen ? (
-          <div className="grid grid-cols-1 gap-3 border-t border-[#EFECE4] p-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 border-t border-[var(--surface-subtle)] p-5 md:grid-cols-2">
             {UI_TEXT.presentation.critiqueQuestions.map((question) => (
               <div
                 key={question.en}
-                className="rounded-xl border border-[#E5E0D5] bg-[#F7F5F0]/70 p-4"
+                className="rounded-xl border border-[var(--border)] bg-[var(--page-bg)] p-4"
               >
                 <BilingualText
-                  enClassName="text-sm font-semibold text-[#1C1917]"
-                  viClassName="mt-1 text-xs italic text-[#57534E]"
+                  enClassName="text-sm font-semibold text-[var(--text)]"
+                  viClassName="mt-1 text-xs italic text-[var(--muted)]"
                   en={question.en}
                   vi={question.vi}
                 />

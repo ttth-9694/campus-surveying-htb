@@ -12,6 +12,7 @@ import {
 import { BilingualText } from "@/components/BilingualText";
 import { FirebaseConfigNotice } from "@/components/FirebaseConfigNotice";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import {
   AlertTriangleIcon,
   BuildingIcon,
@@ -206,7 +207,7 @@ export default function HomePage() {
                       />
                     </span>
                   ) : (
-                    <span className="rounded-md border border-amber-300/40 bg-[#B91C1C] px-2 py-0.5 text-[11px] font-bold text-white">
+                    <span className="rounded-md border border-amber-300/40 bg-[var(--flagpole)] px-2 py-0.5 text-[11px] font-bold text-white">
                       <BilingualText
                         mode="inline"
                         en={UI_TEXT.teacherPage.roleBadge.en}
@@ -244,7 +245,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={openLoginModal}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-amber-300/40 bg-gradient-to-r from-[#B91C1C] to-[#C2410C] px-4 py-2 text-xs font-bold text-white shadow-md transition hover:from-[#991B1B] hover:to-[#B91C1C] focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none active:scale-[0.98] sm:text-sm"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-amber-300/40 bg-gradient-to-r from-[var(--cta-welcome-from)] to-[var(--cta-welcome-to)] px-4 py-2 text-xs font-bold text-white shadow-md transition hover:from-[var(--cta-welcome-from-hover)] hover:to-[var(--cta-welcome-to-hover)] focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none active:scale-[0.98] sm:text-sm"
               >
                 <LockIcon className="h-3.5 w-3.5 shrink-0 text-amber-200 sm:h-4 sm:w-4" />
                 <BilingualText
@@ -257,7 +258,10 @@ export default function HomePage() {
                 />
               </button>
 
-              <LanguageSwitcher />
+              <div className="flex w-fit shrink-0 flex-col gap-1.5">
+                <LanguageSwitcher className="w-full" />
+                <ThemeSwitcher className="w-full" />
+              </div>
             </div>
           </div>
         </header>
@@ -335,7 +339,7 @@ export default function HomePage() {
 
                   <div
                     aria-hidden="true"
-                    className="h-1 w-14 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#F59E0B]"
+                    className="h-1 w-14 rounded-full bg-gradient-to-r from-[var(--flagpole)] to-[var(--hero-bar-to)]"
                   />
 
                   <BilingualText
@@ -361,9 +365,15 @@ export default function HomePage() {
                   />
 
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {/* Project 1: School Flagpole (Terracotta Red) */}
-                    <div className="flex items-start gap-2.5 rounded-xl border border-red-400/55 bg-red-950/30 p-2.5 backdrop-blur-xs">
-                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#B91C1C] text-white shadow-xs">
+                    {/* Project 1: School Flagpole */}
+                    <div
+                      className="flex items-start gap-2.5 rounded-xl border p-2.5 backdrop-blur-xs"
+                      style={{
+                        backgroundColor: "var(--flagpole-glass-bg)",
+                        borderColor: "var(--flagpole-glass-border)",
+                      }}
+                    >
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--flagpole)] text-white shadow-xs">
                         <FlagpoleIcon className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
@@ -373,7 +383,7 @@ export default function HomePage() {
                           tone="onDark"
                           className="text-xs"
                           enClassName="font-bold text-white drop-shadow-sm"
-                          viClassName="text-[10px] text-red-100/95 drop-shadow-sm"
+                          viClassName="text-[10px] text-[var(--flagpole-glass-sub)] drop-shadow-sm"
                         />
                         <BilingualText
                           mode="inline"
@@ -381,15 +391,21 @@ export default function HomePage() {
                           vi={PROJECTS.flagpole.groupRange.vi}
                           tone="onDark"
                           className="mt-0.5 text-[11px]"
-                          enClassName="font-semibold text-red-200 drop-shadow-sm"
-                          viClassName="text-red-100/85"
+                          enClassName="font-semibold text-[var(--flagpole-glass-accent)] drop-shadow-sm"
+                          viClassName="text-[var(--flagpole-glass-sub)]"
                         />
                       </div>
                     </div>
 
-                    {/* Project 2: Classroom Building (Honey Gold) */}
-                    <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/55 bg-amber-950/30 p-2.5 backdrop-blur-xs">
-                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#B45309] text-white shadow-xs">
+                    {/* Project 2: Classroom Building */}
+                    <div
+                      className="flex items-start gap-2.5 rounded-xl border p-2.5 backdrop-blur-xs"
+                      style={{
+                        backgroundColor: "var(--building-glass-bg)",
+                        borderColor: "var(--building-glass-border)",
+                      }}
+                    >
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--building)] text-white shadow-xs">
                         <BuildingIcon className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
@@ -399,7 +415,7 @@ export default function HomePage() {
                           tone="onDark"
                           className="text-xs"
                           enClassName="font-bold text-white drop-shadow-sm"
-                          viClassName="text-[10px] text-amber-100/95 drop-shadow-sm"
+                          viClassName="text-[10px] text-[var(--building-glass-sub)] drop-shadow-sm"
                         />
                         <BilingualText
                           mode="inline"
@@ -407,8 +423,8 @@ export default function HomePage() {
                           vi={PROJECTS.building.groupRange.vi}
                           tone="onDark"
                           className="mt-0.5 text-[11px]"
-                          enClassName="font-semibold text-amber-200 drop-shadow-sm"
-                          viClassName="text-amber-100/85"
+                          enClassName="font-semibold text-[var(--building-glass-accent)] drop-shadow-sm"
+                          viClassName="text-[var(--building-glass-sub)]"
                         />
                       </div>
                     </div>
@@ -419,17 +435,20 @@ export default function HomePage() {
               {/* Right Column (~42%): Translucent Light Frosted Glass Sign-In Form */}
               <section
                 aria-labelledby="login-heading"
-                className="flex flex-col justify-between bg-white/75 p-6 text-[#1C1917] backdrop-blur-md md:col-span-5 md:p-7"
+                className="flex flex-col justify-between bg-white/75 p-6 text-[var(--text)] backdrop-blur-md md:col-span-5 md:p-7"
               >
-                {/* Top-right Language Switcher + Close Button */}
-                <div className="flex items-center justify-end gap-2">
-                  <LanguageSwitcher />
+                {/* Top Language + Theme Switchers + Close Button */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex w-fit shrink-0 flex-col gap-1.5">
+                    <LanguageSwitcher className="w-full" />
+                    <ThemeSwitcher className="w-full" />
+                  </div>
                   <button
                     type="button"
                     onClick={closeLoginModal}
                     aria-label={t("Close sign-in window", "Đóng khung đăng nhập")}
                     title={t("Close (Esc)", "Đóng (Esc)")}
-                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#E5E0D5] bg-white/85 text-[#57534E] shadow-2xs transition hover:bg-[#EFECE4] hover:text-[#1C1917] focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:outline-none"
+                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-white/85 text-[var(--muted)] shadow-2xs transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--flagpole)] focus-visible:outline-none"
                   >
                     <CloseIcon className="h-4 w-4" />
                   </button>
@@ -444,15 +463,15 @@ export default function HomePage() {
                     >
                       {lang === "vi" ? (
                         <>
-                          <span className="text-[#B91C1C]">Đăng</span>{" "}
-                          <span className="text-[#1C1917]">nhập</span>
+                          <span className="text-[var(--flagpole)]">Đăng</span>{" "}
+                          <span className="text-[var(--text)]">nhập</span>
                         </>
                       ) : (
                         <>
-                          <span className="text-[#B91C1C]">Sign</span>{" "}
-                          <span className="text-[#1C1917]">In</span>
+                          <span className="text-[var(--flagpole)]">Sign</span>{" "}
+                          <span className="text-[var(--text)]">In</span>
                           {lang === "bi" ? (
-                            <span className="mt-0.5 block text-xs font-semibold italic text-[#57534E]">
+                            <span className="mt-0.5 block text-xs font-semibold italic text-[var(--muted)]">
                               {UI_TEXT.login.signInTitle.vi}
                             </span>
                           ) : null}
@@ -461,7 +480,7 @@ export default function HomePage() {
                     </h2>
                     <div
                       aria-hidden="true"
-                      className="mx-auto mt-2 h-1 w-10 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#B45309]"
+                      className="mx-auto mt-2 h-1 w-10 rounded-full bg-gradient-to-r from-[var(--flagpole)] to-[var(--building)]"
                     />
                   </div>
 
@@ -492,13 +511,13 @@ export default function HomePage() {
                         mode="inline"
                         en={UI_TEXT.login.passwordLabel.en}
                         vi={UI_TEXT.login.passwordLabel.vi}
-                        className="text-xs sm:text-sm text-[#1C1917]"
+                        className="text-xs sm:text-sm text-[var(--text)]"
                       />
 
                       <div className="relative">
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[#57534E]"
+                          className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[var(--muted)]"
                         >
                           <LockIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                         </span>
@@ -521,7 +540,7 @@ export default function HomePage() {
                               setErrorMsg(null);
                             }
                           }}
-                          className={`w-full rounded-xl border-2 border-[#E5E0D5]/90 bg-white/85 py-2.5 pr-11 pl-10 text-sm font-semibold text-[#1C1917] transition placeholder:font-normal placeholder:tracking-normal placeholder:text-[#78716C] focus:border-[#B91C1C] focus:bg-white/95 focus:ring-2 focus:ring-[#B91C1C]/20 focus:outline-none sm:text-base ${
+                          className={`w-full rounded-xl border-2 border-[var(--border)] bg-white/85 py-2.5 pr-11 pl-10 text-sm font-semibold text-[var(--text)] transition placeholder:font-normal placeholder:tracking-normal placeholder:text-[var(--muted-light)] focus:border-[var(--flagpole)] focus:bg-white/95 focus:ring-2 focus:ring-[var(--flagpole-border)] focus:outline-none sm:text-base ${
                             !showPassword && password.length > 0
                               ? "tracking-[0.2em]"
                               : ""
@@ -542,7 +561,7 @@ export default function HomePage() {
                                   UI_TEXT.login.showPassword.vi
                                 )
                           }
-                          className="absolute inset-y-0 right-1.5 my-auto inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#57534E] transition hover:bg-[#EFECE4]/90 hover:text-[#1C1917]"
+                          className="absolute inset-y-0 right-1.5 my-auto inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--muted)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
                         >
                           {showPassword ? (
                             <EyeOffIcon className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -555,7 +574,7 @@ export default function HomePage() {
 
                     <button
                       type="submit"
-                      className="w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#991B1B] to-[#C2410C] px-4 py-2.5 text-center font-bold text-white shadow-md transition hover:from-[#7F1D1D] hover:to-[#B91C1C] focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] sm:py-3"
+                      className="w-full cursor-pointer rounded-xl bg-gradient-to-r from-[var(--cta-from)] to-[var(--cta-to)] px-4 py-2.5 text-center font-bold text-white shadow-md transition hover:from-[var(--cta-from-hover)] hover:to-[var(--cta-to-hover)] focus-visible:ring-2 focus-visible:ring-[var(--flagpole)] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] sm:py-3"
                     >
                       <BilingualText
                         en={UI_TEXT.login.signInSubmit.en}
@@ -571,8 +590,8 @@ export default function HomePage() {
                       en={UI_TEXT.login.passwordHint.en}
                       vi={UI_TEXT.login.passwordHint.vi}
                       className="items-center text-center text-[11px]"
-                      enClassName="font-medium text-[#1C1917]/80"
-                      viClassName="text-[11px] italic text-[#44403C]"
+                      enClassName="font-medium text-[var(--text)]"
+                      viClassName="text-[11px] italic text-[var(--muted)]"
                     />
                   </form>
                 </div>

@@ -11,8 +11,8 @@ interface ConnectionStyle {
 
 const CONNECTION_STYLES: Record<ConnectionStatus, ConnectionStyle> = {
   connected: {
-    container: "border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]",
-    dot: "bg-[#15803D]",
+    container: "border-[var(--sync-border)] bg-[var(--sync-soft)] text-[var(--sync-text)]",
+    dot: "bg-[var(--sync)]",
     tone: "emerald",
     label: UI_TEXT.connection.connected,
   },
@@ -23,8 +23,8 @@ const CONNECTION_STYLES: Record<ConnectionStatus, ConnectionStyle> = {
     label: UI_TEXT.connection.reconnecting,
   },
   connecting: {
-    container: "border-[#E5E0D5] bg-[#F7F5F0] text-[#1C1917]",
-    dot: "bg-[#57534E] animate-pulse",
+    container: "border-[var(--border)] bg-[var(--page-bg)] text-[var(--text)]",
+    dot: "bg-[var(--muted)] animate-pulse",
     tone: "default",
     label: UI_TEXT.connection.connecting,
   },

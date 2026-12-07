@@ -16,6 +16,8 @@ export type BilingualTone =
   | "default"
   | "onDark"
   | "emerald"
+  | "flagpole"
+  | "building"
   | "red"
   | "amber"
   | "danger";
@@ -34,9 +36,11 @@ export interface BilingualTextProps {
 }
 
 const VI_TONE_CLASSES: Record<BilingualTone, string> = {
-  default: "text-[#57534E]",
-  onDark: "text-[#F7F5F0]/90",
-  emerald: "text-[#15803D]",
+  default: "text-[var(--muted)]",
+  onDark: "text-white/90",
+  emerald: "text-[var(--sync)]",
+  flagpole: "text-[var(--flagpole-text)]",
+  building: "text-[var(--building-text)]",
   red: "text-[#7F1D1D]",
   amber: "text-[#78350F]",
   danger: "text-[#7F1D1D]",

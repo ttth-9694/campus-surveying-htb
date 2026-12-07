@@ -177,10 +177,10 @@ export function MathInputField({
     return (
       <div
         aria-label={ariaLabel}
-        className={`katex-readonly flex min-h-[52px] w-full items-center overflow-x-auto rounded-xl border-2 border-[#E5E0D5] bg-[#F7F5F0] px-3.5 py-2.5 text-[#1C1917] ${className}`}
+        className={`katex-readonly flex min-h-[52px] w-full items-center overflow-x-auto rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] px-3.5 py-2.5 text-[var(--text)] ${className}`}
       >
         {value.trim().length === 0 ? (
-          <span className="text-sm italic text-[#57534E]">
+          <span className="text-sm italic text-[var(--muted)]">
             {t(UI_TEXT.tab3.emptyFormula.en, UI_TEXT.tab3.emptyFormula.vi)}
           </span>
         ) : (
@@ -193,11 +193,11 @@ export function MathInputField({
   const accentBorderClass =
     accent === "red"
       ? isFocused || isActive
-        ? "border-[#B91C1C] ring-2 ring-[#B91C1C]/20"
-        : "border-[#E5E0D5] hover:border-[#B91C1C]/60"
+        ? "border-[var(--flagpole)] ring-2 ring-[var(--flagpole-border)]"
+        : "border-[var(--border)] hover:border-[var(--flagpole)]"
       : isFocused || isActive
-        ? "border-[#B45309] ring-2 ring-[#B45309]/20"
-        : "border-[#E5E0D5] hover:border-[#B45309]/60";
+        ? "border-[var(--building)] ring-2 ring-[var(--building-border)]"
+        : "border-[var(--border)] hover:border-[var(--building)]";
 
   const accentFieldClass =
     accent === "red" ? "math-field-red" : "math-field-amber";
@@ -206,10 +206,10 @@ export function MathInputField({
 
   return (
     <div
-      className={`relative min-h-[54px] w-full rounded-xl border-2 bg-white transition ${accentBorderClass} ${className}`}
+      className={`relative min-h-[54px] w-full rounded-xl border-2 bg-[var(--card-bg)] transition ${accentBorderClass} ${className}`}
     >
       {!isEngineReady ? (
-        <div className="flex min-h-[50px] items-center px-3.5 text-sm italic text-[#57534E]">
+        <div className="flex min-h-[50px] items-center px-3.5 text-sm italic text-[var(--muted)]">
           {t(enPh, viPh)}
         </div>
       ) : (
@@ -224,7 +224,7 @@ export function MathInputField({
           {showPlaceholder ? (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-3.5 right-3.5 flex items-center truncate text-sm text-[#57534E]"
+              className="pointer-events-none absolute inset-y-0 left-3.5 right-3.5 flex items-center truncate text-sm text-[var(--muted)]"
             >
               {lang === "vi" ? (
                 <span>{viPh}</span>
@@ -232,7 +232,7 @@ export function MathInputField({
                 <>
                   <span>{enPh}</span>
                   {lang === "bi" ? (
-                    <span className="ml-1.5 hidden italic text-[#78716C] sm:inline">
+                    <span className="ml-1.5 hidden italic text-[var(--muted-light)] sm:inline">
                       / {viPh}
                     </span>
                   ) : null}

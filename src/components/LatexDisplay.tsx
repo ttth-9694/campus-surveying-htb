@@ -59,7 +59,7 @@ export function LatexDisplay({
 
   if (!rendered.html) {
     return (
-      <span className={`font-medium text-[#78716C] ${className}`}>
+      <span className={`font-medium text-[var(--muted-light)] ${className}`}>
         {rendered.fallback}
       </span>
     );
@@ -67,7 +67,7 @@ export function LatexDisplay({
 
   return (
     <span
-      className={`inline-block max-w-full overflow-x-auto align-middle text-[#1C1917] ${className}`}
+      className={`inline-block max-w-full overflow-x-auto align-middle text-[var(--text)] ${className}`}
       dangerouslySetInnerHTML={{ __html: rendered.html }}
     />
   );

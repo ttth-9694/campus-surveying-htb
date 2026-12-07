@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
@@ -11,9 +12,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full bg-[#F7F5F0] text-[#1C1917] font-sans selection:bg-[#FDE68A] selection:text-[#1C1917]">
-        <LanguageProvider>{children}</LanguageProvider>
+    <html lang="en" data-theme="warm" className="h-full antialiased">
+      <body className="min-h-full bg-[var(--page-bg)] text-[var(--text)] font-sans selection:bg-[var(--selection-bg)] selection:text-[var(--text)]">
+        <ThemeProvider>
+          <LanguageProvider>{children}</LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -12,7 +12,7 @@ export interface ProjectTheme {
   readonly cardHover: string;
   readonly badgeBg: string;
   readonly headingText: string;
-  readonly subtitleTone: "red" | "amber";
+  readonly subtitleTone: "flagpole" | "building";
   readonly accentBar: string;
   readonly buttonBg: string;
   readonly focusRing: string;
@@ -51,18 +51,18 @@ export const PROJECTS: Record<ProjectType, ProjectConfig> = {
       vi: "Tổ 1 & Tổ 2",
     },
     theme: {
-      cardBorder: "border-[#FCA5A5]",
-      cardBorderSelected: "border-[#B91C1C]",
-      cardBgSelected: "bg-[#FEF2F2]",
-      cardHover: "hover:border-[#B91C1C] hover:bg-[#FEF2F2]/70",
-      badgeBg: "bg-[#FEF2F2] text-[#7F1D1D] border-[#FCA5A5]",
-      headingText: "text-[#7F1D1D]",
-      subtitleTone: "red",
-      accentBar: "bg-gradient-to-r from-[#991B1B] to-[#B91C1C]",
-      buttonBg: "bg-[#B91C1C] hover:bg-[#991B1B]",
-      focusRing: "focus-visible:ring-[#B91C1C]",
-      iconBg: "bg-[#FEF2F2]",
-      iconText: "text-[#B91C1C]",
+      cardBorder: "border-[var(--flagpole-border-strong)]",
+      cardBorderSelected: "border-[var(--flagpole)]",
+      cardBgSelected: "bg-[var(--flagpole-soft)]",
+      cardHover: "hover:border-[var(--flagpole)] hover:bg-[var(--flagpole-soft)]",
+      badgeBg: "bg-[var(--flagpole-soft)] text-[var(--flagpole-text)] border-[var(--flagpole-border-strong)]",
+      headingText: "text-[var(--flagpole-text)]",
+      subtitleTone: "flagpole",
+      accentBar: "bg-gradient-to-r from-[var(--flagpole-hover)] to-[var(--flagpole)]",
+      buttonBg: "bg-[var(--flagpole)] hover:bg-[var(--flagpole-hover)]",
+      focusRing: "focus-visible:ring-[var(--flagpole)]",
+      iconBg: "bg-[var(--flagpole-soft)]",
+      iconText: "text-[var(--flagpole)]",
     },
   },
   building: {
@@ -80,18 +80,18 @@ export const PROJECTS: Record<ProjectType, ProjectConfig> = {
       vi: "Tổ 3 & Tổ 4",
     },
     theme: {
-      cardBorder: "border-[#FCD34D]",
-      cardBorderSelected: "border-[#B45309]",
-      cardBgSelected: "bg-[#FFFBEB]",
-      cardHover: "hover:border-[#B45309] hover:bg-[#FFFBEB]/80",
-      badgeBg: "bg-[#FFFBEB] text-[#78350F] border-[#FCD34D]",
-      headingText: "text-[#78350F]",
-      subtitleTone: "amber",
-      accentBar: "bg-gradient-to-r from-[#B45309] to-[#92400E]",
-      buttonBg: "bg-[#B45309] hover:bg-[#92400E]",
-      focusRing: "focus-visible:ring-[#B45309]",
-      iconBg: "bg-[#FFFBEB]",
-      iconText: "text-[#B45309]",
+      cardBorder: "border-[var(--building-border-strong)]",
+      cardBorderSelected: "border-[var(--building)]",
+      cardBgSelected: "bg-[var(--building-soft)]",
+      cardHover: "hover:border-[var(--building)] hover:bg-[var(--building-soft)]",
+      badgeBg: "bg-[var(--building-soft)] text-[var(--building-text)] border-[var(--building-border-strong)]",
+      headingText: "text-[var(--building-text)]",
+      subtitleTone: "building",
+      accentBar: "bg-gradient-to-r from-[var(--building)] to-[var(--building-hover)]",
+      buttonBg: "bg-[var(--building)] hover:bg-[var(--building-hover)]",
+      focusRing: "focus-visible:ring-[var(--building)]",
+      iconBg: "bg-[var(--building-soft)]",
+      iconText: "text-[var(--building)]",
     },
   },
 };

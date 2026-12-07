@@ -993,14 +993,14 @@ export function Tab2GeometryCanvas({
 
   const saveBadgeStyle =
     effectiveSaveStatus === "saved"
-      ? "border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]"
+      ? "border-[var(--sync-border)] bg-[var(--sync-soft)] text-[var(--sync-text)]"
       : effectiveSaveStatus === "saving"
-        ? "border-[#D0C8B8] bg-[#F7F5F0] text-[#1C1917]"
+        ? "border-[var(--border-strong)] bg-[var(--page-bg)] text-[var(--text)]"
         : effectiveSaveStatus === "error"
           ? "border-[#FCA5A5] bg-[#FEF2F2] text-[#7F1D1D]"
           : effectiveSaveStatus === "locked" || effectiveSaveStatus === "local"
             ? "border-[#FCD34D] bg-[#FFFBEB] text-[#78350F]"
-            : "border-[#E5E0D5] bg-[#EFECE4] text-[#1C1917]";
+            : "border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]";
 
   // Contextual hint text
   let activeHint: BilingualString = UI_TEXT.tab2.hints.point;
@@ -1112,11 +1112,11 @@ export function Tab2GeometryCanvas({
         : "cursor-crosshair";
 
   return (
-    <section className="overflow-hidden rounded-2xl border-2 border-[#E5E0D5] bg-white shadow-sm">
+    <section className="overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] shadow-sm">
       <div className={`h-1.5 w-full ${theme.accentBar}`} />
 
       {/* Compact Card Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E5E0D5] px-4 py-2.5 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] px-4 py-2.5 sm:px-5">
         <div className="flex items-center gap-2.5">
           <span
             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${theme.iconBg} ${theme.iconText}`}
@@ -1136,8 +1136,8 @@ export function Tab2GeometryCanvas({
 
         <div className="flex flex-wrap items-center gap-2">
           {isDiagramComplete ? (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#86EFAC] bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-bold text-[#14532D]">
-              <CheckCircleIcon className="h-3.5 w-3.5 text-[#15803D]" />
+            <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--sync-border)] bg-[var(--sync-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--sync-text)]">
+              <CheckCircleIcon className="h-3.5 w-3.5 text-[var(--sync)]" />
               <BilingualText
                 mode="inline"
                 en={UI_TEXT.tab2.readyBadge.en}
@@ -1146,7 +1146,7 @@ export function Tab2GeometryCanvas({
               />
             </span>
           ) : (
-            <span className="inline-flex items-center rounded-lg border border-[#E5E0D5] bg-[#EFECE4] px-2.5 py-0.5 text-xs text-[#57534E]">
+            <span className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs text-[var(--muted)]">
               <BilingualText
                 mode="inline"
                 en={`${UI_TEXT.tab2.needMoreBadge.en} (${current.points.length}/3 · ${current.segments.length}/3)`}
@@ -1183,7 +1183,7 @@ export function Tab2GeometryCanvas({
       {/* Read-Only View */}
       {isReadOnly ? (
         <div className="p-3 sm:p-4">
-          <div className="relative flex items-center justify-center overflow-hidden rounded-xl border-2 border-[#E5E0D5] bg-[#EFECE4]/60">
+          <div className="relative flex items-center justify-center overflow-hidden rounded-xl border-2 border-[var(--border)] bg-[var(--surface-subtle)]">
             <GeometryViewer
               drawing={current}
               showGrid={false}
@@ -1191,7 +1191,7 @@ export function Tab2GeometryCanvas({
               className="max-h-[calc(100vh-210px)]"
             />
             {isDrawingEmpty(current) ? (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#F7F5F0]/75 p-4 text-center">
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[var(--page-bg)] p-4 text-center">
                 <BilingualText
                   en={UI_TEXT.tab2.emptyReadOnly.en}
                   vi={UI_TEXT.tab2.emptyReadOnly.vi}
@@ -1213,17 +1213,17 @@ export function Tab2GeometryCanvas({
                 "Geometry drawing tools",
                 "Công cụ vẽ hình học"
               )}
-              className="grid grid-cols-2 gap-1.5 rounded-xl border-2 border-[#E5E0D5] bg-[#F7F5F0] p-2"
+              className="grid grid-cols-2 gap-1.5 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] p-2"
             >
               {tools.map((tool) => {
                 const Icon = tool.icon;
                 const isActive = activeTool === tool.id;
                 const activeClass =
                   tool.id === "eraser"
-                    ? "border-[#1C1917] bg-[#1C1917] text-white shadow-md ring-2 ring-[#A8A29E] ring-offset-1"
+                    ? "border-[var(--text)] bg-[var(--text)] text-white shadow-md ring-2 ring-[var(--dot-offline)] ring-offset-1"
                     : accent === "red"
-                      ? "border-[#991B1B] bg-[#B91C1C] text-white shadow-md ring-2 ring-[#FCA5A5] ring-offset-1"
-                      : "border-[#92400E] bg-[#B45309] text-white shadow-md ring-2 ring-[#FCD34D] ring-offset-1";
+                      ? "border-[var(--flagpole-hover)] bg-[var(--flagpole)] text-white shadow-md ring-2 ring-[var(--flagpole-border-strong)] ring-offset-1"
+                      : "border-[var(--building-hover)] bg-[var(--building)] text-white shadow-md ring-2 ring-[var(--building-border-strong)] ring-offset-1";
 
                 return (
                   <button
@@ -1236,7 +1236,7 @@ export function Tab2GeometryCanvas({
                     } ${
                       isActive
                         ? activeClass
-                        : "border-[#E5E0D5] bg-white text-[#1C1917] hover:border-[#57534E] hover:bg-[#EFECE4]"
+                        : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:border-[var(--muted)] hover:bg-[var(--surface-subtle)]"
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
@@ -1253,15 +1253,15 @@ export function Tab2GeometryCanvas({
 
             {/* Segment Solid / Dashed Toggle */}
             {activeTool === "segment" ? (
-              <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E5E0D5] bg-[#F7F5F0] p-2">
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] p-2">
                 <button
                   type="button"
                   aria-pressed={!segmentDashed}
                   onClick={() => setSegmentDashed(false)}
                   className={`rounded-lg border-2 px-2 py-1.5 text-center text-xs font-bold transition ${
                     !segmentDashed
-                      ? "border-[#1C1917] bg-[#1C1917] text-white"
-                      : "border-[#E5E0D5] bg-white text-[#1C1917] hover:bg-[#EFECE4]"
+                      ? "border-[var(--text)] bg-[var(--text)] text-white"
+                      : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   <BilingualText
@@ -1277,8 +1277,8 @@ export function Tab2GeometryCanvas({
                   onClick={() => setSegmentDashed(true)}
                   className={`rounded-lg border-2 px-2 py-1.5 text-center text-xs font-bold transition ${
                     segmentDashed
-                      ? "border-[#1C1917] bg-[#1C1917] text-white"
-                      : "border-[#E5E0D5] bg-white text-[#1C1917] hover:bg-[#EFECE4]"
+                      ? "border-[var(--text)] bg-[var(--text)] text-white"
+                      : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   <BilingualText
@@ -1292,15 +1292,15 @@ export function Tab2GeometryCanvas({
             ) : null}
 
             {/* Snap, Undo, Clear */}
-            <div className="space-y-1.5 rounded-xl border border-[#E5E0D5] bg-[#F7F5F0] p-2">
+            <div className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] p-2">
               <button
                 type="button"
                 aria-pressed={snapToGrid}
                 onClick={() => setSnapToGrid((prev) => !prev)}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg border-2 px-2.5 py-1.5 text-xs transition ${
                   snapToGrid
-                    ? "border-[#1C1917] bg-[#1C1917] text-white"
-                    : "border-[#E5E0D5] bg-white text-[#1C1917] hover:bg-[#EFECE4]"
+                    ? "border-[var(--text)] bg-[var(--text)] text-white"
+                    : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
                 }`}
               >
                 <span className="flex items-center gap-2">
@@ -1316,7 +1316,7 @@ export function Tab2GeometryCanvas({
                   className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                     snapToGrid
                       ? "bg-white/20 text-white"
-                      : "bg-[#E5E0D5] text-[#57534E]"
+                      : "bg-[var(--border)] text-[var(--muted)]"
                   }`}
                 >
                   {snapToGrid ? "ON" : "OFF"}
@@ -1328,7 +1328,7 @@ export function Tab2GeometryCanvas({
                   type="button"
                   disabled={history.length === 0}
                   onClick={handleUndo}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#E5E0D5] bg-white px-2 py-1.5 text-[11px] text-[#1C1917] transition hover:border-[#57534E] hover:bg-[#EFECE4] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2 py-1.5 text-[11px] text-[var(--text)] transition hover:border-[var(--muted)] hover:bg-[var(--surface-subtle)] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <UndoIcon className="h-3.5 w-3.5 shrink-0" />
                   <BilingualText
@@ -1336,7 +1336,7 @@ export function Tab2GeometryCanvas({
                     vi={UI_TEXT.tab2.undo.vi}
                   />
                   {history.length > 0 ? (
-                    <span className="rounded bg-[#E5E0D5] px-1 font-mono text-[10px] font-bold text-[#1C1917]">
+                    <span className="rounded bg-[var(--border)] px-1 font-mono text-[10px] font-bold text-[var(--text)]">
                       {history.length}
                     </span>
                   ) : null}
@@ -1346,7 +1346,7 @@ export function Tab2GeometryCanvas({
                   type="button"
                   disabled={isDrawingEmpty(current)}
                   onClick={() => setConfirmClearOpen((prev) => !prev)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#E5E0D5] bg-white px-2 py-1.5 text-[11px] text-[#7F1D1D] transition hover:border-[#FCA5A5] hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2 py-1.5 text-[11px] text-[#7F1D1D] transition hover:border-[#FCA5A5] hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <TrashIcon className="h-3.5 w-3.5 shrink-0" />
                   <BilingualText
@@ -1398,7 +1398,7 @@ export function Tab2GeometryCanvas({
             ) : null}
 
             {/* Contextual Hint Box */}
-            <div className="space-y-2 rounded-xl border border-[#E5E0D5] bg-[#F7F5F0] px-3 py-2.5 text-xs">
+            <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] px-3 py-2.5 text-xs">
               <BilingualText
                 en={activeHint.en}
                 vi={activeHint.vi}
@@ -1451,7 +1451,7 @@ export function Tab2GeometryCanvas({
                     )}
                     value={customAngleText}
                     onChange={(event) => setCustomAngleText(event.target.value)}
-                    className="min-w-[140px] flex-1 rounded-lg border-2 border-[#E5E0D5] bg-white px-2.5 py-1 text-sm font-semibold text-[#1C1917] focus:border-[#1C1917] focus:outline-none"
+                    className="min-w-[140px] flex-1 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-sm font-semibold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
                   />
                   <button
                     type="submit"
@@ -1468,7 +1468,7 @@ export function Tab2GeometryCanvas({
                   <button
                     type="button"
                     onClick={() => setPendingAngleTriple(null)}
-                    className="rounded-lg border border-[#E5E0D5] bg-white px-2.5 py-1 text-xs font-semibold text-[#57534E] hover:bg-[#EFECE4]"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--surface-subtle)]"
                   >
                     <BilingualText
                       mode="inline"
@@ -1518,7 +1518,7 @@ export function Tab2GeometryCanvas({
                     )}
                     value={customLabelText}
                     onChange={(event) => setCustomLabelText(event.target.value)}
-                    className="min-w-[140px] flex-1 rounded-lg border-2 border-[#E5E0D5] bg-white px-2.5 py-1 text-sm font-semibold text-[#1C1917] focus:border-[#1C1917] focus:outline-none"
+                    className="min-w-[140px] flex-1 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-sm font-semibold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
                   />
                   <button
                     type="submit"
@@ -1535,7 +1535,7 @@ export function Tab2GeometryCanvas({
                   <button
                     type="button"
                     onClick={() => setPendingLabelPos(null)}
-                    className="rounded-lg border border-[#E5E0D5] bg-white px-2.5 py-1 text-xs font-semibold text-[#57534E] hover:bg-[#EFECE4]"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--surface-subtle)]"
                   >
                     <BilingualText
                       mode="inline"
@@ -1548,7 +1548,7 @@ export function Tab2GeometryCanvas({
             ) : null}
 
             {/* Interactive SVG Canvas */}
-            <div className="flex items-center justify-center overflow-hidden rounded-xl border-2 border-[#E5E0D5] bg-[#EFECE4]/70 shadow-inner">
+            <div className="flex items-center justify-center overflow-hidden rounded-xl border-2 border-[var(--border)] bg-[var(--surface-subtle)] shadow-inner">
               <svg
                 ref={svgRef}
                 viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
@@ -1562,7 +1562,7 @@ export function Tab2GeometryCanvas({
                   setCursorSvgPos(null);
                   setHoveredDeleteId(null);
                 }}
-                className={`block aspect-[5/3] max-h-[calc(100vh-210px)] w-full touch-none select-none bg-white ${canvasCursorClass}`}
+                className={`block aspect-[5/3] max-h-[calc(100vh-210px)] w-full touch-none select-none bg-[var(--card-bg)] ${canvasCursorClass}`}
               >
                 <GeometryLayers
                   drawing={current}
@@ -1888,7 +1888,7 @@ export function Tab2GeometryCanvas({
 
             {/* Selection Inspector Bar (in Select / Move mode) */}
             {activeTool === "select" && selected ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#E5E0D5] bg-[#F7F5F0] p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] p-3.5">
                 {selectedPointObj ? (
                   <div className="flex flex-wrap items-center gap-2.5">
                     <BilingualText
@@ -1911,7 +1911,7 @@ export function Tab2GeometryCanvas({
                           event.target.value
                         )
                       }
-                      className="w-24 rounded-lg border-2 border-[#E5E0D5] bg-white px-2.5 py-1 font-mono text-sm font-bold text-[#1C1917] focus:border-[#1C1917] focus:outline-none"
+                      className="w-24 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 font-mono text-sm font-bold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
                     />
                   </div>
                 ) : selectedSegmentObj ? (
@@ -1932,8 +1932,8 @@ export function Tab2GeometryCanvas({
                         }
                         className={`rounded-lg border-2 px-2.5 py-1 text-xs font-bold ${
                           !selectedSegmentObj.dashed
-                            ? "border-[#1C1917] bg-[#1C1917] text-white"
-                            : "border-[#E5E0D5] bg-white text-[#1C1917]"
+                            ? "border-[var(--text)] bg-[var(--text)] text-white"
+                            : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)]"
                         }`}
                       >
                         <BilingualText
@@ -1952,8 +1952,8 @@ export function Tab2GeometryCanvas({
                         }
                         className={`rounded-lg border-2 px-2.5 py-1 text-xs font-bold ${
                           selectedSegmentObj.dashed
-                            ? "border-[#1C1917] bg-[#1C1917] text-white"
-                            : "border-[#E5E0D5] bg-white text-[#1C1917]"
+                            ? "border-[var(--text)] bg-[var(--text)] text-white"
+                            : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)]"
                         }`}
                       >
                         <BilingualText
@@ -1977,7 +1977,7 @@ export function Tab2GeometryCanvas({
                           label: event.target.value,
                         })
                       }
-                      className="w-36 rounded-lg border-2 border-[#E5E0D5] bg-white px-2.5 py-1 text-sm font-semibold text-[#1C1917] focus:border-[#1C1917] focus:outline-none"
+                      className="w-36 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-sm font-semibold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
                     />
                   </div>
                 ) : selectedAngleArcObj ? (
@@ -1998,7 +1998,7 @@ export function Tab2GeometryCanvas({
                           event.target.value
                         )
                       }
-                      className="w-28 rounded-lg border-2 border-[#E5E0D5] bg-white px-2.5 py-1 text-sm font-bold text-[#1C1917] focus:border-[#1C1917] focus:outline-none"
+                      className="w-28 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-sm font-bold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
                     />
                     <div className="flex flex-wrap gap-1">
                       {ANGLE_QUICK_LABELS.map((lbl) => (
@@ -2011,7 +2011,7 @@ export function Tab2GeometryCanvas({
                               lbl
                             )
                           }
-                          className="rounded-md border border-[#E5E0D5] bg-white px-2 py-0.5 text-xs font-bold text-[#1C1917] hover:bg-[#EFECE4]"
+                          className="rounded-md border border-[var(--border)] bg-[var(--card-bg)] px-2 py-0.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)]"
                         >
                           {lbl}
                         </button>
@@ -2043,7 +2043,7 @@ export function Tab2GeometryCanvas({
                           event.target.value
                         )
                       }
-                      className="w-44 rounded-lg border-2 border-[#E5E0D5] bg-white px-2.5 py-1 text-sm font-semibold text-[#1C1917] focus:border-[#1C1917] focus:outline-none"
+                      className="w-44 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-sm font-semibold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
                     />
                   </div>
                 ) : null}

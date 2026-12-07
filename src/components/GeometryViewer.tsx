@@ -247,22 +247,22 @@ export function GeometryLayers({
 
   const accentStroke =
     accent === "red"
-      ? "#B91C1C"
+      ? "var(--flagpole)"
       : accent === "amber"
-        ? "#B45309"
-        : "#B91C1C";
+        ? "var(--building)"
+        : "var(--flagpole)";
   const accentFill =
     accent === "red"
-      ? "rgba(185, 28, 28, 0.13)"
+      ? "var(--flagpole-fill)"
       : accent === "amber"
-        ? "rgba(180, 83, 9, 0.15)"
-        : "rgba(185, 28, 28, 0.11)";
+        ? "var(--building-fill)"
+        : "var(--flagpole-fill)";
   const accentText =
     accent === "red"
-      ? "#7F1D1D"
+      ? "var(--flagpole-text)"
       : accent === "amber"
-        ? "#78350F"
-        : "#7F1D1D";
+        ? "var(--building-text)"
+        : "var(--flagpole-text)";
 
   return (
     <>
@@ -276,7 +276,7 @@ export function GeometryLayers({
           <path
             d={`M ${GRID_SIZE} 0 L 0 0 0 ${GRID_SIZE}`}
             fill="none"
-            stroke="#EDE8DE"
+            stroke="var(--border)"
             strokeWidth={1}
           />
         </pattern>
@@ -294,7 +294,7 @@ export function GeometryLayers({
           <path
             d={`M ${GRID_SIZE * 5} 0 L 0 0 0 ${GRID_SIZE * 5}`}
             fill="none"
-            stroke="#E5E0D5"
+            stroke="var(--border)"
             strokeWidth={1.1}
           />
         </pattern>
@@ -303,7 +303,7 @@ export function GeometryLayers({
       <rect
         width={SVG_WIDTH}
         height={SVG_HEIGHT}
-        fill="#FFFFFF"
+        fill="var(--card-bg)"
         pointerEvents="none"
       />
 
@@ -320,7 +320,7 @@ export function GeometryLayers({
             width={SVG_WIDTH - 1.5}
             height={SVG_HEIGHT - 1.5}
             fill="none"
-            stroke="#E5E0D5"
+            stroke="var(--border)"
             strokeWidth={1.5}
           />
           <line
@@ -328,7 +328,7 @@ export function GeometryLayers({
             y1={GROUND_Y}
             x2={SVG_WIDTH - 20}
             y2={GROUND_Y}
-            stroke="#A8A29E"
+            stroke="var(--dot-offline)"
             strokeWidth={1.5}
             strokeDasharray="8 6"
           />
@@ -338,7 +338,7 @@ export function GeometryLayers({
             textAnchor="end"
             fontSize={11}
             fontWeight={600}
-            fill="#57534E"
+            fill="var(--muted)"
           >
             {t(UI_TEXT.tab2.groundRef.en, UI_TEXT.tab2.groundRef.vi)}
           </text>
@@ -425,7 +425,7 @@ export function GeometryLayers({
             ? "#B91C1C"
             : isSelected
               ? "#0369A1"
-              : "#1C1917";
+              : "var(--text)";
           const fill = isDeleteHover
             ? "rgba(185, 28, 28, 0.16)"
             : isSelected
@@ -463,8 +463,8 @@ export function GeometryLayers({
             : isSelected
               ? "#0369A1"
               : seg.dashed
-                ? "#57534E"
-                : "#1C1917";
+                ? "var(--muted)"
+                : "var(--text)";
 
           const labelPos =
             seg.label && seg.label.trim().length > 0
@@ -503,7 +503,7 @@ export function GeometryLayers({
                     height={22}
                     rx={6}
                     fill="rgba(255, 255, 255, 0.94)"
-                    stroke="#E5E0D5"
+                    stroke="var(--border)"
                     strokeWidth={1}
                   />
                   <text
@@ -513,7 +513,7 @@ export function GeometryLayers({
                     dominantBaseline="central"
                     fontSize={13}
                     fontWeight={700}
-                    fill={isDeleteHover ? "#7F1D1D" : "#1C1917"}
+                    fill={isDeleteHover ? "#7F1D1D" : "var(--text)"}
                   >
                     {seg.label}
                   </text>
@@ -549,7 +549,7 @@ export function GeometryLayers({
                     ? "#B91C1C"
                     : isSelected
                       ? "#0369A1"
-                      : "#A8A29E"
+                      : "var(--dot-offline)"
                 }
                 strokeWidth={isSelected || isDeleteHover ? 2 : 1.2}
               />
@@ -560,7 +560,7 @@ export function GeometryLayers({
                 dominantBaseline="central"
                 fontSize={14}
                 fontWeight={700}
-                fill={isDeleteHover ? "#7F1D1D" : "#1C1917"}
+                fill={isDeleteHover ? "#7F1D1D" : "var(--text)"}
               >
                 {lbl.text}
               </text>
@@ -624,7 +624,7 @@ export function GeometryLayers({
                   dominantBaseline="central"
                   fontSize={15}
                   fontWeight={800}
-                  fill={isDeleteHover ? "#7F1D1D" : "#1C1917"}
+                  fill={isDeleteHover ? "#7F1D1D" : "var(--text)"}
                   paintOrder="stroke"
                   stroke="#FFFFFF"
                   strokeWidth={4.5}
@@ -682,7 +682,7 @@ export function GeometryViewer({
         "Geometric surveying diagram",
         "Hình vẽ mô phỏng đo đạc"
       )}
-      className={`block h-auto w-full bg-white ${className}`}
+      className={`block h-auto w-full bg-[var(--card-bg)] ${className}`}
     >
       <GeometryLayers
         drawing={drawing}

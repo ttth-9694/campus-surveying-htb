@@ -6,6 +6,7 @@ import { BilingualText } from "@/components/BilingualText";
 import { ConnectionBadge } from "@/components/ConnectionBadge";
 import { FirebaseConfigNotice } from "@/components/FirebaseConfigNotice";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { NetworkStatusBanner } from "@/components/NetworkStatusBanner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -58,7 +59,7 @@ function formatClockTime(timestampMs: number): string {
 function SessionCheckingCard({ isReady }: { readonly isReady: boolean }) {
   return (
     <div className="bg-survey-grid flex min-h-screen items-center justify-center p-4">
-      <div className="rounded-2xl border-2 border-[#E5E0D5] bg-white px-6 py-5 text-center shadow-sm">
+      <div className="rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] px-6 py-5 text-center shadow-sm">
         <BilingualText
           en={
             !isReady
@@ -174,23 +175,28 @@ function TeacherRoomContent() {
     : sessionElapsed.isRunning
       ? {
           label: UI_TEXT.sync.sessionRunning,
-          cls: "border-[#86EFAC] bg-[#DCFCE7] text-[#14532D]",
+          cls: "border-[var(--sync-border)] bg-[var(--sync-pill)] text-[var(--sync-text)]",
           tone: "emerald" as const,
         }
       : {
           label: UI_TEXT.sync.sessionWaiting,
-          cls: "border-[#E5E0D5] bg-[#EFECE4] text-[#1C1917]",
+          cls: "border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]",
           tone: "default" as const,
         };
 
   return (
     <div className="bg-survey-grid flex min-h-screen flex-col">
-      <div className="h-2 w-full bg-gradient-to-r from-[#B91C1C] via-[#B91C1C] to-[#B45309]" />
+      <div className="h-2 w-full bg-gradient-to-r from-[var(--flagpole)] via-[var(--flagpole)] to-[var(--building)]" />
 
-      <header className="border-b-2 border-[#E5E0D5] bg-white shadow-xs">
+      <header className="border-b-2 border-[var(--border)] bg-[var(--card-bg)] shadow-xs">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-          {/* Left: School Logo + Title */}
-          <div className="flex items-center gap-3">
+          {/* Left: Switchers + School Logo + Title */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-fit shrink-0 flex-col gap-1.5">
+              <LanguageSwitcher className="w-full" />
+              <ThemeSwitcher className="w-full" />
+            </div>
+
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.jpg"
@@ -202,19 +208,19 @@ function TeacherRoomContent() {
                 mode="inline"
                 en={UI_TEXT.school.en}
                 vi={UI_TEXT.school.vi}
-                className="text-xs uppercase text-[#57534E]"
+                className="text-xs uppercase text-[var(--muted)]"
               />
               <BilingualText
                 as="h1"
                 en={UI_TEXT.teacherPage.title.en}
                 vi={UI_TEXT.teacherPage.title.vi}
                 className="text-lg sm:text-xl"
-                enClassName="font-extrabold text-[#1C1917]"
+                enClassName="font-extrabold text-[var(--text)]"
               />
             </div>
           </div>
 
-          {/* Right: Live Sync, Reset, Sign Out, EN|VI|BI */}
+          {/* Right: Live Sync, Reset, Sign Out */}
           <div className="flex flex-wrap items-center gap-2.5">
             <ConnectionBadge status={badgeStatus} />
 
@@ -238,7 +244,7 @@ function TeacherRoomContent() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#E5E0D5] bg-white px-3 py-2 text-xs text-[#1C1917] transition hover:border-[#FCA5A5] hover:bg-[#FEF2F2] hover:text-[#7F1D1D]"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-3 py-2 text-xs text-[var(--text)] transition hover:border-[#FCA5A5] hover:bg-[#FEF2F2] hover:text-[#7F1D1D]"
             >
               <SignOutIcon className="h-4 w-4 shrink-0" />
               <BilingualText
@@ -247,9 +253,6 @@ function TeacherRoomContent() {
                 className="text-left"
               />
             </button>
-
-            {/* Far top-right Language Switcher */}
-            <LanguageSwitcher />
           </div>
         </div>
 
@@ -259,7 +262,7 @@ function TeacherRoomContent() {
             "Teacher workspace modes",
             "Chế độ làm việc của giáo viên"
           )}
-          className="border-t border-[#E5E0D5] bg-[#F7F5F0]/90"
+          className="border-t border-[var(--border)] bg-[var(--page-bg)]"
         >
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-2 px-4 py-2.5 sm:grid-cols-3 sm:px-6">
             {[
@@ -287,21 +290,21 @@ function TeacherRoomContent() {
                   onClick={() => setMode(id)}
                   className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 text-left transition ${
                     active
-                      ? "border-[#B91C1C] bg-[#B91C1C] text-white shadow-sm"
-                      : "border-[#E5E0D5] bg-white text-[#1C1917] hover:border-[#D0C8B8] hover:bg-[#EFECE4]/70"
+                      ? "border-[var(--flagpole)] bg-[var(--flagpole)] text-white shadow-sm"
+                      : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      active ? "text-[#FDE68A]" : "text-[#B91C1C]"
+                      active ? "text-[var(--nav-active-icon)]" : "text-[var(--flagpole)]"
                     }`}
                   />
                   <BilingualText
                     enClassName={`text-xs font-bold sm:text-sm ${
-                      active ? "text-white" : "text-[#1C1917]"
+                      active ? "text-white" : "text-[var(--text)]"
                     }`}
                     viClassName={`text-[11px] italic ${
-                      active ? "text-[#FEF2F2]/90" : "text-[#57534E]"
+                      active ? "text-white/90" : "text-[var(--muted)]"
                     }`}
                     en={label.en}
                     vi={label.vi}
@@ -321,15 +324,15 @@ function TeacherRoomContent() {
         {showResetSuccessBanner ? (
           <div
             role="status"
-            className="flex items-center gap-3 rounded-xl border-2 border-[#86EFAC] bg-[#F0FDF4] px-4 py-3 text-[#14532D] shadow-xs"
+            className="flex items-center gap-3 rounded-xl border-2 border-[var(--sync-border)] bg-[var(--sync-soft)] px-4 py-3 text-[var(--sync-text)] shadow-xs"
           >
-            <CheckCircleIcon className="h-5 w-5 shrink-0 text-[#15803D]" />
+            <CheckCircleIcon className="h-5 w-5 shrink-0 text-[var(--sync)]" />
             <BilingualText
               en={UI_TEXT.teacherModes.resetRoomSuccess.en}
               vi={UI_TEXT.teacherModes.resetRoomSuccess.vi}
               tone="emerald"
               className="text-sm"
-              enClassName="font-bold text-[#14532D]"
+              enClassName="font-bold text-[var(--sync-text)]"
             />
           </div>
         ) : null}
@@ -362,15 +365,15 @@ function TeacherRoomContent() {
           )}
           className={`rounded-2xl border-2 p-4 shadow-sm transition-colors sm:px-5 ${
             sessionElapsed.isStopped
-              ? "border-[#FCA5A5] bg-[#FEF2F2]/70"
+              ? "border-[#FCA5A5] bg-[#FEF2F2]"
               : sessionElapsed.isRunning
-                ? "border-[#86EFAC] bg-white"
-                : "border-[#E5E0D5] bg-white"
+                ? "border-[var(--sync-border)] bg-[var(--card-bg)]"
+                : "border-[var(--border)] bg-[var(--card-bg)]"
           }`}
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[#1C1917] bg-[#1C1917] text-[#FDE68A]">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--text)] bg-[var(--text)] text-[var(--nav-active-icon)]">
                 <ClockIcon className="h-6 w-6" />
               </div>
 
@@ -380,7 +383,7 @@ function TeacherRoomContent() {
                     mode="inline"
                     en={UI_TEXT.sync.sessionControlTitle.en}
                     vi={UI_TEXT.sync.sessionControlTitle.vi}
-                    className="text-sm text-[#1C1917]"
+                    className="text-sm text-[var(--text)]"
                   />
                   <span
                     className={`rounded-full border px-2.5 py-0.5 text-xs ${sessionStatusBadge.cls}`}
@@ -399,9 +402,9 @@ function TeacherRoomContent() {
                     mode="inline"
                     en={UI_TEXT.sync.elapsedLabel.en}
                     vi={UI_TEXT.sync.elapsedLabel.vi}
-                    className="text-xs text-[#57534E]"
+                    className="text-xs text-[var(--muted)]"
                   />
-                  <span className="font-mono text-2xl font-black tracking-wider tabular-nums text-[#1C1917] sm:text-3xl">
+                  <span className="font-mono text-2xl font-black tracking-wider tabular-nums text-[var(--text)] sm:text-3xl">
                     {sessionElapsed.formattedTime}
                   </span>
                 </div>
@@ -413,7 +416,7 @@ function TeacherRoomContent() {
                 type="button"
                 disabled={controlsDisabled || sessionElapsed.isRunning}
                 onClick={() => void startSession()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-5 py-2.5 text-xs font-extrabold tracking-wide text-white shadow-xs transition hover:bg-[#166534] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--sync)] px-5 py-2.5 text-xs font-extrabold tracking-wide text-white shadow-xs transition hover:bg-[var(--sync-hover)] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
               >
                 <PlayIcon className="h-4 w-4 shrink-0" />
                 <BilingualText
@@ -462,31 +465,31 @@ function TeacherRoomContent() {
 
             const glowClass =
               projectId === "flagpole"
-                ? "winner-glow-red ring-2 ring-[#B91C1C] shadow-[0_10px_26px_-6px_rgba(185,28,28,0.22)]"
-                : "winner-glow-amber ring-2 ring-[#B45309] shadow-[0_10px_26px_-6px_rgba(180,83,9,0.24)]";
+                ? "winner-glow-red ring-2 ring-[var(--flagpole)] shadow-[0_10px_26px_-6px_var(--flagpole-ring-shadow)]"
+                : "winner-glow-amber ring-2 ring-[var(--building)] shadow-[0_10px_26px_-6px_var(--building-ring-shadow)]";
             const winnerChipBg =
               projectId === "flagpole"
-                ? "border-[#991B1B] bg-[#B91C1C] text-white"
-                : "border-[#92400E] bg-[#B45309] text-white";
+                ? "border-[var(--flagpole-hover)] bg-[var(--flagpole)] text-white"
+                : "border-[var(--building-hover)] bg-[var(--building)] text-white";
             const doneSegmentClass =
               projectId === "flagpole"
-                ? "border-[#991B1B] bg-[#B91C1C] text-white shadow-2xs"
-                : "border-[#92400E] bg-[#B45309] text-white shadow-2xs";
+                ? "border-[var(--flagpole-hover)] bg-[var(--flagpole)] text-white shadow-2xs"
+                : "border-[var(--building-hover)] bg-[var(--building)] text-white shadow-2xs";
 
             return (
               <div
                 key={projectId}
-                className={`flex flex-col overflow-hidden rounded-2xl border-2 bg-white shadow-sm ${project.theme.cardBorder}`}
+                className={`flex flex-col overflow-hidden rounded-2xl border-2 bg-[var(--card-bg)] shadow-sm ${project.theme.cardBorder}`}
               >
                 <div className={`h-2 w-full ${project.theme.accentBar}`} />
 
                 {/* Project Column Header */}
                 <div
-                  className={`flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#E5E0D5] px-5 py-4 ${project.theme.cardBgSelected}`}
+                  className={`flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--border)] px-5 py-4 ${project.theme.cardBgSelected}`}
                 >
                   <div className="flex items-center gap-3">
                     <span
-                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5E0D5] bg-white ${project.theme.iconText}`}
+                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card-bg)] ${project.theme.iconText}`}
                     >
                       <ProjectIcon className="h-5 w-5" />
                     </span>
@@ -516,7 +519,7 @@ function TeacherRoomContent() {
                     className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-xs font-bold ${
                       submittedCount > 0
                         ? project.theme.badgeBg
-                        : "border-[#E5E0D5] bg-white text-[#1C1917]"
+                        : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)]"
                     }`}
                   >
                     <BilingualText
@@ -545,10 +548,10 @@ function TeacherRoomContent() {
                     const cardClass = isFirst
                       ? `${project.theme.cardBorderSelected} ${project.theme.cardBgSelected} ${glowClass}`
                       : isSubmitted
-                        ? `${project.theme.cardBorderSelected} bg-white`
+                        ? `${project.theme.cardBorderSelected} bg-[var(--card-bg)]`
                         : isStoppedLocked
-                          ? "border-[#E5E0D5] bg-[#EFECE4]/90"
-                          : `${project.theme.cardBorder} bg-white`;
+                          ? "border-[var(--border)] bg-[var(--surface-subtle)]"
+                          : `${project.theme.cardBorder} bg-[var(--card-bg)]`;
 
                     const resolvedElapsedSec = isSubmitted
                       ? (groupDoc.elapsedSec ??
@@ -605,7 +608,7 @@ function TeacherRoomContent() {
                                 className="text-lg"
                                 enClassName={`font-extrabold ${
                                   isStoppedLocked
-                                    ? "text-[#1C1917]"
+                                    ? "text-[var(--text)]"
                                     : project.theme.headingText
                                 }`}
                               />
@@ -614,14 +617,14 @@ function TeacherRoomContent() {
                               <span
                                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] ${
                                   online
-                                    ? "border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]"
-                                    : "border-[#E5E0D5] bg-white text-[#57534E]"
+                                    ? "border-[var(--sync-border)] bg-[var(--sync-soft)] text-[var(--sync-text)]"
+                                    : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--muted)]"
                                 }`}
                               >
                                 <span
                                   aria-hidden="true"
                                   className={`h-2 w-2 rounded-full ${
-                                    online ? "bg-[#15803D]" : "bg-[#A8A29E]"
+                                    online ? "bg-[var(--sync)]" : "bg-[var(--dot-offline)]"
                                   }`}
                                 />
                                 <BilingualText
@@ -642,14 +645,14 @@ function TeacherRoomContent() {
                             </div>
 
                             {isSubmitted && groupDoc.submittedAt !== null ? (
-                              <p className="text-xs font-semibold text-[#57534E]">
+                              <p className="text-xs font-semibold text-[var(--muted)]">
                                 <BilingualText
                                   mode="inline"
                                   en={UI_TEXT.sync.submittedAt.en}
                                   vi={UI_TEXT.sync.submittedAt.vi}
                                   tone={project.theme.subtitleTone}
                                 />{" "}
-                                <span className="font-mono font-bold text-[#1C1917]">
+                                <span className="font-mono font-bold text-[var(--text)]">
                                   {formatClockTime(groupDoc.submittedAt)}
                                 </span>
                               </p>
@@ -673,7 +676,7 @@ function TeacherRoomContent() {
                             <span
                               className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-bold ${project.theme.badgeBg}`}
                             >
-                              <CheckCircleIcon className="h-4 w-4 shrink-0 text-[#15803D]" />
+                              <CheckCircleIcon className="h-4 w-4 shrink-0 text-[var(--sync)]" />
                               <BilingualText
                                 mode="inline"
                                 en={UI_TEXT.sync.statusSubmitted.en}
@@ -682,8 +685,8 @@ function TeacherRoomContent() {
                               />
                             </span>
                           ) : isStoppedLocked ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#D0C8B8] bg-[#E5E0D5] px-3 py-1.5 text-xs font-bold text-[#1C1917]">
-                              <LockIcon className="h-4 w-4 shrink-0 text-[#57534E]" />
+                            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--border)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">
+                              <LockIcon className="h-4 w-4 shrink-0 text-[var(--muted)]" />
                               <BilingualText
                                 mode="inline"
                                 en={UI_TEXT.sync.statusLocked.en}
@@ -691,10 +694,10 @@ function TeacherRoomContent() {
                               />
                             </span>
                           ) : groupDoc.status === "working" ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#E5E0D5] bg-[#F7F5F0] px-3 py-1.5 text-xs font-bold text-[#1C1917]">
+                            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">
                               <span
                                 aria-hidden="true"
-                                className="h-2 w-2 rounded-full bg-[#B45309]"
+                                className="h-2 w-2 rounded-full bg-[var(--building)]"
                               />
                               <BilingualText
                                 mode="inline"
@@ -703,7 +706,7 @@ function TeacherRoomContent() {
                               />
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E0D5] bg-[#F7F5F0] px-3 py-1.5 text-xs font-semibold text-[#57534E]">
+                            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)]">
                               <BilingualText
                                 mode="inline"
                                 en={UI_TEXT.sync.statusIdle.en}
@@ -721,7 +724,7 @@ function TeacherRoomContent() {
                               en={UI_TEXT.sync.progress.en}
                               vi={UI_TEXT.sync.progress.vi}
                             />
-                            <span className="font-mono text-sm font-extrabold text-[#1C1917]">
+                            <span className="font-mono text-sm font-extrabold text-[var(--text)]">
                               {groupDoc.progress.percent}%
                             </span>
                           </div>
@@ -739,12 +742,12 @@ function TeacherRoomContent() {
                                 className={`flex min-h-[40px] items-center justify-center gap-1 rounded-xl border-2 px-2 py-1.5 text-center transition-all duration-300 ${
                                   tab.done
                                     ? doneSegmentClass
-                                    : "border-[#E5E0D5] bg-[#F7F5F0] text-[#57534E]"
+                                    : "border-[var(--border)] bg-[var(--page-bg)] text-[var(--muted)]"
                                 }`}
                               >
                                 {tab.done ? (
                                   <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white">
-                                    <CheckCircleIcon className="h-3.5 w-3.5 text-[#15803D]" />
+                                    <CheckCircleIcon className="h-3.5 w-3.5 text-[var(--sync)]" />
                                   </span>
                                 ) : null}
                                 <BilingualText
@@ -758,21 +761,21 @@ function TeacherRoomContent() {
                           </div>
 
                           {/* Total Time & Present Shortcut */}
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0D5]/80 pt-3">
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
                             <div>
                               <BilingualText
-                                enClassName="text-[11px] font-semibold uppercase tracking-wide text-[#57534E]"
-                                viClassName="text-[10px] italic text-[#78716C]"
+                                enClassName="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]"
+                                viClassName="text-[10px] italic text-[var(--muted-light)]"
                                 en={UI_TEXT.teacherModes.totalTimeLabel.en}
                                 vi={UI_TEXT.teacherModes.totalTimeLabel.vi}
                               />
                               <p
                                 className={`font-mono text-base font-extrabold tabular-nums ${
                                   resolvedElapsedSec !== null
-                                    ? "text-[#1C1917]"
+                                    ? "text-[var(--text)]"
                                     : sessionElapsed.isRunning
-                                      ? "text-[#57534E]"
-                                      : "text-[#78716C]"
+                                      ? "text-[var(--muted)]"
+                                      : "text-[var(--muted-light)]"
                                 }`}
                               >
                                 {resolvedElapsedSec !== null
@@ -786,7 +789,7 @@ function TeacherRoomContent() {
                             <button
                               type="button"
                               onClick={() => handlePresentGroup(groupCfg.id)}
-                              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${project.theme.cardBorder} bg-white ${project.theme.headingText} hover:bg-[#F7F5F0]`}
+                              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${project.theme.cardBorder} bg-[var(--card-bg)] ${project.theme.headingText} hover:bg-[var(--page-bg)]`}
                             >
                               <PresentationIcon className="h-3.5 w-3.5" />
                               <BilingualText

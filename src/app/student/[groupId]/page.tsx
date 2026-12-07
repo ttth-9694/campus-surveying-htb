@@ -6,6 +6,7 @@ import { BilingualText } from "@/components/BilingualText";
 import { ConnectionBadge } from "@/components/ConnectionBadge";
 import { FirebaseConfigNotice } from "@/components/FirebaseConfigNotice";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { NetworkStatusBanner } from "@/components/NetworkStatusBanner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -75,7 +76,7 @@ function formatClockTime(timestampMs: number): string {
 function SessionCheckingCard({ isReady }: { readonly isReady: boolean }) {
   return (
     <div className="bg-survey-grid flex min-h-screen items-center justify-center p-4">
-      <div className="rounded-2xl border-2 border-[#E5E0D5] bg-white px-6 py-5 text-center shadow-sm">
+      <div className="rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] px-6 py-5 text-center shadow-sm">
         <BilingualText
           en={
             !isReady
@@ -514,8 +515,8 @@ function StudentGroupContent() {
 
   const glowClass =
     validGroup.project === "flagpole"
-      ? "winner-glow-red ring-2 ring-[#B91C1C] shadow-[0_10px_26px_-6px_rgba(185,28,28,0.22)]"
-      : "winner-glow-amber ring-2 ring-[#B45309] shadow-[0_10px_26px_-6px_rgba(180,83,9,0.24)]";
+      ? "winner-glow-red ring-2 ring-[var(--flagpole)] shadow-[0_10px_26px_-6px_var(--flagpole-ring-shadow)]"
+      : "winner-glow-amber ring-2 ring-[var(--building)] shadow-[0_10px_26px_-6px_var(--building-ring-shadow)]";
 
   const submitDisabled =
     effectiveReadOnly || !canSync || isSubmitting;
@@ -560,17 +561,17 @@ function StudentGroupContent() {
     Number(liveProgress.tab3Done);
 
   const progressFillColor =
-    validGroup.project === "flagpole" ? "bg-[#B91C1C]" : "bg-[#B45309]";
+    validGroup.project === "flagpole" ? "bg-[var(--flagpole)]" : "bg-[var(--building)]";
 
   const activeStepCircleClass =
     validGroup.project === "flagpole"
-      ? "bg-[#B91C1C] text-white border-[#B91C1C]"
-      : "bg-[#B45309] text-white border-[#B45309]";
+      ? "bg-[var(--flagpole)] text-white border-[var(--flagpole)]"
+      : "bg-[var(--building)] text-white border-[var(--building)]";
 
   const activeTabBorder =
     validGroup.project === "flagpole"
-      ? "border-b-[#B91C1C] bg-white text-[#7F1D1D]"
-      : "border-b-[#B45309] bg-white text-[#78350F]";
+      ? "border-b-[var(--flagpole)] bg-[var(--card-bg)] text-[var(--flagpole-text)]"
+      : "border-b-[var(--building)] bg-[var(--card-bg)] text-[var(--building-text)]";
 
   const previousTab: StudentTabId | null =
     activeTab === "tab3" ? "tab2" : activeTab === "tab2" ? "tab1" : null;
@@ -587,10 +588,13 @@ function StudentGroupContent() {
     <div className="bg-survey-grid flex min-h-screen flex-col">
       <div className={`h-1.5 w-full ${project.theme.accentBar}`} />
 
-      <header className="border-b-2 border-[#E5E0D5] bg-white shadow-xs">
+      <header className="border-b-2 border-[var(--border)] bg-[var(--card-bg)] shadow-xs">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-3">
-            <LanguageSwitcher />
+            <div className="flex w-fit shrink-0 flex-col gap-1.5">
+              <LanguageSwitcher className="w-full" />
+              <ThemeSwitcher className="w-full" />
+            </div>
             <div className="flex items-start gap-3">
               <span
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${project.theme.iconBg} ${project.theme.iconText}`}
@@ -622,7 +626,7 @@ function StudentGroupContent() {
                   mode="inline"
                   en={UI_TEXT.studentPage.title.en}
                   vi={UI_TEXT.studentPage.title.vi}
-                  className="text-xs text-[#57534E]"
+                  className="text-xs text-[var(--muted)]"
                 />
               </div>
             </div>
@@ -636,7 +640,7 @@ function StudentGroupContent() {
               type="button"
               disabled={submitDisabled}
               onClick={() => setShowSubmitModal(true)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold text-white shadow-xs transition disabled:cursor-not-allowed disabled:bg-[#E5E0D5] disabled:text-[#57534E] ${project.theme.buttonBg}`}
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold text-white shadow-xs transition disabled:cursor-not-allowed disabled:bg-[var(--border)] disabled:text-[var(--muted)] ${project.theme.buttonBg}`}
             >
               <SendIcon className="h-4 w-4 shrink-0" />
               <BilingualText
@@ -659,7 +663,7 @@ function StudentGroupContent() {
             <button
               type="button"
               onClick={() => void handleSignOut()}
-              className="inline-flex items-center gap-2 rounded-lg border-2 border-[#E5E0D5] bg-white px-3 py-2 text-xs text-[#1C1917] transition hover:border-[#FCA5A5] hover:bg-[#FEF2F2] hover:text-[#7F1D1D]"
+              className="inline-flex items-center gap-2 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-3 py-2 text-xs text-[var(--text)] transition hover:border-[#FCA5A5] hover:bg-[#FEF2F2] hover:text-[#7F1D1D]"
             >
               <SignOutIcon className="h-4 w-4 shrink-0" />
               <BilingualText
@@ -702,9 +706,9 @@ function StudentGroupContent() {
         {connectionStatus === "connected" && !sessionExists ? (
           <aside
             role="status"
-            className="flex items-start gap-3 rounded-2xl border-2 border-[#E5E0D5] bg-white p-4 shadow-xs"
+            className="flex items-start gap-3 rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] p-4 shadow-xs"
           >
-            <ClockIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#57534E]" />
+            <ClockIcon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--muted)]" />
             <div className="space-y-1">
               <BilingualText
                 as="h2"
@@ -717,7 +721,7 @@ function StudentGroupContent() {
                 en={UI_TEXT.studentSync.waitingRoomBody.en}
                 vi={UI_TEXT.studentSync.waitingRoomBody.vi}
                 className="text-xs sm:text-sm"
-                enClassName="font-medium text-[#57534E]"
+                enClassName="font-medium text-[var(--muted)]"
               />
             </div>
           </aside>
@@ -834,12 +838,12 @@ function StudentGroupContent() {
                   />
                 </span>
                 {group.submittedAt !== null ? (
-                  <span className="rounded-md border border-[#E5E0D5] bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-[#1C1917]">
+                  <span className="rounded-md border border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-0.5 font-mono text-xs font-bold text-[var(--text)]">
                     {formatClockTime(group.submittedAt)}
                   </span>
                 ) : null}
                 {group.elapsedSec !== null ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-white px-2.5 py-0.5 text-xs font-bold text-[#1C1917]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-0.5 text-xs font-bold text-[var(--text)]">
                     <BilingualText
                       mode="inline"
                       en={UI_TEXT.teacherModes.totalTimeLabel.en}
@@ -861,7 +865,7 @@ function StudentGroupContent() {
             role="status"
             className={`rounded-xl border-2 p-3.5 text-sm ${
               submitFeedback.kind === "success"
-                ? "border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]"
+                ? "border-[var(--sync-border)] bg-[var(--sync-soft)] text-[var(--sync-text)]"
                 : submitFeedback.kind === "warning"
                   ? "border-[#FCD34D] bg-[#FFFBEB] text-[#78350F]"
                   : "border-[#FCA5A5] bg-[#FEF2F2] text-[#7F1D1D]"
@@ -882,14 +886,14 @@ function StudentGroupContent() {
         ) : null}
 
         {/* Unified Step 1 – Step 2 – Step 3 Bar + Integrated Progress Bar */}
-        <div className="overflow-hidden rounded-2xl border-2 border-[#E5E0D5] bg-white shadow-xs">
+        <div className="overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] shadow-xs">
           <div
             role="tablist"
             aria-label={t(
               "Student worksheet steps",
               "Các bước thực hành của tổ"
             )}
-            className="grid grid-cols-1 bg-[#EFECE4] sm:grid-cols-3"
+            className="grid grid-cols-1 bg-[var(--surface-subtle)] sm:grid-cols-3"
           >
             {steps.map((step, index) => {
               const Icon = step.icon;
@@ -906,23 +910,23 @@ function StudentGroupContent() {
                   onClick={() => setActiveTab(step.id)}
                   className={`flex items-center justify-between gap-2.5 border-b-4 px-4 py-2.5 text-left transition ${
                     index > 0
-                      ? "border-t border-[#E5E0D5] sm:border-t-0 sm:border-l"
+                      ? "border-t border-[var(--border)] sm:border-t-0 sm:border-l"
                       : ""
                   } ${
                     isSelected
                       ? activeTabBorder
-                      : "border-b-transparent bg-[#F7F5F0] text-[#57534E] hover:bg-[#EFECE4]"
+                      : "border-b-transparent bg-[var(--page-bg)] text-[var(--muted)] hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {step.done ? (
-                      <CheckCircleIcon className="h-6 w-6 shrink-0 text-[#15803D]" />
+                      <CheckCircleIcon className="h-6 w-6 shrink-0 text-[var(--sync)]" />
                     ) : (
                       <span
                         className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-extrabold ${
                           isSelected
                             ? activeStepCircleClass
-                            : "border-[#D0C8B8] bg-white text-[#57534E]"
+                            : "border-[var(--border-strong)] bg-[var(--card-bg)] text-[var(--muted)]"
                         }`}
                       >
                         {step.stepNum}
@@ -949,15 +953,15 @@ function StudentGroupContent() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0D5] bg-[#F7F5F0] px-4 py-1.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--page-bg)] px-4 py-1.5 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <BilingualText
                 mode="inline"
                 en={UI_TEXT.sync.progress.en}
                 vi={UI_TEXT.sync.progress.vi}
               />
-              <span className="text-[#78716C]">·</span>
-              <span className="text-[#57534E]">
+              <span className="text-[var(--muted-light)]">·</span>
+              <span className="text-[var(--muted)]">
                 <BilingualText
                   mode="inline"
                   en={`${UI_TEXT.studentTabs.stepsCompletedLabel.en}: ${completedStepsCount}/3`}
@@ -966,7 +970,7 @@ function StudentGroupContent() {
               </span>
             </div>
 
-            <span className="font-mono text-sm font-extrabold text-[#1C1917]">
+            <span className="font-mono text-sm font-extrabold text-[var(--text)]">
               {liveProgress.percent}%
             </span>
           </div>
@@ -976,7 +980,7 @@ function StudentGroupContent() {
             aria-valuenow={liveProgress.percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2 w-full bg-[#E5E0D5]"
+            className="h-2 w-full bg-[var(--border)]"
           >
             <div
               className={`h-full transition-all duration-300 ${progressFillColor}`}
@@ -1049,7 +1053,7 @@ function StudentGroupContent() {
 
         <nav
           aria-label="Step navigation"
-          className="flex items-center justify-between gap-3 rounded-xl border border-[#E5E0D5] bg-white px-4 py-3 shadow-2xs"
+          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] px-4 py-3 shadow-2xs"
         >
           <button
             type="button"
@@ -1057,7 +1061,7 @@ function StudentGroupContent() {
             onClick={() => {
               if (previousTab) handleGoToStep(previousTab);
             }}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-[#E5E0D5] bg-[#F7F5F0] px-4 py-2.5 text-xs font-bold text-[#1C1917] transition hover:border-[#D0C8B8] hover:bg-[#EFECE4] focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 sm:px-5 sm:text-sm"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] px-4 py-2.5 text-xs font-bold text-[var(--text)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)] focus-visible:ring-2 focus-visible:ring-[var(--text)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 sm:px-5 sm:text-sm"
           >
             <ArrowRightIcon className="h-4 w-4 shrink-0 rotate-180" />
             <BilingualText
@@ -1067,7 +1071,7 @@ function StudentGroupContent() {
             />
           </button>
 
-          <span className="hidden font-mono text-xs font-bold text-[#57534E] sm:inline-block">
+          <span className="hidden font-mono text-xs font-bold text-[var(--muted)] sm:inline-block">
             {currentStepNumber} / 3
           </span>
 
@@ -1090,7 +1094,7 @@ function StudentGroupContent() {
               type="button"
               disabled={submitDisabled}
               onClick={() => setShowSubmitModal(true)}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#E5E0D5] disabled:text-[#57534E] sm:text-sm ${project.theme.buttonBg} ${project.theme.focusRing}`}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[var(--border)] disabled:text-[var(--muted)] sm:text-sm ${project.theme.buttonBg} ${project.theme.focusRing}`}
             >
               <SendIcon className="h-4 w-4 shrink-0" />
               <BilingualText

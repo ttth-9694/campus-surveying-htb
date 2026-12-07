@@ -1,23 +1,145 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="warm"] {
   color-scheme: light;
-  --background: #f7f5f0;
-  --foreground: #1c1917;
-  --surface: #ffffff;
-  --border-warm: #e5e0d5;
-  --text-secondary: #57534e;
-  --flagpole: #b91c1c;
-  --flagpole-hover: #991b1b;
-  --flagpole-soft: #fef2f2;
-  --flagpole-text: #7f1d1d;
-  --building: #b45309;
-  --building-hover: #92400e;
-  --building-soft: #fffbeb;
-  --building-text: #78350f;
-  --status-live: #15803d;
-  --status-live-soft: #f0fdf4;
+  --page-bg: #F7F5F0;
+  --card-bg: #FFFFFF;
+  --border: #E5E0D5;
+  --text: #1C1917;
+  --muted: #57534E;
+
+  --surface-subtle: #EFECE4;
+  --border-strong: #D0C8B8;
+  --text-hover: #292524;
+  --muted-light: #78716C;
+  --dot-offline: #A8A29E;
+  --grid-line: rgba(180, 170, 152, 0.22);
+  --selection-bg: #FDE68A;
+
+  --flagpole: #B91C1C;
+  --flagpole-hover: #991B1B;
+  --flagpole-soft: #FEF2F2;
+  --flagpole-border: #FECACA;
+  --flagpole-border-strong: #FCA5A5;
+  --flagpole-text: #7F1D1D;
+  --flagpole-fill: rgba(185, 28, 28, 0.13);
+  --flagpole-glow-a: rgba(185, 28, 28, 0.24);
+  --flagpole-glow-b: rgba(153, 27, 27, 0.18);
+  --flagpole-glow-peak-a: rgba(185, 28, 28, 0.42);
+  --flagpole-glow-peak-b: rgba(153, 27, 27, 0.28);
+  --flagpole-ring-shadow: rgba(185, 28, 28, 0.22);
+  --flagpole-glass-bg: rgba(69, 10, 10, 0.30);
+  --flagpole-glass-border: rgba(248, 113, 113, 0.55);
+  --flagpole-glass-sub: rgba(254, 226, 226, 0.95);
+  --flagpole-glass-accent: #FECACA;
+
+  --building: #B45309;
+  --building-hover: #92400E;
+  --building-soft: #FFFBEB;
+  --building-border: #FDE68A;
+  --building-border-strong: #FCD34D;
+  --building-text: #78350F;
+  --building-fill: rgba(180, 83, 9, 0.15);
+  --building-glow-a: rgba(180, 83, 9, 0.26);
+  --building-glow-b: rgba(146, 64, 14, 0.18);
+  --building-glow-peak-a: rgba(180, 83, 9, 0.44);
+  --building-glow-peak-b: rgba(146, 64, 14, 0.30);
+  --building-ring-shadow: rgba(180, 83, 9, 0.24);
+  --building-glass-bg: rgba(69, 26, 3, 0.30);
+  --building-glass-border: rgba(251, 191, 36, 0.55);
+  --building-glass-sub: rgba(254, 243, 199, 0.95);
+  --building-glass-accent: #FDE68A;
+
+  --cta-welcome-from: #B91C1C;
+  --cta-welcome-to: #C2410C;
+  --cta-welcome-from-hover: #991B1B;
+  --cta-welcome-to-hover: #B91C1C;
+  --cta-from: #991B1B;
+  --cta-to: #C2410C;
+  --cta-from-hover: #7F1D1D;
+  --cta-to-hover: #B91C1C;
+  --nav-active-icon: #FDE68A;
+  --hero-bar-to: #F59E0B;
+
+  --sync: #15803D;
+  --sync-hover: #166534;
+  --sync-soft: #F0FDF4;
+  --sync-pill: #DCFCE7;
+  --sync-border: #86EFAC;
+  --sync-text: #14532D;
+
+  --background: var(--page-bg);
+  --foreground: var(--text);
   --ML__static-fonts: true;
+}
+
+[data-theme="classic"] {
+  --page-bg: #F8FAFC;
+  --card-bg: #FFFFFF;
+  --border: #E2E8F0;
+  --text: #0F172A;
+  --muted: #475569;
+
+  --surface-subtle: #F1F5F9;
+  --border-strong: #CBD5E1;
+  --text-hover: #1E293B;
+  --muted-light: #64748B;
+  --dot-offline: #94A3B8;
+  --grid-line: rgba(148, 163, 184, 0.22);
+  --selection-bg: #A7F3D0;
+
+  --flagpole: #059669;
+  --flagpole-hover: #047857;
+  --flagpole-soft: #ECFDF5;
+  --flagpole-border: #6EE7B7;
+  --flagpole-border-strong: #6EE7B7;
+  --flagpole-text: #065F46;
+  --flagpole-fill: rgba(5, 150, 105, 0.13);
+  --flagpole-glow-a: rgba(5, 150, 105, 0.24);
+  --flagpole-glow-b: rgba(4, 120, 87, 0.18);
+  --flagpole-glow-peak-a: rgba(5, 150, 105, 0.42);
+  --flagpole-glow-peak-b: rgba(4, 120, 87, 0.28);
+  --flagpole-ring-shadow: rgba(5, 150, 105, 0.22);
+  --flagpole-glass-bg: rgba(2, 44, 34, 0.34);
+  --flagpole-glass-border: rgba(52, 211, 153, 0.55);
+  --flagpole-glass-sub: rgba(209, 250, 229, 0.95);
+  --flagpole-glass-accent: #A7F3D0;
+
+  --building: #4F46E5;
+  --building-hover: #4338CA;
+  --building-soft: #EEF2FF;
+  --building-border: #A5B4FC;
+  --building-border-strong: #A5B4FC;
+  --building-text: #3730A3;
+  --building-fill: rgba(79, 70, 229, 0.14);
+  --building-glow-a: rgba(79, 70, 229, 0.26);
+  --building-glow-b: rgba(67, 56, 202, 0.18);
+  --building-glow-peak-a: rgba(79, 70, 229, 0.44);
+  --building-glow-peak-b: rgba(67, 56, 202, 0.30);
+  --building-ring-shadow: rgba(79, 70, 229, 0.24);
+  --building-glass-bg: rgba(30, 27, 75, 0.34);
+  --building-glass-border: rgba(129, 140, 248, 0.55);
+  --building-glass-sub: rgba(224, 231, 255, 0.95);
+  --building-glass-accent: #C7D2FE;
+
+  --cta-welcome-from: #059669;
+  --cta-welcome-to: #4F46E5;
+  --cta-welcome-from-hover: #047857;
+  --cta-welcome-to-hover: #4338CA;
+  --cta-from: #047857;
+  --cta-to: #4F46E5;
+  --cta-from-hover: #065F46;
+  --cta-to-hover: #4338CA;
+  --nav-active-icon: #A7F3D0;
+  --hero-bar-to: #6366F1;
+
+  --sync: #10B981;
+  --sync-hover: #059669;
+  --sync-soft: #ECFDF5;
+  --sync-pill: #D1FAE5;
+  --sync-border: #6EE7B7;
+  --sync-text: #065F46;
 }
 
 @theme inline {
@@ -31,15 +153,18 @@
 
 html,
 body {
-  background-color: #f7f5f0;
-  color: #1c1917;
+  background-color: var(--page-bg);
+  color: var(--text);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
 .bg-survey-grid {
-  background-color: #f7f5f0;
+  background-color: var(--page-bg);
   background-image:
-    linear-gradient(to right, rgba(180, 170, 152, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(180, 170, 152, 0.22) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -47,13 +172,13 @@ body {
   0%,
   100% {
     box-shadow:
-      0 0 0 3px rgba(185, 28, 28, 0.24),
-      0 10px 25px -5px rgba(153, 27, 27, 0.18);
+      0 0 0 3px var(--flagpole-glow-a),
+      0 10px 25px -5px var(--flagpole-glow-b);
   }
   50% {
     box-shadow:
-      0 0 0 6px rgba(185, 28, 28, 0.42),
-      0 14px 30px -4px rgba(153, 27, 27, 0.28);
+      0 0 0 6px var(--flagpole-glow-peak-a),
+      0 14px 30px -4px var(--flagpole-glow-peak-b);
   }
 }
 
@@ -61,13 +186,13 @@ body {
   0%,
   100% {
     box-shadow:
-      0 0 0 3px rgba(180, 83, 9, 0.26),
-      0 10px 25px -5px rgba(146, 64, 14, 0.18);
+      0 0 0 3px var(--building-glow-a),
+      0 10px 25px -5px var(--building-glow-b);
   }
   50% {
     box-shadow:
-      0 0 0 6px rgba(180, 83, 9, 0.44),
-      0 14px 30px -4px rgba(146, 64, 14, 0.30);
+      0 0 0 6px var(--building-glow-peak-a),
+      0 14px 30px -4px var(--building-glow-peak-b);
   }
 }
 
@@ -83,15 +208,15 @@ body {
   .winner-glow-red {
     animation: none;
     box-shadow:
-      0 0 0 4px rgba(185, 28, 28, 0.32),
-      0 10px 20px -5px rgba(153, 27, 27, 0.22);
+      0 0 0 4px var(--flagpole-glow-a),
+      0 10px 20px -5px var(--flagpole-glow-b);
   }
 
   .winner-glow-amber {
     animation: none;
     box-shadow:
-      0 0 0 4px rgba(180, 83, 9, 0.34),
-      0 10px 20px -5px rgba(146, 64, 14, 0.24);
+      0 0 0 4px var(--building-glow-a),
+      0 10px 20px -5px var(--building-glow-b);
   }
 }
 
@@ -103,26 +228,26 @@ math-field {
   font-size: 1.1875rem;
   line-height: 1.5;
   padding: 0.5rem 0.75rem;
-  background-color: #ffffff;
-  color: #1c1917;
+  background-color: var(--card-bg);
+  color: var(--text);
   border-radius: 0.75rem;
   border: none;
   outline: none;
-  --caret-color: #1c1917;
-  --selection-background-color: #e5e0d5;
-  --selection-color: #1c1917;
-  --placeholder-color: #57534e;
+  --caret-color: var(--text);
+  --selection-background-color: var(--border);
+  --selection-color: var(--text);
+  --placeholder-color: var(--muted);
   --contains-highlight-background-color: rgba(28, 25, 23, 0.05);
 }
 
 .math-field-red {
-  --caret-color: #b91c1c;
-  --selection-background-color: #fecaca;
+  --caret-color: var(--flagpole);
+  --selection-background-color: var(--flagpole-border);
 }
 
 .math-field-amber {
-  --caret-color: #b45309;
-  --selection-background-color: #fde68a;
+  --caret-color: var(--building);
+  --selection-background-color: var(--building-border);
 }
 
 math-field::part(virtual-keyboard-toggle),
@@ -137,7 +262,7 @@ math-field::part(content) {
 
 .katex-readonly .katex {
   font-size: 1.18em;
-  color: #1c1917;
+  color: var(--text);
 }
 
 /* Login backdrop surveying SVG animations (GPU-friendly) */
