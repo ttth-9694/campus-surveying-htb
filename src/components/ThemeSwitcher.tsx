@@ -30,7 +30,7 @@ export function ThemeSwitcher({
     <div
       role="group"
       aria-label="Color theme: Warm / Classic"
-      className={`inline-grid shrink-0 grid-cols-2 divide-x divide-[var(--border)] overflow-hidden rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] shadow-2xs ${className}`}
+      className={`inline-grid h-[22px] shrink-0 grid-cols-2 divide-x divide-[var(--border)] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--card-bg)] shadow-2xs ${className}`}
     >
       {THEME_OPTIONS.map((option) => {
         const active = theme === option.mode;
@@ -42,7 +42,7 @@ export function ThemeSwitcher({
             aria-label={option.title}
             aria-pressed={active}
             onClick={() => setTheme(option.mode)}
-            className={`inline-flex cursor-pointer items-center justify-center px-2.5 py-1.5 transition focus-visible:ring-2 focus-visible:ring-[var(--text)] focus-visible:outline-none focus-visible:ring-inset ${
+            className={`inline-flex cursor-pointer items-center justify-center px-1.5 py-0.5 transition focus-visible:ring-2 focus-visible:ring-[var(--text)] focus-visible:outline-none focus-visible:ring-inset ${
               active
                 ? "bg-[var(--text)] text-white"
                 : "bg-[var(--card-bg)] text-[var(--muted)] hover:bg-[var(--page-bg)] hover:text-[var(--text)]"
@@ -55,7 +55,7 @@ export function ThemeSwitcher({
               {option.dots.map((color) => (
                 <span
                   key={color}
-                  className={`h-3 w-3 rounded-full ring-1 ${
+                  className={`h-2.5 w-2.5 rounded-full ring-1 ${
                     active ? "ring-white/85" : "ring-black/15"
                   }`}
                   style={{ backgroundColor: color }}

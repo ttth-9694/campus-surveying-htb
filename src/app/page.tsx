@@ -125,11 +125,19 @@ export default function HomePage() {
         : null;
 
   return (
-    <div
-      className="relative flex min-h-screen w-full flex-col overflow-hidden bg-cover bg-bottom bg-no-repeat"
-      style={{ backgroundImage: "url('/anh-bia.jpg')" }}
-    >
-      {/* Smooth vertical Deep Navy -> Soft Blue -> Transparent gradient for welcome screen */}
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#091B36]">
+      {/* Campus aerial photo shifted downward on welcome cover to crop bottom asphalt road & showcase red roofs */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/anh-bia.jpg"
+        alt=""
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 z-0 h-full w-full object-cover object-top transition-transform duration-500 ease-out ${
+          showLoginModal ? "translate-y-0" : "translate-y-[7vh]"
+        }`}
+      />
+
+      {/* Smooth vertical Deep Navy -> Soft Blue -> Transparent gradient matching ~30% hero header */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-300 ${
@@ -137,7 +145,7 @@ export default function HomePage() {
         }`}
         style={{
           backgroundImage:
-            "linear-gradient(to bottom, rgba(9, 27, 54, 0.97) 0%, rgba(15, 43, 84, 0.95) 22%, rgba(23, 62, 114, 0.72) 33%, rgba(30, 80, 140, 0.30) 44%, rgba(30, 80, 140, 0) 58%, transparent 100%)",
+            "linear-gradient(to bottom, rgba(9, 27, 54, 1) 0%, rgba(12, 35, 69, 1) 18%, rgba(15, 43, 84, 0.96) 28%, rgba(23, 62, 114, 0.65) 38%, rgba(30, 80, 140, 0.22) 45%, rgba(30, 80, 140, 0) 50%, transparent 100%)",
         }}
       />
 
@@ -152,41 +160,12 @@ export default function HomePage() {
       {/* Persistent 4-corner Golden Glow drafting backdrop (z-10) */}
       <SurveyingBackdropDecor />
 
-      {/* Seamless Top Header (blends directly into deep navy sky; hidden when modal is open) */}
+      {/* Seamless ~30% Height Top Header (blends directly into deep navy sky; hidden when modal is open) */}
       {!showLoginModal ? (
-        <header className="relative z-20 w-full text-white">
-          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-6 py-5 md:flex-row md:items-center md:justify-between md:px-10 md:py-6">
-            {/* Left / Center Brand: Circular School Logo + Unit + Lesson Title */}
-            <div className="flex min-w-0 flex-1 items-center gap-4 md:gap-5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/logo.jpg"
-                alt={t("School Logo", "Logo trường")}
-                className="h-14 w-14 shrink-0 rounded-full object-cover shadow-lg ring-2 ring-[#FDE047]/85 md:h-16 md:w-16"
-              />
-              <div className="min-w-0 space-y-1">
-                <BilingualText
-                  as="p"
-                  en={UI_TEXT.school.en}
-                  vi={UI_TEXT.school.vi}
-                  tone="onDark"
-                  className="text-xs tracking-wider uppercase md:text-sm"
-                  enClassName="font-bold text-[#FDE047] drop-shadow-sm"
-                  viClassName="text-[11px] font-semibold not-italic text-[#FEF08A]/90 drop-shadow-sm md:text-xs"
-                />
-                <BilingualText
-                  as="h1"
-                  en={UI_TEXT.lessonTitle.en}
-                  vi={UI_TEXT.lessonTitle.vi}
-                  tone="onDark"
-                  enClassName="text-xl font-extrabold leading-tight text-white drop-shadow md:text-3xl"
-                  viClassName="mt-0.5 text-sm font-medium italic text-white/90 drop-shadow-sm md:text-base"
-                />
-              </div>
-            </div>
-
-            {/* Right Corner: Optional Session Resume + Sign In Button + EN | VI | BI Switcher */}
-            <div className="flex shrink-0 flex-wrap items-center gap-3 md:justify-end">
+        <header className="relative z-20 flex min-h-[30vh] w-full items-center text-white">
+          <div className="flex w-full flex-col gap-5 px-5 pt-5 pb-6 md:py-8 md:pl-[265px] md:pr-[255px] lg:pl-[300px] lg:pr-[290px] xl:pl-[320px] xl:pr-[320px]">
+            {/* Top-Right Corner: Optional Session Resume + Sign In Button + Stacked Language & Theme Switchers */}
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 md:absolute md:top-5 md:right-6 md:z-30">
               {isReady && session && resumeHref ? (
                 <div className="flex flex-wrap items-center gap-2">
                   {session.role === "student" ? (
@@ -261,6 +240,35 @@ export default function HomePage() {
               <div className="flex w-fit shrink-0 flex-col gap-1.5">
                 <LanguageSwitcher className="w-full" />
                 <ThemeSwitcher className="w-full" />
+              </div>
+            </div>
+
+            {/* Prominent Brand Block: Circular School Logo + Unit + Lesson Title */}
+            <div className="mx-auto flex w-full max-w-4xl min-w-0 items-center gap-4 md:gap-6">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.jpg"
+                alt={t("School Logo", "Logo trường")}
+                className="h-16 w-16 shrink-0 rounded-full object-cover shadow-lg ring-2 ring-[#FDE047]/85 md:h-20 md:w-20"
+              />
+              <div className="min-w-0 space-y-1.5">
+                <BilingualText
+                  as="p"
+                  en={UI_TEXT.school.en}
+                  vi={UI_TEXT.school.vi}
+                  tone="onDark"
+                  className="text-sm tracking-widest uppercase md:text-base"
+                  enClassName="font-bold text-amber-300 drop-shadow-sm"
+                  viClassName="text-xs font-semibold not-italic text-[#FEF08A]/90 drop-shadow-sm md:text-sm"
+                />
+                <BilingualText
+                  as="h1"
+                  en={UI_TEXT.lessonTitle.en}
+                  vi={UI_TEXT.lessonTitle.vi}
+                  tone="onDark"
+                  enClassName="max-w-4xl text-2xl font-extrabold leading-tight text-white drop-shadow-md md:text-4xl lg:text-[42px]"
+                  viClassName="mt-1 text-sm font-medium italic text-white/90 drop-shadow-sm md:text-lg"
+                />
               </div>
             </div>
           </div>
