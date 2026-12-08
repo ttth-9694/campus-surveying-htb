@@ -129,11 +129,11 @@ export default function HomePage() {
       {/* Campus aerial photo shifted downward on welcome cover to crop bottom asphalt road & showcase red roofs */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/anh-bia.jpg"
+        src="/anh-bia-1.png"
         alt=""
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-0 top-0 z-0 h-full w-full object-cover object-top transition-transform duration-500 ease-out ${
-          showLoginModal ? "translate-y-0" : "translate-y-[7vh]"
+          showLoginModal ? "translate-y-0" : "translate-y-[1vh]"
         }`}
       />
 

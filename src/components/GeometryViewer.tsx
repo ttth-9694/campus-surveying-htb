@@ -663,6 +663,7 @@ export interface GeometryViewerProps {
   readonly showGrid?: boolean;
   readonly className?: string;
   readonly accent?: "red" | "amber";
+  readonly stageMode?: boolean;
 }
 
 export function GeometryViewer({
@@ -670,6 +671,7 @@ export function GeometryViewer({
   showGrid = false,
   className = "",
   accent,
+  stageMode = false,
 }: GeometryViewerProps) {
   const { t } = useLanguage();
 
@@ -682,7 +684,9 @@ export function GeometryViewer({
         "Geometric surveying diagram",
         "Hình vẽ mô phỏng đo đạc"
       )}
-      className={`block h-auto w-full bg-[var(--card-bg)] ${className}`}
+      className={`block w-full bg-[var(--card-bg)] ${
+        stageMode ? "h-[62vh] max-h-[65vh]" : "h-auto"
+      } ${className}`}
     >
       <GeometryLayers
         drawing={drawing}
