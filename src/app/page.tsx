@@ -405,7 +405,7 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    {/* Project 2: Classroom Building */}
+                    {/* Project 2: Building BC */}
                     <div
                       className="flex items-start gap-2.5 rounded-xl border p-2.5 backdrop-blur-xs"
                       style={{

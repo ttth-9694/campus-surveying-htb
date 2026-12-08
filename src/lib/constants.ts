@@ -72,8 +72,8 @@ export const PROJECTS: Record<ProjectType, ProjectConfig> = {
       vi: "Dự án 2",
     },
     name: {
-      en: "Classroom Building",
-      vi: "Tòa nhà lớp học",
+      en: "Building BC",
+      vi: "Tòa nhà BC",
     },
     groupRange: {
       en: "Group 3 & Group 4",

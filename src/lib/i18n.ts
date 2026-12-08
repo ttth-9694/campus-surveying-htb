@@ -959,8 +959,8 @@ export const UI_TEXT = {
       vi: "Vậy chiều cao thực tế của cột cờ trường khoảng",
     },
     conclusionBuilding: {
-      en: "The actual height of the classroom building is approximately",
-      vi: "Vậy chiều cao thực tế của tòa nhà lớp học khoảng",
+      en: "The actual height of Building BC is approximately",
+      vi: "Vậy chiều cao thực tế của Tòa nhà BC khoảng",
     },
     finalHeightError: {
       en: "Please enter a positive height value in meters (greater than 0).",
@@ -1065,8 +1065,8 @@ export const UI_TEXT = {
       vi: "Cột cờ sân trường (Tổ 1 vs Tổ 2)",
     },
     compareBuilding: {
-      en: "Classroom Building (Group 3 vs. Group 4)",
-      vi: "Tòa nhà lớp học (Tổ 3 vs Tổ 4)",
+      en: "Building BC (Group 3 vs. Group 4)",
+      vi: "Tòa nhà BC (Tổ 3 vs Tổ 4)",
     },
     leftColHeading: {
       en: "Field Measurements & Geometric Model",
@@ -1129,8 +1129,8 @@ export const UI_TEXT = {
       vi: "Chiều cao chuẩn Cột cờ (m)",
     },
     buildingRefLabel: {
-      en: "Official Building Height (m)",
-      vi: "Chiều cao chuẩn Tòa nhà (m)",
+      en: "Official Building BC Height (m)",
+      vi: "Chiều cao chuẩn Tòa nhà BC (m)",
     },
     saveReferenceBtn: {
       en: "Save Reference",
