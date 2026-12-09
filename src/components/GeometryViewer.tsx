@@ -6,6 +6,7 @@ import { UI_TEXT } from "@/lib/i18n";
 import type {
   DrawingPoint,
   DrawingSegment,
+  Tab1FieldData,
   Tab2DrawingData,
 } from "@/types/surveying";
 
@@ -144,6 +145,50 @@ export function computeAngleArcData(
   };
 }
 
+export function computeAngleLabelPosOnBisector(
+  v: Point2D,
+  arm1: Point2D,
+  arm2: Point2D,
+  geo: AngleArcGeometry,
+  labelW: number,
+  labelH: number,
+  clampToCanvas = true
+): Point2D {
+  const a1 = Math.atan2(arm1.y - v.y, arm1.x - v.x);
+  const a2 = Math.atan2(arm2.y - v.y, arm2.x - v.x);
+  const l1 = Math.hypot(arm1.x - v.x, arm1.y - v.y);
+  const l2 = Math.hypot(arm2.x - v.x, arm2.y - v.y);
+
+  const sinHalf = Math.sin(geo.absDiff / 2);
+  const e1 =
+    (labelW / 2) * Math.abs(Math.sin(a1)) +
+    (labelH / 2) * Math.abs(Math.cos(a1));
+  const e2 =
+    (labelW / 2) * Math.abs(Math.sin(a2)) +
+    (labelH / 2) * Math.abs(Math.cos(a2));
+
+  const requiredDist =
+    sinHalf > 0.05 ? (Math.max(e1, e2) + 4) / sinHalf : geo.r + 48;
+  const maxArmDist = Math.max(geo.r + 20, Math.min(l1, l2) * 0.65);
+  const labelDist = Math.min(
+    Math.max(geo.r + 18, requiredDist),
+    maxArmDist,
+    geo.r + 56
+  );
+
+  const rawX = v.x + labelDist * Math.cos(geo.midAngle);
+  const rawY = v.y + labelDist * Math.sin(geo.midAngle);
+
+  if (!clampToCanvas) {
+    return { x: rawX, y: rawY };
+  }
+
+  return {
+    x: Math.max(labelW / 2 + 6, Math.min(SVG_WIDTH - labelW / 2 - 6, rawX)),
+    y: Math.max(labelH / 2 + 4, Math.min(SVG_HEIGHT - labelH / 2 - 4, rawY)),
+  };
+}
+
 export function computeSegmentLabelPos(p1: Point2D, p2: Point2D): Point2D {
   const mx = (p1.x + p2.x) / 2;
   const my = (p1.y + p2.y) / 2;
@@ -195,32 +240,239 @@ export function computePointLabelPos(
   }
 
   let ox = 0;
-  let oy = -19;
+  let oy = -24;
 
   if (count > 0) {
     const mag = Math.hypot(sumX, sumY);
     if (mag > 0.25) {
-      ox = (-sumX / mag) * 20;
-      oy = (-sumY / mag) * 20;
+      ox = (-sumX / mag) * 25;
+      oy = (-sumY / mag) * 25;
     } else {
       ox = 0;
-      oy = point.y >= GROUND_Y - 25 ? 21 : -19;
+      oy = point.y >= GROUND_Y - 25 ? 25 : -24;
     }
   }
 
   return {
-    x: Math.max(16, Math.min(SVG_WIDTH - 16, point.x + ox)),
-    y: Math.max(18, Math.min(SVG_HEIGHT - 14, point.y + oy)),
+    x: Math.max(20, Math.min(SVG_WIDTH - 20, point.x + ox)),
+    y: Math.max(22, Math.min(SVG_HEIGHT - 18, point.y + oy)),
   };
 }
 
-export function estimatePillWidth(text: string, minWidth = 28): number {
-  return Math.max(minWidth, text.length * 8.4 + 14);
+export function formatDynamicDiagramLabel(
+  rawText: string,
+  fieldData?: Tab1FieldData,
+  options?: { readonly valueOnly?: boolean }
+): string {
+  const trimmed = rawText.trim();
+  if (!trimmed) {
+    return rawText;
+  }
+  const lower = trimmed.toLowerCase();
+  const valueOnly = options?.valueOnly ?? false;
+
+  if (lower === "α" || lower === "alpha") {
+    const val = fieldData?.alpha?.trim() ?? "";
+    if (!val) {
+      return "α";
+    }
+    const formatted = val.endsWith("°") ? val : `${val}°`;
+    return valueOnly ? formatted : `α = ${formatted}`;
+  }
+
+  if (lower === "β" || lower === "beta") {
+    const val = fieldData?.beta?.trim() ?? "";
+    if (!val) {
+      return "β";
+    }
+    const formatted = val.endsWith("°") ? val : `${val}°`;
+    return valueOnly ? formatted : `β = ${formatted}`;
+  }
+
+  if (lower === "bc") {
+    const val = fieldData?.bc?.trim() ?? "";
+    if (!val) {
+      return "BC";
+    }
+    const formatted = /m$/i.test(val) ? val : `${val} m`;
+    return valueOnly ? formatted : `BC = ${formatted}`;
+  }
+
+  if (lower === "h₀" || lower === "h0" || lower === "h_0") {
+    const val = fieldData?.h0?.trim() ?? "";
+    if (!val) {
+      return "h₀";
+    }
+    const formatted = /m$/i.test(val) ? val : `${val} m`;
+    return valueOnly ? formatted : `h₀ = ${formatted}`;
+  }
+
+  return rawText;
+}
+
+export function estimatePillWidth(text: string, minWidth = 38): number {
+  return Math.max(minWidth, Math.ceil(text.length * 8.5 + 18));
+}
+
+export function estimateTextWidth(text: string, fontSize = 15): number {
+  return Math.max(18, Math.ceil(text.length * (fontSize * 0.6) + 4));
+}
+
+export interface DrawingViewBox {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export function computeDrawingViewBox(
+  drawing: Tab2DrawingData,
+  fieldData?: Tab1FieldData,
+  options?: { readonly valueOnly?: boolean; readonly hideLabelBoxes?: boolean }
+): DrawingViewBox {
+  if (drawing.points.length === 0 && drawing.labels.length === 0) {
+    return { x: 0, y: 0, width: SVG_WIDTH, height: SVG_HEIGHT };
+  }
+
+  const valueOnly = options?.valueOnly ?? false;
+  const hideLabelBoxes = options?.hideLabelBoxes ?? false;
+
+  const pointMap = new Map<string, DrawingPoint>();
+  for (const pt of drawing.points) {
+    pointMap.set(pt.id, pt);
+  }
+
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  const includeRect = (
+    cx: number,
+    cy: number,
+    halfW: number,
+    halfH: number
+  ) => {
+    minX = Math.min(minX, cx - halfW);
+    maxX = Math.max(maxX, cx + halfW);
+    minY = Math.min(minY, cy - halfH);
+    maxY = Math.max(maxY, cy + halfH);
+  };
+
+  const padX = 75;
+  const padY = 50;
+
+  // Include all points (with full padX/padY guarantee AND their rendered label boxes)
+  for (const pt of drawing.points) {
+    includeRect(pt.x, pt.y, padX, padY);
+    if (pt.label.trim().length > 0) {
+      const labelPos = computePointLabelPos(pt, drawing.segments, pointMap);
+      const halfW = Math.max(20, pt.label.trim().length * 9 + 10);
+      includeRect(labelPos.x, labelPos.y, halfW + 20, 32);
+    }
+  }
+
+  // Include all free labels (accounting for half box/text width + safe breathing margin)
+  for (const lbl of drawing.labels) {
+    const displayText = formatDynamicDiagramLabel(lbl.text, fieldData, {
+      valueOnly,
+    });
+    const boxW = hideLabelBoxes
+      ? estimateTextWidth(displayText, 16)
+      : estimatePillWidth(displayText, 38);
+    includeRect(lbl.x, lbl.y, Math.max(padX, boxW / 2 + 24), padY);
+  }
+
+  // Include formatted segment labels
+  for (const seg of drawing.segments) {
+    if (!seg.label || seg.label.trim().length === 0) {
+      continue;
+    }
+    const p1 = pointMap.get(seg.fromId);
+    const p2 = pointMap.get(seg.toId);
+    if (!p1 || !p2) {
+      continue;
+    }
+    const displaySegLabel = formatDynamicDiagramLabel(seg.label, fieldData, {
+      valueOnly,
+    });
+    const segBoxW = hideLabelBoxes
+      ? estimateTextWidth(displaySegLabel, 15)
+      : estimatePillWidth(displaySegLabel, 38);
+    const labelPos = computeSegmentLabelPos(p1, p2);
+    includeRect(labelPos.x, labelPos.y, segBoxW / 2 + 24, 30);
+  }
+
+  // Include angle arcs and their bisector-placed labels
+  for (const arc of drawing.angleArcs) {
+    const v = pointMap.get(arc.vertexId);
+    const arm1 = pointMap.get(arc.arm1Id);
+    const arm2 = pointMap.get(arc.arm2Id);
+    if (!v || !arm1 || !arm2) {
+      continue;
+    }
+    const geo = computeAngleArcData(v, arm1, arm2, 34);
+    if (!geo) {
+      continue;
+    }
+    includeRect(geo.start.x, geo.start.y, 16, 16);
+    includeRect(geo.end.x, geo.end.y, 16, 16);
+    const displayArcLabel = formatDynamicDiagramLabel(arc.label, fieldData, {
+      valueOnly,
+    });
+    if (displayArcLabel.trim().length > 0) {
+      const arcLabelW = hideLabelBoxes
+        ? estimateTextWidth(displayArcLabel, 15)
+        : estimatePillWidth(displayArcLabel, 28);
+      const arcLabelH = hideLabelBoxes ? 18 : 22;
+      const arcLabelPos = computeAngleLabelPosOnBisector(
+        v,
+        arm1,
+        arm2,
+        geo,
+        arcLabelW,
+        arcLabelH,
+        false
+      );
+      includeRect(arcLabelPos.x, arcLabelPos.y, arcLabelW / 2 + 24, 30);
+    }
+  }
+
+  if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
+    return { x: 0, y: 0, width: SVG_WIDTH, height: SVG_HEIGHT };
+  }
+
+  // Guard minimum viewBox dimensions so a single-point drawing doesn't over-zoom
+  let width = maxX - minX;
+  let height = maxY - minY;
+  const minBoxW = 240;
+  const minBoxH = 160;
+  if (width < minBoxW) {
+    const cx = (minX + maxX) / 2;
+    minX = cx - minBoxW / 2;
+    width = minBoxW;
+  }
+  if (height < minBoxH) {
+    const cy = (minY + maxY) / 2;
+    minY = cy - minBoxH / 2;
+    height = minBoxH;
+  }
+
+  return {
+    x: Math.round(minX),
+    y: Math.round(minY),
+    width: Math.round(width),
+    height: Math.round(height),
+  };
 }
 
 export interface GeometryLayersProps {
   readonly drawing: Tab2DrawingData;
+  readonly fieldData?: Tab1FieldData;
   readonly showGrid?: boolean;
+  readonly valueOnly?: boolean;
+  readonly hideLabelBoxes?: boolean;
+  readonly clampLabelsToCanvas?: boolean;
   readonly accent?: "red" | "amber";
   readonly selectedId?: string | null;
   readonly highlightedPointIds?: readonly string[];
@@ -229,7 +481,11 @@ export interface GeometryLayersProps {
 
 export function GeometryLayers({
   drawing,
+  fieldData,
   showGrid = false,
+  valueOnly = false,
+  hideLabelBoxes = false,
+  clampLabelsToCanvas = true,
   accent,
   selectedId = null,
   highlightedPointIds = [],
@@ -266,83 +522,85 @@ export function GeometryLayers({
 
   return (
     <>
-      <defs>
-        <pattern
-          id={fineGridId}
-          width={GRID_SIZE}
-          height={GRID_SIZE}
-          patternUnits="userSpaceOnUse"
-        >
-          <path
-            d={`M ${GRID_SIZE} 0 L 0 0 0 ${GRID_SIZE}`}
-            fill="none"
-            stroke="var(--border)"
-            strokeWidth={1}
-          />
-        </pattern>
-        <pattern
-          id={majorGridId}
-          width={GRID_SIZE * 5}
-          height={GRID_SIZE * 5}
-          patternUnits="userSpaceOnUse"
-        >
-          <rect
-            width={GRID_SIZE * 5}
-            height={GRID_SIZE * 5}
-            fill={`url(#${fineGridId})`}
-          />
-          <path
-            d={`M ${GRID_SIZE * 5} 0 L 0 0 0 ${GRID_SIZE * 5}`}
-            fill="none"
-            stroke="var(--border)"
-            strokeWidth={1.1}
-          />
-        </pattern>
-      </defs>
-
-      <rect
-        width={SVG_WIDTH}
-        height={SVG_HEIGHT}
-        fill="var(--card-bg)"
-        pointerEvents="none"
-      />
-
       {showGrid ? (
-        <g aria-hidden="true" pointerEvents="none">
+        <>
+          <defs>
+            <pattern
+              id={fineGridId}
+              width={GRID_SIZE}
+              height={GRID_SIZE}
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d={`M ${GRID_SIZE} 0 L 0 0 0 ${GRID_SIZE}`}
+                fill="none"
+                stroke="var(--border)"
+                strokeWidth={1}
+              />
+            </pattern>
+            <pattern
+              id={majorGridId}
+              width={GRID_SIZE * 5}
+              height={GRID_SIZE * 5}
+              patternUnits="userSpaceOnUse"
+            >
+              <rect
+                width={GRID_SIZE * 5}
+                height={GRID_SIZE * 5}
+                fill={`url(#${fineGridId})`}
+              />
+              <path
+                d={`M ${GRID_SIZE * 5} 0 L 0 0 0 ${GRID_SIZE * 5}`}
+                fill="none"
+                stroke="var(--border)"
+                strokeWidth={1.1}
+              />
+            </pattern>
+          </defs>
+
           <rect
             width={SVG_WIDTH}
             height={SVG_HEIGHT}
-            fill={`url(#${majorGridId})`}
+            fill="var(--card-bg)"
+            pointerEvents="none"
           />
-          <rect
-            x={0.75}
-            y={0.75}
-            width={SVG_WIDTH - 1.5}
-            height={SVG_HEIGHT - 1.5}
-            fill="none"
-            stroke="var(--border)"
-            strokeWidth={1.5}
-          />
-          <line
-            x1={20}
-            y1={GROUND_Y}
-            x2={SVG_WIDTH - 20}
-            y2={GROUND_Y}
-            stroke="var(--dot-offline)"
-            strokeWidth={1.5}
-            strokeDasharray="8 6"
-          />
-          <text
-            x={SVG_WIDTH - 24}
-            y={GROUND_Y - 7}
-            textAnchor="end"
-            fontSize={11}
-            fontWeight={600}
-            fill="var(--muted)"
-          >
-            {t(UI_TEXT.tab2.groundRef.en, UI_TEXT.tab2.groundRef.vi)}
-          </text>
-        </g>
+
+          <g aria-hidden="true" pointerEvents="none">
+            <rect
+              width={SVG_WIDTH}
+              height={SVG_HEIGHT}
+              fill={`url(#${majorGridId})`}
+            />
+            <rect
+              x={0.75}
+              y={0.75}
+              width={SVG_WIDTH - 1.5}
+              height={SVG_HEIGHT - 1.5}
+              fill="none"
+              stroke="var(--border)"
+              strokeWidth={1.5}
+            />
+            <line
+              x1={20}
+              y1={GROUND_Y}
+              x2={SVG_WIDTH - 20}
+              y2={GROUND_Y}
+              stroke="var(--dot-offline)"
+              strokeWidth={1.5}
+              strokeDasharray="8 6"
+            />
+            <text
+              x={SVG_WIDTH - 24}
+              y={GROUND_Y - 7}
+              textAnchor="end"
+              fontSize={11}
+              fontWeight={600}
+              fill="var(--muted)"
+            >
+              {t(UI_TEXT.tab2.groundRef.en, UI_TEXT.tab2.groundRef.vi)}
+            </text>
+          </g>
+        </>
       ) : null}
 
       {/* Angle Arcs */}
@@ -373,6 +631,28 @@ export function GeometryLayers({
               : accentFill;
           const textColor = isDeleteHover ? "#7F1D1D" : accentText;
 
+          const displayArcLabel = formatDynamicDiagramLabel(arc.label, fieldData, {
+            valueOnly,
+          });
+          const hasArcLabel = displayArcLabel.trim().length > 0;
+          const arcLabelW = hasArcLabel
+            ? hideLabelBoxes
+              ? estimateTextWidth(displayArcLabel, 15)
+              : estimatePillWidth(displayArcLabel, 28)
+            : 0;
+          const arcLabelH = hideLabelBoxes ? 18 : 22;
+          const arcLabelPos = hasArcLabel
+            ? computeAngleLabelPosOnBisector(
+                v,
+                arm1,
+                arm2,
+                geo,
+                arcLabelW,
+                arcLabelH,
+                clampLabelsToCanvas
+              )
+            : geo.labelPos;
+
           return (
             <g key={arc.id}>
               <path d={geo.sectorPath} fill={fill} />
@@ -383,22 +663,48 @@ export function GeometryLayers({
                 strokeWidth={isSelected || isDeleteHover ? 3 : 2.3}
                 strokeLinecap="round"
               />
-              {arc.label.trim().length > 0 ? (
-                <text
-                  x={geo.labelPos.x}
-                  y={geo.labelPos.y}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fontSize={14}
-                  fontWeight={800}
-                  fill={textColor}
-                  paintOrder="stroke"
-                  stroke="#FFFFFF"
-                  strokeWidth={4}
-                  strokeLinejoin="round"
-                >
-                  {arc.label}
-                </text>
+              {hasArcLabel ? (
+                hideLabelBoxes ? (
+                  <text
+                    x={arcLabelPos.x}
+                    y={arcLabelPos.y}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize={15}
+                    fontWeight={800}
+                    fill={textColor}
+                    paintOrder="stroke"
+                    stroke="#FFFFFF"
+                    strokeWidth={4}
+                    strokeLinejoin="round"
+                  >
+                    {displayArcLabel}
+                  </text>
+                ) : (
+                  <g>
+                    <rect
+                      x={arcLabelPos.x - arcLabelW / 2}
+                      y={arcLabelPos.y - 11}
+                      width={arcLabelW}
+                      height={22}
+                      rx={6}
+                      fill="rgba(255, 255, 255, 0.94)"
+                      stroke={stroke}
+                      strokeWidth={1.1}
+                    />
+                    <text
+                      x={arcLabelPos.x}
+                      y={arcLabelPos.y}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize={13.5}
+                      fontWeight={800}
+                      fill={textColor}
+                    >
+                      {displayArcLabel}
+                    </text>
+                  </g>
+                )
               ) : null}
             </g>
           );
@@ -466,10 +772,26 @@ export function GeometryLayers({
                 ? "var(--muted)"
                 : "var(--text)";
 
-          const labelPos =
+          const displaySegLabel =
             seg.label && seg.label.trim().length > 0
-              ? computeSegmentLabelPos(p1, p2)
-              : null;
+              ? formatDynamicDiagramLabel(seg.label, fieldData, { valueOnly })
+              : "";
+          const labelPos = displaySegLabel
+            ? computeSegmentLabelPos(p1, p2)
+            : null;
+          const segBoxW = displaySegLabel
+            ? hideLabelBoxes
+              ? estimateTextWidth(displaySegLabel, 15)
+              : estimatePillWidth(displaySegLabel, 38)
+            : 0;
+          const segLabelX = labelPos
+            ? clampLabelsToCanvas
+              ? Math.max(
+                  segBoxW / 2 + 6,
+                  Math.min(SVG_WIDTH - segBoxW / 2 - 6, labelPos.x)
+                )
+              : labelPos.x
+            : 0;
 
           return (
             <g key={seg.id}>
@@ -494,30 +816,48 @@ export function GeometryLayers({
                 strokeDasharray={seg.dashed ? "6 6" : undefined}
                 strokeLinecap="round"
               />
-              {labelPos && seg.label ? (
-                <g>
-                  <rect
-                    x={labelPos.x - estimatePillWidth(seg.label, 24) / 2}
-                    y={labelPos.y - 11}
-                    width={estimatePillWidth(seg.label, 24)}
-                    height={22}
-                    rx={6}
-                    fill="rgba(255, 255, 255, 0.94)"
-                    stroke="var(--border)"
-                    strokeWidth={1}
-                  />
+              {labelPos && displaySegLabel ? (
+                hideLabelBoxes ? (
                   <text
-                    x={labelPos.x}
+                    x={segLabelX}
                     y={labelPos.y}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize={13}
-                    fontWeight={700}
+                    fontSize={15}
+                    fontWeight={800}
                     fill={isDeleteHover ? "#7F1D1D" : "var(--text)"}
+                    paintOrder="stroke"
+                    stroke="#FFFFFF"
+                    strokeWidth={4}
+                    strokeLinejoin="round"
                   >
-                    {seg.label}
+                    {displaySegLabel}
                   </text>
-                </g>
+                ) : (
+                  <g>
+                    <rect
+                      x={segLabelX - segBoxW / 2}
+                      y={labelPos.y - 12}
+                      width={segBoxW}
+                      height={24}
+                      rx={6}
+                      fill="rgba(255, 255, 255, 0.94)"
+                      stroke="var(--border)"
+                      strokeWidth={1}
+                    />
+                    <text
+                      x={segLabelX}
+                      y={labelPos.y}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize={13}
+                      fontWeight={700}
+                      fill={isDeleteHover ? "#7F1D1D" : "var(--text)"}
+                    >
+                      {displaySegLabel}
+                    </text>
+                  </g>
+                )
               ) : null}
             </g>
           );
@@ -529,12 +869,44 @@ export function GeometryLayers({
         {drawing.labels.map((lbl) => {
           const isSelected = selectedId === lbl.id;
           const isDeleteHover = hoveredDeleteId === lbl.id;
-          const width = estimatePillWidth(lbl.text, 34);
+          const displayText = formatDynamicDiagramLabel(lbl.text, fieldData, {
+            valueOnly,
+          });
+          const width = hideLabelBoxes
+            ? estimateTextWidth(displayText, 16)
+            : estimatePillWidth(displayText, 38);
+          const labelX = clampLabelsToCanvas
+            ? Math.max(
+                width / 2 + 4,
+                Math.min(SVG_WIDTH - width / 2 - 4, lbl.x)
+              )
+            : lbl.x;
+
+          if (hideLabelBoxes) {
+            return (
+              <text
+                key={lbl.id}
+                x={labelX}
+                y={lbl.y}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize={16}
+                fontWeight={800}
+                fill={isDeleteHover ? "#7F1D1D" : "var(--text)"}
+                paintOrder="stroke"
+                stroke="#FFFFFF"
+                strokeWidth={4}
+                strokeLinejoin="round"
+              >
+                {displayText}
+              </text>
+            );
+          }
 
           return (
             <g key={lbl.id}>
               <rect
-                x={lbl.x - width / 2}
+                x={labelX - width / 2}
                 y={lbl.y - 13}
                 width={width}
                 height={26}
@@ -554,7 +926,7 @@ export function GeometryLayers({
                 strokeWidth={isSelected || isDeleteHover ? 2 : 1.2}
               />
               <text
-                x={lbl.x}
+                x={labelX}
                 y={lbl.y}
                 textAnchor="middle"
                 dominantBaseline="central"
@@ -562,7 +934,7 @@ export function GeometryLayers({
                 fontWeight={700}
                 fill={isDeleteHover ? "#7F1D1D" : "var(--text)"}
               >
-                {lbl.text}
+                {displayText}
               </text>
             </g>
           );
@@ -594,7 +966,7 @@ export function GeometryLayers({
                 <circle
                   cx={pt.x}
                   cy={pt.y}
-                  r={12}
+                  r={13}
                   fill="none"
                   stroke={
                     isDeleteHover
@@ -622,12 +994,12 @@ export function GeometryLayers({
                   y={labelPos.y}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fontSize={15}
+                  fontSize={22}
                   fontWeight={800}
                   fill={isDeleteHover ? "#7F1D1D" : "var(--text)"}
                   paintOrder="stroke"
                   stroke="#FFFFFF"
-                  strokeWidth={4.5}
+                  strokeWidth={4}
                   strokeLinejoin="round"
                 >
                   {pt.label}
@@ -660,7 +1032,11 @@ export function GeometryLayers({
 
 export interface GeometryViewerProps {
   readonly drawing: Tab2DrawingData;
+  readonly fieldData?: Tab1FieldData;
   readonly showGrid?: boolean;
+  readonly autoCrop?: boolean;
+  readonly valueOnly?: boolean;
+  readonly hideLabelBoxes?: boolean;
   readonly className?: string;
   readonly accent?: "red" | "amber";
   readonly stageMode?: boolean;
@@ -668,29 +1044,41 @@ export interface GeometryViewerProps {
 
 export function GeometryViewer({
   drawing,
+  fieldData,
   showGrid = false,
+  autoCrop = false,
+  valueOnly = false,
+  hideLabelBoxes = false,
   className = "",
   accent,
   stageMode = false,
 }: GeometryViewerProps) {
   const { t } = useLanguage();
+  const effectiveShowGrid = showGrid && !autoCrop;
+  const viewBox = autoCrop
+    ? computeDrawingViewBox(drawing, fieldData, { valueOnly, hideLabelBoxes })
+    : { x: 0, y: 0, width: SVG_WIDTH, height: SVG_HEIGHT };
 
   return (
     <svg
-      viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+      viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
       preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label={t(
         "Geometric surveying diagram",
         "Hình vẽ mô phỏng đo đạc"
       )}
-      className={`block w-full bg-[var(--card-bg)] ${
-        stageMode ? "h-[62vh] max-h-[65vh]" : "h-auto"
-      } ${className}`}
+      className={`block w-full ${
+        effectiveShowGrid ? "bg-[var(--card-bg)]" : "bg-transparent"
+      } ${stageMode ? "h-[62vh] max-h-[65vh]" : "h-auto"} ${className}`}
     >
       <GeometryLayers
         drawing={drawing}
-        showGrid={showGrid}
+        fieldData={fieldData}
+        showGrid={effectiveShowGrid}
+        valueOnly={valueOnly}
+        hideLabelBoxes={hideLabelBoxes}
+        clampLabelsToCanvas={!autoCrop}
         accent={accent}
       />
     </svg>

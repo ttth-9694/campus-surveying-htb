@@ -7,6 +7,7 @@ export interface LatexDisplayProps {
   readonly latex: string;
   readonly className?: string;
   readonly displayMode?: boolean;
+  readonly inline?: boolean;
   readonly emptyLabel?: string;
 }
 
@@ -36,6 +37,7 @@ export function LatexDisplay({
   latex,
   className = "",
   displayMode = false,
+  inline = false,
   emptyLabel = "—",
 }: LatexDisplayProps) {
   const rendered = useMemo(() => {
@@ -67,7 +69,11 @@ export function LatexDisplay({
 
   return (
     <span
-      className={`inline-block max-w-full overflow-x-auto align-middle text-[var(--text)] ${className}`}
+      className={`latex-display text-[var(--text)] [&_.katex]:!text-[1em] ${
+        inline
+          ? "inline align-baseline"
+          : "inline-block max-w-full overflow-x-auto align-baseline"
+      } ${className}`}
       dangerouslySetInnerHTML={{ __html: rendered.html }}
     />
   );

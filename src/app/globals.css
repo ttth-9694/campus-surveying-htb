@@ -260,8 +260,11 @@ math-field::part(content) {
   padding-bottom: 4px;
 }
 
+.katex {
+  font-size: 1em !important;
+}
+
 .katex-readonly .katex {
-  font-size: 1.18em;
   color: var(--text);
 }
 

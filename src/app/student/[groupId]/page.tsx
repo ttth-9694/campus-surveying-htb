@@ -1022,6 +1022,7 @@ function StudentGroupContent() {
             groupId={validGroup.id}
             project={validGroup.project}
             data={baseTab2Data}
+            fieldData={effectiveTab1Data}
             isReadOnly={effectiveReadOnly}
             canSync={canSync}
             onDraftChange={handleTab2DraftChange}

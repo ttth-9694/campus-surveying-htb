@@ -52,7 +52,7 @@ export interface PresentationViewProps {
 }
 
 type PresentationSubMode = "single" | "compare";
-type PresentationSlideStep = 1 | 2 | 3;
+type PresentationSlideStep = 1 | 2;
 
 function formatNumber(value: number, decimals = 2): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(decimals);
@@ -104,7 +104,7 @@ function UnifiedSolutionCard({
   return (
     <div
       className={`flex flex-1 flex-col justify-between border border-[var(--border)] bg-[var(--page-bg)] ${
-        isStage ? "rounded-2xl p-5 sm:p-6" : "rounded-xl p-4"
+        isStage ? "rounded-xl p-3.5 sm:p-4" : "rounded-xl p-4"
       }`}
     >
       {allLines.length === 0 ? (
@@ -123,47 +123,48 @@ function UnifiedSolutionCard({
         </div>
       ) : (
         <div
-          className={`border border-[var(--border)] bg-[var(--card-bg)] shadow-2xs ${
+          className={`min-w-0 overflow-x-auto border border-[var(--border)] bg-[var(--card-bg)] shadow-2xs ${
             isStage
-              ? "space-y-4 rounded-2xl p-5 sm:p-7"
+              ? "space-y-3.5 rounded-xl p-4 sm:p-5"
               : "space-y-3 rounded-xl p-4"
           }`}
         >
-          {allLines.map((line) => (
-            <div
-              key={line.id}
-              className={`border-b border-[var(--surface-subtle)] last:border-b-0 last:pb-0 ${
-                isStage ? "pb-4" : "pb-2.5"
-              }`}
-            >
-              {line.caption.trim() ? (
-                <p
-                  className={
-                    isStage
-                      ? "mb-1.5 text-lg font-semibold text-[var(--muted)] md:text-xl"
-                      : "mb-1 text-xs font-medium text-[var(--muted)]"
-                  }
-                >
-                  {line.caption}
-                </p>
-              ) : null}
-              <LatexDisplay
-                latex={line.latex}
-                className={
-                  isStage
-                    ? "text-2xl md:text-3xl"
-                    : isCompact
-                      ? "text-base sm:text-lg"
-                      : "text-lg sm:text-xl"
-                }
-              />
-            </div>
-          ))}
+          {allLines.map((line) => {
+            const trimmedCaption = line.caption.trim();
+            const hasLatex = line.latex.trim().length > 0;
+            const rowSizeClass = isStage
+              ? "text-xl md:text-2xl leading-relaxed text-[var(--text)]"
+              : isCompact
+                ? "text-base sm:text-lg leading-relaxed text-[var(--text)]"
+                : "text-lg sm:text-xl leading-relaxed text-[var(--text)]";
+
+            return (
+              <div
+                key={line.id}
+                className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-b border-[var(--surface-subtle)] last:border-b-0 last:pb-0 ${
+                  isStage ? "pb-3.5" : "pb-2.5"
+                } ${rowSizeClass}`}
+              >
+                {trimmedCaption ? (
+                  <span className="font-medium text-[var(--text)]">
+                    {trimmedCaption}
+                  </span>
+                ) : null}
+                {hasLatex ? (
+                  <LatexDisplay
+                    latex={line.latex}
+                    inline
+                    className="text-[1em]"
+                  />
+                ) : null}
+              </div>
+            );
+          })}
         </div>
       )}
 
       {/* Conclusion Box anchored cleanly at bottom-right */}
-      <div className={isStage ? "mt-6 flex justify-end" : "mt-4 flex justify-end"}>
+      <div className="mt-4 flex justify-end">
         <div
           className={`inline-flex flex-col items-end border-2 ${
             isStage
@@ -307,8 +308,8 @@ function FieldMeasurementsSlide({
   const rows = getMeasurementRows(group);
 
   return (
-    <div className="flex flex-1 flex-col justify-between gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+    <div className="flex flex-1 flex-col justify-between gap-4">
+      <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
         {rows.map((row) => (
           <div
             key={row.symbol}
@@ -432,14 +433,10 @@ export function PresentationView({
 
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        setActiveSlide((prev) =>
-          prev > 1 ? ((prev - 1) as PresentationSlideStep) : prev
-        );
+        setActiveSlide((prev) => (prev > 1 ? 1 : prev));
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        setActiveSlide((prev) =>
-          prev < 3 ? ((prev + 1) as PresentationSlideStep) : prev
-        );
+        setActiveSlide((prev) => (prev < 2 ? 2 : prev));
       }
     };
 
@@ -537,9 +534,9 @@ export function PresentationView({
     busyAction === "reference:reveal:false";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Sub-mode Header & Switcher */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-4 shadow-sm sm:p-5">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-3 shadow-sm sm:px-4 sm:py-3">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--flagpole-soft)] text-[var(--flagpole)]">
@@ -591,7 +588,7 @@ export function PresentationView({
 
         {/* Selector bar depending on sub-mode */}
         {subMode === "single" ? (
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {GROUPS.map((groupMeta) => {
               const doc = groups[groupMeta.id];
               const proj = PROJECTS[groupMeta.project];
@@ -605,7 +602,7 @@ export function PresentationView({
                     setSlideState({ groupId: groupMeta.id, step: 1 });
                     onSelectGroup(groupMeta.id);
                   }}
-                  className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition ${
+                  className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition ${
                     isSelected
                       ? `${proj.theme.cardBorderSelected} ${proj.theme.cardBgSelected} shadow-sm`
                       : "border-[var(--border)] bg-[var(--page-bg)] hover:bg-[var(--surface-subtle)]"
@@ -638,7 +635,7 @@ export function PresentationView({
             })}
           </div>
         ) : (
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-2.5 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => setCompareProject("flagpole")}
@@ -679,31 +676,29 @@ export function PresentationView({
 
       {/* Main Critique Viewport */}
       {subMode === "single" ? (
-        <section className="space-y-4">
-          {/* Group Header & 3-Step Slide Indicator */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] p-4 shadow-sm sm:px-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-3">
+        <section className="space-y-2.5">
+          {/* Compact Single Header Bar: Group Info + Step Switcher + Slide Counter */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] px-4 py-2 shadow-sm">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${activeProject.theme.iconBg} ${activeProject.theme.iconText}`}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${activeProject.theme.iconBg} ${activeProject.theme.iconText}`}
               >
                 {activeGroupMeta.project === "flagpole" ? (
-                  <FlagpoleIcon className="h-5 w-5" />
+                  <FlagpoleIcon className="h-4 w-4" />
                 ) : (
-                  <BuildingIcon className="h-5 w-5" />
+                  <BuildingIcon className="h-4 w-4" />
                 )}
               </span>
 
-              <div>
-                <BilingualText
-                  enClassName="text-base font-extrabold text-[var(--text)] sm:text-lg"
-                  viClassName="text-xs italic text-[var(--muted)] sm:text-sm"
-                  en={`${activeGroupMeta.name.en} · ${activeProject.name.en}`}
-                  vi={`${activeGroupMeta.name.vi} · ${activeProject.name.vi}`}
-                />
-              </div>
+              <BilingualText
+                enClassName="text-sm font-extrabold text-[var(--text)] sm:text-base"
+                viClassName="text-xs italic text-[var(--muted)]"
+                en={`${activeGroupMeta.name.en} · ${activeProject.name.en}`}
+                vi={`${activeGroupMeta.name.vi} · ${activeProject.name.vi}`}
+              />
 
               <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${activeProject.theme.badgeBg}`}
+                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${activeProject.theme.badgeBg}`}
               >
                 {activeGroup.status === "submitted" ? (
                   <BilingualText
@@ -731,7 +726,7 @@ export function PresentationView({
 
               {firstSubmittedGroupIds?.[activeGroupMeta.project] ===
                 selectedGroupId && activeGroup.status === "submitted" ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#FCD34D] bg-[#FEF3C7] px-3 py-1 text-xs font-bold text-[#78350F]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#FCD34D] bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-bold text-[#78350F]">
                   <TrophyIcon className="h-3.5 w-3.5 text-[#B45309]" />
                   <BilingualText
                     mode="inline"
@@ -743,198 +738,170 @@ export function PresentationView({
               ) : null}
             </div>
 
-            {/* Clickable Step 1 · Step 2 · Step 3 Bar */}
-            <div
-              role="tablist"
-              aria-label={t("Presentation slide steps", "Các bước trình chiếu")}
-              className="grid grid-cols-1 gap-2 sm:grid-cols-3"
-            >
-              {[
-                {
-                  step: 1 as const,
-                  badge: UI_TEXT.studentTabs.step1Badge,
-                  name: UI_TEXT.studentTabs.step1Name,
-                  Icon: ClipboardListIcon,
-                },
-                {
-                  step: 2 as const,
-                  badge: UI_TEXT.studentTabs.step2Badge,
-                  name: UI_TEXT.studentTabs.step2Name,
-                  Icon: CompassIcon,
-                },
-                {
-                  step: 3 as const,
-                  badge: UI_TEXT.studentTabs.step3Badge,
-                  name: UI_TEXT.studentTabs.step3Name,
-                  Icon: CalculatorIcon,
-                },
-              ].map(({ step, badge, name, Icon }) => {
-                const isSelected = activeSlide === step;
-                return (
-                  <button
-                    key={step}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setActiveSlide(step)}
-                    className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition ${
-                      isSelected
-                        ? `${activeProject.theme.buttonBg} border-transparent font-bold text-white shadow-sm`
-                        : "border-[var(--border)] bg-[var(--page-bg)] font-semibold text-[var(--muted)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <BilingualText
-                      mode="inline"
-                      en={`${badge.en} · ${name.en}`}
-                      vi={`${badge.vi} · ${name.vi}`}
-                      tone={isSelected ? "onDark" : "default"}
-                      className="leading-snug"
-                    />
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="tablist"
+                aria-label={t("Presentation slide steps", "Các bước trình chiếu")}
+                className="inline-flex flex-wrap items-center gap-1.5"
+              >
+                {[
+                  {
+                    step: 1 as const,
+                    badge: UI_TEXT.studentTabs.step1Badge,
+                    name: UI_TEXT.studentTabs.step1Name,
+                    Icon: ClipboardListIcon,
+                  },
+                  {
+                    step: 2 as const,
+                    badge: UI_TEXT.presentation.step2And3Badge,
+                    name: UI_TEXT.presentation.step2And3Name,
+                    Icon: CompassIcon,
+                  },
+                ].map(({ step, badge, name, Icon }) => {
+                  const isSelected = activeSlide === step;
+                  return (
+                    <button
+                      key={step}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => setActiveSlide(step)}
+                      className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-left text-xs transition sm:text-sm ${
+                        isSelected
+                          ? `${activeProject.theme.buttonBg} border-transparent font-bold text-white shadow-sm`
+                          : "border-[var(--border)] bg-[var(--page-bg)] font-semibold text-[var(--muted)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <BilingualText
+                        mode="inline"
+                        en={`${badge.en} · ${name.en}`}
+                        vi={`${badge.vi} · ${name.vi}`}
+                        tone={isSelected ? "onDark" : "default"}
+                        className="leading-snug"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="hidden font-mono text-xs text-[var(--muted-light)] xl:inline">
+                ← / →
+              </span>
+              <span
+                className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-extrabold sm:text-sm ${activeProject.theme.badgeBg}`}
+              >
+                {activeSlide} / 2
+              </span>
             </div>
           </div>
 
-          {/* Flanking Previous / Stage / Next Layout */}
-          <div className="flex items-stretch gap-3 sm:gap-4">
-            {/* Left Previous Rail (Desktop / Tablet) */}
+          {/* Flanking Slim Previous / Stage / Next Layout */}
+          <div className="flex items-stretch gap-2">
+            {/* Left Slim Previous Arrow (Desktop / Tablet) */}
             <button
               type="button"
               disabled={activeSlide === 1}
-              onClick={() =>
-                setActiveSlide((prev) =>
-                  prev > 1 ? ((prev - 1) as PresentationSlideStep) : prev
-                )
-              }
+              onClick={() => setActiveSlide((prev) => (prev > 1 ? 1 : prev))}
+              title={t("Previous (←)", "Quay lại (←)")}
               aria-label={t(
                 UI_TEXT.studentTabs.prevStepBtn.en,
                 UI_TEXT.studentTabs.prevStepBtn.vi
               )}
-              className="hidden w-24 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] px-2 py-4 text-center text-sm font-bold text-[var(--text)] shadow-sm transition hover:border-[var(--border-strong)] hover:bg-[var(--page-bg)] focus-visible:ring-2 focus-visible:ring-[var(--text)] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-35 md:flex lg:w-28"
+              className="hidden h-16 w-10 shrink-0 cursor-pointer items-center justify-center self-center rounded-full border-2 border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] shadow-sm transition hover:border-[var(--border-strong)] hover:bg-[var(--page-bg)] focus-visible:ring-2 focus-visible:ring-[var(--text)] focus-visible:outline-none active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 md:inline-flex md:h-20 md:w-11"
             >
-              <ArrowRightIcon className="h-7 w-7 rotate-180" />
-              <BilingualText
-                en={UI_TEXT.studentTabs.prevStepBtn.en}
-                vi={UI_TEXT.studentTabs.prevStepBtn.vi}
-                className="items-center text-xs lg:text-sm"
-              />
+              <ArrowRightIcon className="h-5 w-5 rotate-180" />
             </button>
 
             {/* Central Presentation Stage */}
             <div
-              className={`flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border-2 bg-[var(--card-bg)] shadow-sm ${activeProject.theme.cardBorder}`}
+              className={`flex min-h-[calc(100vh-150px)] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border-2 bg-[var(--card-bg)] shadow-sm ${activeProject.theme.cardBorder}`}
             >
-              <div className={`h-2 w-full ${activeProject.theme.accentBar}`} />
-
-              {/* Slide Heading */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--surface-subtle)] px-5 py-3.5 sm:px-6">
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${activeProject.theme.iconBg} ${activeProject.theme.iconText}`}
-                  >
-                    {activeSlide === 1 ? (
-                      <ClipboardListIcon className="h-5 w-5" />
-                    ) : activeSlide === 2 ? (
-                      <CompassIcon className="h-5 w-5" />
-                    ) : (
-                      <CalculatorIcon className="h-5 w-5" />
-                    )}
-                  </span>
-                  <BilingualText
-                    enClassName="text-base font-extrabold text-[var(--text)] md:text-lg"
-                    viClassName="text-xs italic text-[var(--muted)] md:text-sm"
-                    en={
-                      activeSlide === 1
-                        ? UI_TEXT.presentation.fieldTableHeading.en
-                        : activeSlide === 2
-                          ? UI_TEXT.presentation.diagramHeading.en
-                          : UI_TEXT.presentation.rightColHeading.en
-                    }
-                    vi={
-                      activeSlide === 1
-                        ? UI_TEXT.presentation.fieldTableHeading.vi
-                        : activeSlide === 2
-                          ? UI_TEXT.presentation.diagramHeading.vi
-                          : UI_TEXT.presentation.rightColHeading.vi
-                    }
-                  />
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  <span className="hidden font-mono text-xs text-[var(--muted-light)] md:inline">
-                    ← / →
-                  </span>
-                  <span
-                    className={`rounded-lg border px-3 py-1 font-mono text-sm font-extrabold ${activeProject.theme.badgeBg}`}
-                  >
-                    {activeSlide} / 3
-                  </span>
-                </div>
-              </div>
+              <div className={`h-1.5 w-full ${activeProject.theme.accentBar}`} />
 
               {/* Slide Content Body */}
-              <div className="flex min-h-[58vh] flex-1 flex-col p-5 sm:p-6">
+              <div className="flex flex-1 flex-col p-3 md:p-4">
                 {activeSlide === 1 ? (
                   <FieldMeasurementsSlide
                     group={activeGroup}
                     project={activeProject}
                   />
-                ) : activeSlide === 2 ? (
-                  hasAnyDrawing(activeGroup) ? (
-                    <div className="flex flex-1 items-center justify-center rounded-2xl border-2 border-[var(--border)] bg-[var(--page-bg)] p-3 sm:p-4">
-                      <GeometryViewer
-                        drawing={activeGroup.tab2Drawing}
-                        showGrid={true}
-                        accent={activeAccent}
-                        stageMode={true}
-                        className="rounded-xl"
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex min-h-[56vh] flex-1 items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--page-bg)] p-6 text-center">
-                      <BilingualText
-                        enClassName="text-lg font-medium text-[var(--muted)]"
-                        viClassName="text-sm italic text-[var(--muted-light)]"
-                        en={UI_TEXT.presentation.noDiagramYet.en}
-                        vi={UI_TEXT.presentation.noDiagramYet.vi}
-                      />
-                    </div>
-                  )
                 ) : (
-                  <UnifiedSolutionCard
-                    solution={activeGroup.tab3Solution}
-                    project={activeProject}
-                    parsedHeight={activeParsedHeight}
-                    size="stage"
-                  />
+                  <div className="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-[35%_minmax(0,1fr)]">
+                    {/* Left Column (~35%): Geometric Diagram */}
+                    <div className="flex min-h-0 flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <CompassIcon className="h-4 w-4 shrink-0 text-[var(--muted)]" />
+                        <BilingualText
+                          enClassName="text-xs font-bold uppercase tracking-wide text-[var(--muted)] sm:text-sm"
+                          viClassName="text-xs italic text-[var(--muted)]"
+                          en={UI_TEXT.presentation.diagramHeading.en}
+                          vi={UI_TEXT.presentation.diagramHeading.vi}
+                        />
+                      </div>
+
+                      {hasAnyDrawing(activeGroup) ? (
+                        <div className="flex flex-1 items-center justify-center p-2 md:p-3">
+                          <GeometryViewer
+                            drawing={activeGroup.tab2Drawing}
+                            fieldData={activeGroup.tab1Data}
+                            showGrid={false}
+                            autoCrop={true}
+                            valueOnly={true}
+                            hideLabelBoxes={true}
+                            accent={activeAccent}
+                            className="max-h-[calc(100vh-230px)]"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex min-h-[42vh] flex-1 items-center justify-center rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--page-bg)] p-6 text-center">
+                          <BilingualText
+                            enClassName="text-base font-medium text-[var(--muted)]"
+                            viClassName="text-sm italic text-[var(--muted-light)]"
+                            en={UI_TEXT.presentation.noDiagramYet.en}
+                            vi={UI_TEXT.presentation.noDiagramYet.vi}
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Right Column (~65%): Mathematical Solution + Bottom-Right Conclusion */}
+                    <div className="flex min-h-0 min-w-0 flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <CalculatorIcon className="h-4 w-4 shrink-0 text-[var(--muted)]" />
+                        <BilingualText
+                          enClassName="text-xs font-bold uppercase tracking-wide text-[var(--muted)] sm:text-sm"
+                          viClassName="text-xs italic text-[var(--muted)]"
+                          en={UI_TEXT.presentation.rightColHeading.en}
+                          vi={UI_TEXT.presentation.rightColHeading.vi}
+                        />
+                      </div>
+
+                      <UnifiedSolutionCard
+                        solution={activeGroup.tab3Solution}
+                        project={activeProject}
+                        parsedHeight={activeParsedHeight}
+                        size="stage"
+                      />
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
 
-            {/* Right Next Rail (Desktop / Tablet) */}
+            {/* Right Slim Next Arrow (Desktop / Tablet) */}
             <button
               type="button"
-              disabled={activeSlide === 3}
-              onClick={() =>
-                setActiveSlide((prev) =>
-                  prev < 3 ? ((prev + 1) as PresentationSlideStep) : prev
-                )
-              }
+              disabled={activeSlide === 2}
+              onClick={() => setActiveSlide((prev) => (prev < 2 ? 2 : prev))}
+              title={t("Next (→)", "Tiếp theo (→)")}
               aria-label={t(
                 UI_TEXT.studentTabs.nextStepBtn.en,
                 UI_TEXT.studentTabs.nextStepBtn.vi
               )}
-              className={`hidden w-24 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-transparent px-2 py-4 text-center text-sm font-bold text-white shadow-sm transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:border-[var(--border)] disabled:bg-[var(--surface-subtle)] disabled:text-[var(--muted)] disabled:opacity-45 md:flex lg:w-28 ${activeProject.theme.buttonBg} ${activeProject.theme.focusRing}`}
+              className={`hidden h-16 w-10 shrink-0 cursor-pointer items-center justify-center self-center rounded-full border-2 border-transparent text-white shadow-sm transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 disabled:cursor-not-allowed disabled:border-[var(--border)] disabled:bg-[var(--surface-subtle)] disabled:text-[var(--muted)] disabled:opacity-35 md:inline-flex md:h-20 md:w-11 ${activeProject.theme.buttonBg} ${activeProject.theme.focusRing}`}
             >
-              <ArrowRightIcon className="h-7 w-7" />
-              <BilingualText
-                en={UI_TEXT.studentTabs.nextStepBtn.en}
-                vi={UI_TEXT.studentTabs.nextStepBtn.vi}
-                tone={activeSlide === 3 ? "default" : "onDark"}
-                className="items-center text-xs lg:text-sm"
-              />
+              <ArrowRightIcon className="h-5 w-5" />
             </button>
           </div>
 
@@ -943,11 +910,7 @@ export function PresentationView({
             <button
               type="button"
               disabled={activeSlide === 1}
-              onClick={() =>
-                setActiveSlide((prev) =>
-                  prev > 1 ? ((prev - 1) as PresentationSlideStep) : prev
-                )
-              }
+              onClick={() => setActiveSlide((prev) => (prev > 1 ? 1 : prev))}
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-[var(--border)] bg-[var(--card-bg)] px-4 py-2.5 text-sm font-bold text-[var(--text)] shadow-xs transition hover:bg-[var(--page-bg)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowRightIcon className="h-4 w-4 shrink-0 rotate-180" />
@@ -959,24 +922,20 @@ export function PresentationView({
             </button>
 
             <span className="font-mono text-sm font-bold text-[var(--muted)]">
-              {activeSlide} / 3
+              {activeSlide} / 2
             </span>
 
             <button
               type="button"
-              disabled={activeSlide === 3}
-              onClick={() =>
-                setActiveSlide((prev) =>
-                  prev < 3 ? ((prev + 1) as PresentationSlideStep) : prev
-                )
-              }
+              disabled={activeSlide === 2}
+              onClick={() => setActiveSlide((prev) => (prev < 2 ? 2 : prev))}
               className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-xs transition disabled:cursor-not-allowed disabled:bg-[var(--border)] disabled:text-[var(--muted)] ${activeProject.theme.buttonBg}`}
             >
               <BilingualText
                 mode="inline"
                 en={UI_TEXT.studentTabs.nextStepBtn.en}
                 vi={UI_TEXT.studentTabs.nextStepBtn.vi}
-                tone={activeSlide === 3 ? "default" : "onDark"}
+                tone={activeSlide === 2 ? "default" : "onDark"}
               />
               <ArrowRightIcon className="h-4 w-4 shrink-0" />
             </button>
@@ -1086,8 +1045,13 @@ export function PresentationView({
                   {hasAnyDrawing(doc) ? (
                     <GeometryViewer
                       drawing={doc.tab2Drawing}
-                      showGrid={true}
+                      fieldData={doc.tab1Data}
+                      showGrid={false}
+                      autoCrop={true}
+                      valueOnly={true}
+                      hideLabelBoxes={true}
                       accent={compareAccent}
+                      className="max-h-72"
                     />
                   ) : (
                     <div className="flex min-h-36 items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--page-bg)] p-4 text-center">

@@ -848,6 +848,14 @@ export const UI_TEXT = {
         en: "Label",
         vi: "Nhãn",
       },
+      nextPointName: {
+        en: "Point Name (before placing)",
+        vi: "Tên điểm sắp đặt",
+      },
+      renamePoint: {
+        en: "Rename Point",
+        vi: "Đổi tên điểm",
+      },
       lineStyle: {
         en: "Style",
         vi: "Kiểu nét",
@@ -1083,6 +1091,18 @@ export const UI_TEXT = {
     diagramHeading: {
       en: "Step 2 · Geometric Diagram",
       vi: "Bước 2 · Hình vẽ mô phỏng",
+    },
+    step2And3Badge: {
+      en: "Step 2 & 3",
+      vi: "Bước 2 & 3",
+    },
+    step2And3Name: {
+      en: "Diagram & Solution",
+      vi: "Hình vẽ & Lời giải",
+    },
+    step2And3Heading: {
+      en: "Step 2 & 3 · Geometric Diagram & Mathematical Solution",
+      vi: "Bước 2 & 3 · Hình vẽ mô phỏng & Lời giải Toán học",
     },
     noDiagramYet: {
       en: "No geometric drawing recorded yet.",

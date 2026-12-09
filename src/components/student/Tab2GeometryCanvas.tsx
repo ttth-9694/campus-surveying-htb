@@ -12,9 +12,11 @@ import { BilingualText } from "@/components/BilingualText";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   computeAngleArcData,
+  computeAngleLabelPosOnBisector,
   computeRightAngleCorners,
   computeSegmentLabelPos,
   estimatePillWidth,
+  formatDynamicDiagramLabel,
   GeometryLayers,
   GeometryViewer,
   GRID_SIZE,
@@ -52,6 +54,7 @@ import type {
   DrawingSegment,
   GroupId,
   ProjectId,
+  Tab1FieldData,
   Tab2DrawingData,
 } from "@/types/surveying";
 
@@ -84,6 +87,7 @@ interface DragState {
 }
 
 const MAX_UNDO_STEPS = 30;
+const POINT_QUICK_NAMES = ["A", "B", "C", "H"] as const;
 const AUTO_POINT_NAMES = [
   "A",
   "B",
@@ -166,6 +170,7 @@ export interface Tab2GeometryCanvasProps {
   readonly groupId: GroupId;
   readonly project: ProjectId;
   readonly data: Tab2DrawingData;
+  readonly fieldData?: Tab1FieldData;
   readonly isReadOnly: boolean;
   readonly canSync: boolean;
   readonly onDraftChange?: (draft: Tab2DrawingData) => void;
@@ -178,6 +183,7 @@ export function Tab2GeometryCanvas({
   groupId,
   project,
   data,
+  fieldData,
   isReadOnly,
   canSync,
   onDraftChange,
@@ -207,11 +213,13 @@ export function Tab2GeometryCanvas({
   const [customLabelText, setCustomLabelText] = useState("");
 
   const [selected, setSelected] = useState<SelectTarget | null>(null);
+  const [customPointName, setCustomPointName] = useState<string | null>(null);
   const [hoveredDeleteId, setHoveredDeleteId] = useState<string | null>(null);
   const [cursorSvgPos, setCursorSvgPos] = useState<Point2D | null>(null);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const renamePointInputRef = useRef<HTMLInputElement | null>(null);
   const dragStateRef = useRef<DragState | null>(null);
   const latestDragDraftRef = useRef<Tab2DrawingData | null>(null);
   const debounceTimerRef = useRef<number | null>(null);
@@ -243,6 +251,8 @@ export function Tab2GeometryCanvas({
 
   const theme = PROJECTS[project].theme;
   const accent = project === "flagpole" ? "red" : "amber";
+  const autoPointName = getNextPointName(current.points);
+  const nextPointNameInput = customPointName ?? autoPointName;
 
   const commitDraft = useCallback(
     async (draftToSave: Tab2DrawingData, version: number) => {
@@ -749,12 +759,15 @@ export function Tab2GeometryCanvas({
       if (overlaps) {
         return;
       }
+      const fallbackLabel = getNextPointName(current.points);
+      const customTrimmed = customPointName?.trim() ?? "";
       const newPoint: DrawingPoint = {
         id: createElementId("pt"),
-        label: getNextPointName(current.points),
+        label: customTrimmed.length > 0 ? customTrimmed : fallbackLabel,
         x: pos.x,
         y: pos.y,
       };
+      setCustomPointName(null);
       applyChange(
         {
           ...current,
@@ -913,11 +926,27 @@ export function Tab2GeometryCanvas({
     setPendingAngleTriple(null);
     setPendingLabelPos(null);
     setSelected(null);
+    setCustomPointName(null);
     setActiveTool("point");
     if (isDrawingEmpty(current)) {
       return;
     }
     applyChange(createEmptyTab2Drawing(), true);
+  }
+
+  function handleDoubleClickPoint(pointId: string) {
+    if (isReadOnly) {
+      return;
+    }
+    setActiveTool("select");
+    setSelected({ kind: "point", id: pointId });
+    setPendingPoints([]);
+    setPendingAngleTriple(null);
+    setPendingLabelPos(null);
+    window.requestAnimationFrame(() => {
+      renamePointInputRef.current?.focus();
+      renamePointInputRef.current?.select();
+    });
   }
 
   function handleUpdateSelectedPointLabel(id: string, label: string) {
@@ -1186,6 +1215,7 @@ export function Tab2GeometryCanvas({
           <div className="relative flex items-center justify-center overflow-hidden rounded-xl border-2 border-[var(--border)] bg-[var(--surface-subtle)]">
             <GeometryViewer
               drawing={current}
+              fieldData={fieldData}
               showGrid={false}
               accent={accent}
               className="max-h-[calc(100vh-210px)]"
@@ -1250,6 +1280,53 @@ export function Tab2GeometryCanvas({
                 );
               })}
             </div>
+
+            {/* Custom Next Point Name Input (Point mode) */}
+            {activeTool === "point" ? (
+              <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="tab2-next-point-name"
+                    className="text-[11px] font-semibold text-[var(--text)]"
+                  >
+                    <BilingualText
+                      mode="inline"
+                      en={UI_TEXT.tab2.pickers.nextPointName.en}
+                      vi={UI_TEXT.tab2.pickers.nextPointName.vi}
+                    />
+                  </label>
+                  <input
+                    id="tab2-next-point-name"
+                    type="text"
+                    maxLength={8}
+                    placeholder={autoPointName}
+                    value={nextPointNameInput}
+                    onChange={(event) => setCustomPointName(event.target.value)}
+                    className="w-16 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2 py-1 text-center font-mono text-sm font-extrabold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-4 gap-1">
+                  {POINT_QUICK_NAMES.map((chip) => {
+                    const isChipActive =
+                      nextPointNameInput.trim().toUpperCase() === chip;
+                    return (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => setCustomPointName(chip)}
+                        className={`cursor-pointer rounded-md border py-1 font-mono text-xs font-extrabold transition ${
+                          isChipActive
+                            ? `${theme.buttonBg} border-transparent text-white shadow-2xs`
+                            : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+                        }`}
+                      >
+                        {chip}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
 
             {/* Segment Solid / Dashed Toggle */}
             {activeTool === "segment" ? (
@@ -1432,7 +1509,7 @@ export function Tab2GeometryCanvas({
                       onClick={() => handleCommitAngleArc(lbl)}
                       className="rounded-lg border-2 border-[#FCD34D] bg-white px-2.5 py-1 text-sm font-extrabold text-[#1C1917] transition hover:bg-[#FEF3C7]"
                     >
-                      {lbl}
+                      {formatDynamicDiagramLabel(lbl, fieldData)}
                     </button>
                   ))}
                 </div>
@@ -1484,24 +1561,28 @@ export function Tab2GeometryCanvas({
             {pendingLabelPos ? (
               <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-[#FCD34D] bg-[#FFFBEB] p-2.5">
                 <div className="flex flex-wrap gap-1.5">
-                  {TEXT_QUICK_SUGGESTIONS.map((item) => (
-                    <button
-                      key={item.en}
-                      type="button"
-                      onClick={() =>
-                        handleCommitLabel(
-                          item.en === item.vi
-                            ? item.en
-                            : lang === "vi"
-                              ? item.vi
-                              : item.en
-                        )
-                      }
-                      className="rounded-lg border-2 border-[#FCD34D] bg-white px-2.5 py-1 text-xs font-extrabold text-[#1C1917] transition hover:bg-[#FEF3C7] sm:text-sm"
-                    >
-                      {item.en === item.vi ? item.en : t(item.en, item.vi)}
-                    </button>
-                  ))}
+                  {TEXT_QUICK_SUGGESTIONS.map((item) => {
+                    const rawLabel =
+                      item.en === item.vi
+                        ? item.en
+                        : lang === "vi"
+                          ? item.vi
+                          : item.en;
+                    const displayQuickLabel = formatDynamicDiagramLabel(
+                      item.en === item.vi ? item.en : t(item.en, item.vi),
+                      fieldData
+                    );
+                    return (
+                      <button
+                        key={item.en}
+                        type="button"
+                        onClick={() => handleCommitLabel(rawLabel)}
+                        className="rounded-lg border-2 border-[#FCD34D] bg-white px-2.5 py-1 text-xs font-extrabold text-[#1C1917] transition hover:bg-[#FEF3C7] sm:text-sm"
+                      >
+                        {displayQuickLabel}
+                      </button>
+                    );
+                  })}
                 </div>
                 <form
                   onSubmit={(event) => {
@@ -1566,6 +1647,7 @@ export function Tab2GeometryCanvas({
               >
                 <GeometryLayers
                   drawing={current}
+                  fieldData={fieldData}
                   showGrid={true}
                   accent={accent}
                   selectedId={selected?.id ?? null}
@@ -1580,7 +1662,7 @@ export function Tab2GeometryCanvas({
                   <circle
                     cx={cursorSvgPos.x}
                     cy={cursorSvgPos.y}
-                    r={5}
+                    r={6}
                     fill="rgba(28, 25, 23, 0.25)"
                     stroke="#1C1917"
                     strokeWidth={1.5}
@@ -1647,10 +1729,22 @@ export function Tab2GeometryCanvas({
                     if (!p1 || !p2) {
                       return null;
                     }
-                    const lblPos =
+                    const displaySegLabel =
                       seg.label && seg.label.trim().length > 0
-                        ? computeSegmentLabelPos(p1, p2)
-                        : null;
+                        ? formatDynamicDiagramLabel(seg.label, fieldData)
+                        : "";
+                    const lblPos = displaySegLabel
+                      ? computeSegmentLabelPos(p1, p2)
+                      : null;
+                    const segHitW = displaySegLabel
+                      ? estimatePillWidth(displaySegLabel, 38) + 12
+                      : 0;
+                    const segHitX = lblPos
+                      ? Math.max(
+                          segHitW / 2 + 4,
+                          Math.min(SVG_WIDTH - segHitW / 2 - 4, lblPos.x)
+                        )
+                      : 0;
 
                     return (
                       <g
@@ -1692,10 +1786,11 @@ export function Tab2GeometryCanvas({
                           strokeWidth={18}
                         />
                         {lblPos ? (
-                          <circle
-                            cx={lblPos.x}
-                            cy={lblPos.y}
-                            r={16}
+                          <rect
+                            x={segHitX - segHitW / 2}
+                            y={lblPos.y - 16}
+                            width={segHitW}
+                            height={32}
                             fill="transparent"
                           />
                         ) : null}
@@ -1765,6 +1860,25 @@ export function Tab2GeometryCanvas({
                       return null;
                     }
 
+                    const displayArcLabel = formatDynamicDiagramLabel(
+                      arc.label,
+                      fieldData
+                    );
+                    const arcLabelW =
+                      displayArcLabel.trim().length > 0
+                        ? estimatePillWidth(displayArcLabel, 28)
+                        : 28;
+                    const arcHitW = arcLabelW + 12;
+                    const arcLabelPos = computeAngleLabelPosOnBisector(
+                      v,
+                      arm1,
+                      arm2,
+                      geo,
+                      arcLabelW,
+                      22,
+                      true
+                    );
+
                     return (
                       <g
                         key={`hit-${arc.id}`}
@@ -1802,10 +1916,11 @@ export function Tab2GeometryCanvas({
                           stroke="transparent"
                           strokeWidth={18}
                         />
-                        <circle
-                          cx={geo.labelPos.x}
-                          cy={geo.labelPos.y}
-                          r={18}
+                        <rect
+                          x={arcLabelPos.x - arcHitW / 2}
+                          y={arcLabelPos.y - 16}
+                          width={arcHitW}
+                          height={32}
                           fill="transparent"
                         />
                       </g>
@@ -1813,11 +1928,20 @@ export function Tab2GeometryCanvas({
                   })}
 
                   {current.labels.map((lbl) => {
-                    const width = estimatePillWidth(lbl.text, 34) + 14;
+                    const displayText = formatDynamicDiagramLabel(
+                      lbl.text,
+                      fieldData
+                    );
+                    const pillW = estimatePillWidth(displayText, 38);
+                    const width = pillW + 14;
+                    const labelX = Math.max(
+                      pillW / 2 + 4,
+                      Math.min(SVG_WIDTH - pillW / 2 - 4, lbl.x)
+                    );
                     return (
                       <rect
                         key={`hit-${lbl.id}`}
-                        x={lbl.x - width / 2}
+                        x={labelX - width / 2}
                         y={lbl.y - 18}
                         width={width}
                         height={36}
@@ -1849,7 +1973,7 @@ export function Tab2GeometryCanvas({
 
                   <g
                     pointerEvents={
-                      activeTool === "point" || activeTool === "label"
+                      activeTool === "label"
                         ? "none"
                         : "auto"
                     }
@@ -1874,6 +1998,10 @@ export function Tab2GeometryCanvas({
                         onPointerDown={(event) =>
                           handleStartDrag(event, "point", pt.id)
                         }
+                        onDoubleClick={(event) => {
+                          event.stopPropagation();
+                          handleDoubleClickPoint(pt.id);
+                        }}
                         className={
                           activeTool === "select"
                             ? "cursor-grab active:cursor-grabbing"
@@ -1892,17 +2020,21 @@ export function Tab2GeometryCanvas({
                 {selectedPointObj ? (
                   <div className="flex flex-wrap items-center gap-2.5">
                     <BilingualText
+                      as="label"
+                      htmlFor="tab2-rename-point-input"
                       mode="inline"
-                      en={UI_TEXT.tab2.pickers.selectedPoint.en}
-                      vi={UI_TEXT.tab2.pickers.selectedPoint.vi}
+                      en={UI_TEXT.tab2.pickers.renamePoint.en}
+                      vi={UI_TEXT.tab2.pickers.renamePoint.vi}
                       className="text-xs sm:text-sm"
                     />
                     <input
+                      ref={renamePointInputRef}
+                      id="tab2-rename-point-input"
                       type="text"
                       maxLength={8}
                       aria-label={t(
-                        UI_TEXT.tab2.pickers.nameField.en,
-                        UI_TEXT.tab2.pickers.nameField.vi
+                        UI_TEXT.tab2.pickers.renamePoint.en,
+                        UI_TEXT.tab2.pickers.renamePoint.vi
                       )}
                       value={selectedPointObj.label}
                       onChange={(event) =>
@@ -1913,6 +2045,31 @@ export function Tab2GeometryCanvas({
                       }
                       className="w-24 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 font-mono text-sm font-bold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
                     />
+                    <div className="flex items-center gap-1">
+                      {POINT_QUICK_NAMES.map((chip) => {
+                        const isActiveChip =
+                          selectedPointObj.label.trim().toUpperCase() === chip;
+                        return (
+                          <button
+                            key={chip}
+                            type="button"
+                            onClick={() =>
+                              handleUpdateSelectedPointLabel(
+                                selectedPointObj.id,
+                                chip
+                              )
+                            }
+                            className={`cursor-pointer rounded-md border px-2 py-0.5 font-mono text-xs font-extrabold transition ${
+                              isActiveChip
+                                ? `${theme.buttonBg} border-transparent text-white`
+                                : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+                            }`}
+                          >
+                            {chip}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 ) : selectedSegmentObj ? (
                   <div className="flex flex-wrap items-center gap-3">
@@ -2013,7 +2170,7 @@ export function Tab2GeometryCanvas({
                           }
                           className="rounded-md border border-[var(--border)] bg-[var(--card-bg)] px-2 py-0.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)]"
                         >
-                          {lbl}
+                          {formatDynamicDiagramLabel(lbl, fieldData)}
                         </button>
                       ))}
                     </div>

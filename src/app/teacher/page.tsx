@@ -184,12 +184,20 @@ function TeacherRoomContent() {
           tone: "default" as const,
         };
 
+  const isFullWidthMode = mode === "presentation" || mode === "summary";
+
   return (
     <div className="bg-survey-grid flex min-h-screen flex-col">
       <div className="h-2 w-full bg-gradient-to-r from-[var(--flagpole)] via-[var(--flagpole)] to-[var(--building)]" />
 
       <header className="border-b-2 border-[var(--border)] bg-[var(--card-bg)] shadow-xs">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className={`flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between ${
+            isFullWidthMode
+              ? "w-full max-w-none px-2 py-2.5 md:px-4"
+              : "mx-auto max-w-7xl px-4 py-3.5 sm:px-6"
+          }`}
+        >
           {/* Left: Switchers + School Logo + Title */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex w-fit shrink-0 flex-col gap-1.5">
@@ -264,7 +272,13 @@ function TeacherRoomContent() {
           )}
           className="border-t border-[var(--border)] bg-[var(--page-bg)]"
         >
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-2 px-4 py-2.5 sm:grid-cols-3 sm:px-6">
+          <div
+            className={`grid grid-cols-1 gap-2 sm:grid-cols-3 ${
+              isFullWidthMode
+                ? "w-full max-w-none px-2 py-2 md:px-4"
+                : "mx-auto max-w-6xl px-4 py-2.5 sm:px-6"
+            }`}
+          >
             {[
               {
                 id: "monitor" as const,
@@ -316,7 +330,13 @@ function TeacherRoomContent() {
         </nav>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
+      <main
+        className={`flex w-full flex-1 flex-col ${
+          isFullWidthMode
+            ? "max-w-none gap-3 px-2 py-3 md:px-4"
+            : "mx-auto max-w-6xl gap-5 px-4 py-6 sm:px-6"
+        }`}
+      >
         <FirebaseConfigNotice />
 
         <NetworkStatusBanner visible={isReconnecting} />
