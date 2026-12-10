@@ -208,6 +208,143 @@ function UnifiedSolutionCard({
   );
 }
 
+type SolutionStepIndex = 1 | 2 | 3 | 4;
+
+const PRESENTATION_SOLUTION_STEPS = [
+  { key: "step1Angles", number: 1 as const, title: UI_TEXT.tab3.step1Title },
+  { key: "step2LawOfSines", number: 2 as const, title: UI_TEXT.tab3.step2Title },
+  { key: "step3EyeHeight", number: 3 as const, title: UI_TEXT.tab3.step3Title },
+  { key: "step4TotalHeight", number: 4 as const, title: UI_TEXT.tab3.step4Title },
+] as const;
+
+interface StepByStepSolutionCardProps {
+  readonly solution: Tab3SolutionData;
+  readonly project: ProjectConfig;
+  readonly parsedHeight: number | null;
+  readonly currentStep: SolutionStepIndex;
+  readonly conclusionRevealed: boolean;
+  readonly onToggleConclusionReveal: () => void;
+}
+
+function StepByStepSolutionCard({
+  solution,
+  project,
+  parsedHeight,
+  currentStep,
+  conclusionRevealed,
+  onToggleConclusionReveal,
+}: StepByStepSolutionCardProps) {
+  const { t } = useLanguage();
+  const activeStepConfig = PRESENTATION_SOLUTION_STEPS[currentStep - 1];
+  const stepLines = solution[activeStepConfig.key].filter(
+    (line) => line.latex.trim().length > 0 || line.caption.trim().length > 0
+  );
+  const isLastStep = currentStep === 4;
+
+  return (
+    <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--page-bg)] p-3.5 sm:p-4">
+      {/* Area 1: Single Unified Card (Step Title + Solution Lines directly below) */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--card-bg)] p-5 shadow-2xs sm:p-6">
+        <div className="border-b border-[var(--border)] pb-3.5">
+          <BilingualText
+            enClassName="text-xl font-extrabold leading-snug text-[var(--text)] md:text-2xl"
+            viClassName="mt-1 text-base italic leading-snug text-[var(--muted)] md:text-lg"
+            en={activeStepConfig.title.en}
+            vi={activeStepConfig.title.vi}
+          />
+        </div>
+
+        {stepLines.length === 0 ? (
+          <div className="flex flex-1 items-center justify-center py-8 text-center">
+            <p className="text-lg italic text-[var(--muted-light)]">
+              <BilingualText
+                mode="inline"
+                en={UI_TEXT.presentation.noFormulaYet.en}
+                vi={UI_TEXT.presentation.noFormulaYet.vi}
+              />
+            </p>
+          </div>
+        ) : (
+          <div className="mt-5 space-y-4">
+            {stepLines.map((line) => {
+              const trimmedCaption = line.caption.trim();
+              const hasLatex = line.latex.trim().length > 0;
+              return (
+                <div
+                  key={line.id}
+                  className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-b border-[var(--surface-subtle)] pb-4 text-2xl leading-relaxed text-[var(--text)] last:border-b-0 last:pb-0 md:text-3xl"
+                >
+                  {trimmedCaption ? (
+                    <span className="font-medium text-[var(--text)]">
+                      {trimmedCaption}
+                    </span>
+                  ) : null}
+                  {hasLatex ? (
+                    <LatexDisplay
+                      latex={line.latex}
+                      inline
+                      className="text-[1em]"
+                    />
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Area 2: Step 4 Conclusion Box (Blurred until clicked) */}
+      {isLastStep ? (
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={onToggleConclusionReveal}
+            aria-pressed={conclusionRevealed}
+            title={
+              conclusionRevealed
+                ? t("Click to hide result", "Bấm để ẩn lại kết quả")
+                : t(
+                    "Click to reveal final height",
+                    "Bấm để hiện kết quả cuối cùng"
+                  )
+            }
+            className={`inline-flex min-h-[82px] cursor-pointer flex-col items-end justify-center rounded-2xl border-2 px-6 py-3 text-right shadow-sm transition hover:shadow-md focus-visible:ring-2 focus-visible:outline-none active:scale-[0.98] ${project.theme.cardBorderSelected} ${project.theme.cardBgSelected} ${project.theme.focusRing}`}
+          >
+            <BilingualText
+              enClassName="text-xs font-bold uppercase tracking-wider text-[var(--muted)] sm:text-sm"
+              viClassName="text-xs italic text-[var(--muted)]"
+              en={UI_TEXT.presentation.conclusionLabel.en}
+              vi={UI_TEXT.presentation.conclusionLabel.vi}
+            />
+            <p
+              className={`mt-1 font-mono text-3xl font-extrabold transition-all duration-500 ease-out md:text-4xl ${
+                project.theme.headingText
+              } ${
+                conclusionRevealed
+                  ? "blur-0 opacity-100"
+                  : "select-none blur-md opacity-75"
+              }`}
+            >
+              {parsedHeight !== null
+                ? `${formatNumber(parsedHeight)} m`
+                : t(
+                    UI_TEXT.presentation.notEntered.en,
+                    UI_TEXT.presentation.notEntered.vi
+                  )}
+            </p>
+            {!conclusionRevealed ? (
+              <span className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)]">
+                <EyeIcon className="h-3.5 w-3.5 shrink-0" />
+                {t("Click to reveal", "Bấm để hiện kết quả")}
+              </span>
+            ) : null}
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 interface FieldRowsProps {
   readonly group: GroupDoc;
   readonly compact?: boolean;
@@ -309,46 +446,59 @@ function FieldMeasurementsSlide({
 
   return (
     <div className="flex flex-1 flex-col justify-between gap-4">
-      <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+      <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
         {rows.map((row) => (
           <div
             key={row.symbol}
-            className="flex flex-col justify-between gap-4 rounded-2xl border-2 border-[var(--border)] bg-[var(--page-bg)] p-5 shadow-2xs sm:p-6"
+            className="grid grid-cols-1 overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--page-bg)] shadow-2xs sm:grid-cols-[minmax(0,4fr)_minmax(136px,1fr)]"
           >
-            <div className="flex items-start gap-3.5">
-              <span
-                className={`inline-flex h-11 min-w-14 shrink-0 items-center justify-center rounded-xl border-2 px-3 font-mono text-xl font-black ${project.theme.badgeBg}`}
-              >
-                {row.symbol}
-              </span>
+            {/* Left 80%: Description text at same large projection scale as value */}
+            <div className="flex items-center p-5 sm:p-6 lg:p-7">
               <BilingualText
-                enClassName="text-base font-bold leading-snug text-[var(--text)] md:text-lg"
-                viClassName="mt-0.5 text-sm italic leading-snug text-[var(--muted)] md:text-base"
+                enClassName="text-2xl font-bold leading-snug text-[var(--text)] md:text-3xl xl:text-4xl"
+                viClassName="mt-1.5 text-xl italic leading-snug text-[var(--muted)] md:text-2xl xl:text-3xl"
                 en={row.labelEn}
                 vi={row.labelVi}
               />
             </div>
 
-            <div className="flex items-baseline justify-end border-t border-[var(--border)] pt-3">
-              {row.value ? (
-                <p className="font-mono text-4xl font-extrabold tracking-tight text-[var(--text)] md:text-5xl">
-                  {row.value}
-                  <span className="ml-1.5 text-2xl font-bold text-[var(--muted)] md:text-3xl">
-                    {row.unit}
-                  </span>
-                </p>
-              ) : (
-                <span className="font-mono text-3xl font-bold italic text-[var(--muted-light)] md:text-4xl">
-                  —
+            {/* Right 20%: Split vertically into Top (Symbol) and Bottom (Measured Value) */}
+            <div className="grid grid-cols-2 border-t-2 border-[var(--border)] sm:grid-cols-1 sm:grid-rows-2 sm:border-t-0 sm:border-l-2">
+              {/* Top Half: Quantity Symbol */}
+              <div className="flex items-center justify-center border-r-2 border-[var(--border)] bg-[var(--card-bg)]/60 p-3 sm:border-r-0 sm:border-b-2 sm:p-4">
+                <span
+                  className={`inline-flex min-w-16 items-center justify-center rounded-2xl border-2 px-3.5 py-1.5 font-mono text-2xl font-black md:text-3xl xl:text-4xl ${project.theme.badgeBg}`}
+                >
+                  {row.symbol}
                 </span>
-              )}
+              </div>
+
+              {/* Bottom Half: Measurement Result */}
+              <div className="flex items-center justify-center bg-[var(--card-bg)] p-3 sm:p-4">
+                {row.value ? (
+                  <p className="whitespace-nowrap font-mono text-2xl font-extrabold tracking-tight text-[var(--text)] md:text-3xl xl:text-4xl">
+                    {row.value}
+                    <span
+                      className={`${
+                        row.unit === "°" ? "ml-0.5" : "ml-1"
+                      } text-xl font-bold text-[var(--muted)] md:text-2xl xl:text-3xl`}
+                    >
+                      {row.unit}
+                    </span>
+                  </p>
+                ) : (
+                  <span className="font-mono text-2xl font-bold italic text-[var(--muted-light)] md:text-3xl xl:text-4xl">
+                    —
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         ))}
       </div>
 
       {group.tab1Data.note.trim() ? (
-        <div className="rounded-2xl border-2 border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-4 text-base text-[var(--text)] md:text-lg">
+        <div className="rounded-2xl border-2 border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-4 text-lg text-[var(--text)] md:text-xl">
           <span className="font-bold text-[var(--text)]">
             <BilingualText
               mode="inline"
@@ -381,9 +531,13 @@ export function PresentationView({
   const [slideState, setSlideState] = useState<{
     readonly groupId: GroupId;
     readonly step: PresentationSlideStep;
+    readonly solutionStep: SolutionStepIndex;
+    readonly conclusionRevealed: boolean;
   }>({
     groupId: selectedGroupId,
     step: 1,
+    solutionStep: 1,
+    conclusionRevealed: false,
   });
   const [compareProject, setCompareProject] = useState<ProjectId>("flagpole");
   const [setupOpen, setSetupOpen] = useState(false);
@@ -393,6 +547,10 @@ export function PresentationView({
 
   const activeSlide: PresentationSlideStep =
     slideState.groupId === selectedGroupId ? slideState.step : 1;
+  const activeSolutionStep: SolutionStepIndex =
+    slideState.groupId === selectedGroupId ? slideState.solutionStep : 1;
+  const conclusionRevealed: boolean =
+    slideState.groupId === selectedGroupId ? slideState.conclusionRevealed : false;
 
   const setActiveSlide = useCallback(
     (
@@ -403,12 +561,56 @@ export function PresentationView({
       setSlideState((prev) => {
         const currentStep: PresentationSlideStep =
           prev.groupId === selectedGroupId ? prev.step : 1;
+        const currentSolutionStep: SolutionStepIndex =
+          prev.groupId === selectedGroupId ? prev.solutionStep : 1;
         const nextStep = typeof next === "function" ? next(currentStep) : next;
-        return { groupId: selectedGroupId, step: nextStep };
+        const enteringSlide2 = nextStep === 2 && currentStep !== 2;
+        return {
+          groupId: selectedGroupId,
+          step: nextStep,
+          solutionStep: enteringSlide2 ? 1 : currentSolutionStep,
+          conclusionRevealed:
+            nextStep === currentStep && prev.groupId === selectedGroupId
+              ? prev.conclusionRevealed
+              : false,
+        };
       });
     },
     [selectedGroupId]
   );
+
+  const setActiveSolutionStep = useCallback(
+    (nextSolutionStep: SolutionStepIndex) => {
+      setSlideState((prev) => {
+        const currentSolStep: SolutionStepIndex =
+          prev.groupId === selectedGroupId ? prev.solutionStep : 1;
+        return {
+          groupId: selectedGroupId,
+          step: prev.groupId === selectedGroupId ? prev.step : 2,
+          solutionStep: nextSolutionStep,
+          conclusionRevealed:
+            nextSolutionStep === currentSolStep &&
+            prev.groupId === selectedGroupId
+              ? prev.conclusionRevealed
+              : false,
+        };
+      });
+    },
+    [selectedGroupId]
+  );
+
+  const toggleConclusionReveal = useCallback(() => {
+    setSlideState((prev) => {
+      const currentRevealed =
+        prev.groupId === selectedGroupId ? prev.conclusionRevealed : false;
+      return {
+        groupId: selectedGroupId,
+        step: prev.groupId === selectedGroupId ? prev.step : 2,
+        solutionStep: prev.groupId === selectedGroupId ? prev.solutionStep : 4,
+        conclusionRevealed: !currentRevealed,
+      };
+    });
+  }, [selectedGroupId]);
 
   useEffect(() => {
     if (subMode !== "single") {
@@ -433,10 +635,51 @@ export function PresentationView({
 
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        setActiveSlide((prev) => (prev > 1 ? 1 : prev));
+        setSlideState((prev) => {
+          const currentStep: PresentationSlideStep =
+            prev.groupId === selectedGroupId ? prev.step : 1;
+          const currentSolStep: SolutionStepIndex =
+            prev.groupId === selectedGroupId ? prev.solutionStep : 1;
+          if (currentStep === 2 && currentSolStep > 1) {
+            return {
+              groupId: selectedGroupId,
+              step: 2,
+              solutionStep: (currentSolStep - 1) as SolutionStepIndex,
+              conclusionRevealed: false,
+            };
+          }
+          return {
+            groupId: selectedGroupId,
+            step: 1,
+            solutionStep: 1,
+            conclusionRevealed: false,
+          };
+        });
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        setActiveSlide((prev) => (prev < 2 ? 2 : prev));
+        setSlideState((prev) => {
+          const currentStep: PresentationSlideStep =
+            prev.groupId === selectedGroupId ? prev.step : 1;
+          const currentSolStep: SolutionStepIndex =
+            prev.groupId === selectedGroupId ? prev.solutionStep : 1;
+          if (currentStep === 1) {
+            return {
+              groupId: selectedGroupId,
+              step: 2,
+              solutionStep: 1,
+              conclusionRevealed: false,
+            };
+          }
+          if (currentSolStep < 4) {
+            return {
+              groupId: selectedGroupId,
+              step: 2,
+              solutionStep: (currentSolStep + 1) as SolutionStepIndex,
+              conclusionRevealed: false,
+            };
+          }
+          return prev;
+        });
       }
     };
 
@@ -444,7 +687,7 @@ export function PresentationView({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [setActiveSlide, subMode]);
+  }, [selectedGroupId, subMode]);
 
   // Offline preview fallback state when Firebase is not configured
   const [localRefHeights, setLocalRefHeights] = useState<ReferenceHeights>({
@@ -599,7 +842,12 @@ export function PresentationView({
                   key={groupMeta.id}
                   type="button"
                   onClick={() => {
-                    setSlideState({ groupId: groupMeta.id, step: 1 });
+                    setSlideState({
+                      groupId: groupMeta.id,
+                      step: 1,
+                      solutionStep: 1,
+                      conclusionRevealed: false,
+                    });
                     onSelectGroup(groupMeta.id);
                   }}
                   className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition ${
@@ -784,89 +1032,64 @@ export function PresentationView({
                   );
                 })}
               </div>
-
-              <span className="hidden font-mono text-xs text-[var(--muted-light)] xl:inline">
-                ← / →
-              </span>
-              <span
-                className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-extrabold sm:text-sm ${activeProject.theme.badgeBg}`}
-              >
-                {activeSlide} / 2
-              </span>
             </div>
           </div>
 
-          {/* Flanking Slim Previous / Stage / Next Layout */}
-          <div className="flex items-stretch gap-2">
-            {/* Left Slim Previous Arrow (Desktop / Tablet) */}
-            <button
-              type="button"
-              disabled={activeSlide === 1}
-              onClick={() => setActiveSlide((prev) => (prev > 1 ? 1 : prev))}
-              title={t("Previous (←)", "Quay lại (←)")}
-              aria-label={t(
-                UI_TEXT.studentTabs.prevStepBtn.en,
-                UI_TEXT.studentTabs.prevStepBtn.vi
-              )}
-              className="hidden h-16 w-10 shrink-0 cursor-pointer items-center justify-center self-center rounded-full border-2 border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] shadow-sm transition hover:border-[var(--border-strong)] hover:bg-[var(--page-bg)] focus-visible:ring-2 focus-visible:ring-[var(--text)] focus-visible:outline-none active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 md:inline-flex md:h-20 md:w-11"
-            >
-              <ArrowRightIcon className="h-5 w-5 rotate-180" />
-            </button>
+          {/* Full-Width Presentation Stage */}
+          <div
+            className={`flex min-h-[calc(100vh-150px)] w-full min-w-0 flex-col overflow-hidden rounded-2xl border-2 bg-[var(--card-bg)] shadow-sm ${activeProject.theme.cardBorder}`}
+          >
+            <div className={`h-1.5 w-full ${activeProject.theme.accentBar}`} />
 
-            {/* Central Presentation Stage */}
-            <div
-              className={`flex min-h-[calc(100vh-150px)] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border-2 bg-[var(--card-bg)] shadow-sm ${activeProject.theme.cardBorder}`}
-            >
-              <div className={`h-1.5 w-full ${activeProject.theme.accentBar}`} />
-
-              {/* Slide Content Body */}
-              <div className="flex flex-1 flex-col p-3 md:p-4">
-                {activeSlide === 1 ? (
-                  <FieldMeasurementsSlide
-                    group={activeGroup}
-                    project={activeProject}
-                  />
-                ) : (
-                  <div className="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-[35%_minmax(0,1fr)]">
-                    {/* Left Column (~35%): Geometric Diagram */}
-                    <div className="flex min-h-0 flex-col gap-2">
-                      <div className="flex items-center gap-2">
-                        <CompassIcon className="h-4 w-4 shrink-0 text-[var(--muted)]" />
-                        <BilingualText
-                          enClassName="text-xs font-bold uppercase tracking-wide text-[var(--muted)] sm:text-sm"
-                          viClassName="text-xs italic text-[var(--muted)]"
-                          en={UI_TEXT.presentation.diagramHeading.en}
-                          vi={UI_TEXT.presentation.diagramHeading.vi}
-                        />
-                      </div>
-
-                      {hasAnyDrawing(activeGroup) ? (
-                        <div className="flex flex-1 items-center justify-center p-2 md:p-3">
-                          <GeometryViewer
-                            drawing={activeGroup.tab2Drawing}
-                            fieldData={activeGroup.tab1Data}
-                            showGrid={false}
-                            autoCrop={true}
-                            valueOnly={true}
-                            hideLabelBoxes={true}
-                            accent={activeAccent}
-                            className="max-h-[calc(100vh-230px)]"
-                          />
-                        </div>
-                      ) : (
-                        <div className="flex min-h-[42vh] flex-1 items-center justify-center rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--page-bg)] p-6 text-center">
-                          <BilingualText
-                            enClassName="text-base font-medium text-[var(--muted)]"
-                            viClassName="text-sm italic text-[var(--muted-light)]"
-                            en={UI_TEXT.presentation.noDiagramYet.en}
-                            vi={UI_TEXT.presentation.noDiagramYet.vi}
-                          />
-                        </div>
-                      )}
+            {/* Slide Content Body */}
+            <div className="flex flex-1 flex-col p-3 md:p-4">
+              {activeSlide === 1 ? (
+                <FieldMeasurementsSlide
+                  group={activeGroup}
+                  project={activeProject}
+                />
+              ) : (
+                <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
+                  {/* Left Column (50%): Clean Auto-Cropped Geometric Diagram */}
+                  <div className="flex min-h-0 min-w-0 flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <CompassIcon className="h-4 w-4 shrink-0 text-[var(--muted)]" />
+                      <BilingualText
+                        enClassName="text-xs font-bold uppercase tracking-wide text-[var(--muted)] sm:text-sm"
+                        viClassName="text-xs italic text-[var(--muted)]"
+                        en={UI_TEXT.presentation.diagramHeading.en}
+                        vi={UI_TEXT.presentation.diagramHeading.vi}
+                      />
                     </div>
 
-                    {/* Right Column (~65%): Mathematical Solution + Bottom-Right Conclusion */}
-                    <div className="flex min-h-0 min-w-0 flex-col gap-2">
+                    {hasAnyDrawing(activeGroup) ? (
+                      <div className="flex flex-1 items-center justify-center p-2 md:p-3">
+                        <GeometryViewer
+                          drawing={activeGroup.tab2Drawing}
+                          fieldData={activeGroup.tab1Data}
+                          showGrid={false}
+                          autoCrop={true}
+                          valueOnly={true}
+                          hideLabelBoxes={true}
+                          accent={activeAccent}
+                          className="max-h-[calc(100vh-230px)]"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex min-h-[42vh] flex-1 items-center justify-center rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--page-bg)] p-6 text-center">
+                        <BilingualText
+                          enClassName="text-base font-medium text-[var(--muted)]"
+                          viClassName="text-sm italic text-[var(--muted-light)]"
+                          en={UI_TEXT.presentation.noDiagramYet.en}
+                          vi={UI_TEXT.presentation.noDiagramYet.vi}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Right Column (50%): Step-by-Step Mathematical Solution */}
+                  <div className="flex min-h-0 min-w-0 flex-col gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <CalculatorIcon className="h-4 w-4 shrink-0 text-[var(--muted)]" />
                         <BilingualText
@@ -877,32 +1100,45 @@ export function PresentationView({
                         />
                       </div>
 
-                      <UnifiedSolutionCard
-                        solution={activeGroup.tab3Solution}
-                        project={activeProject}
-                        parsedHeight={activeParsedHeight}
-                        size="stage"
-                      />
+                      <div
+                        role="tablist"
+                        aria-label={t("Solution steps", "Các bước lời giải")}
+                        className="flex shrink-0 items-center gap-1"
+                      >
+                        {PRESENTATION_SOLUTION_STEPS.map(({ number }) => {
+                          const selected = activeSolutionStep === number;
+                          return (
+                            <button
+                              key={number}
+                              type="button"
+                              role="tab"
+                              aria-selected={selected}
+                              onClick={() => setActiveSolutionStep(number)}
+                              className={`h-6 w-6 cursor-pointer rounded-md border font-mono text-xs font-extrabold transition ${
+                                selected
+                                  ? `${activeProject.theme.buttonBg} border-transparent text-white shadow-2xs`
+                                  : "border-[var(--border)] bg-[var(--page-bg)] text-[var(--muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                              }`}
+                            >
+                              {number}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            </div>
 
-            {/* Right Slim Next Arrow (Desktop / Tablet) */}
-            <button
-              type="button"
-              disabled={activeSlide === 2}
-              onClick={() => setActiveSlide((prev) => (prev < 2 ? 2 : prev))}
-              title={t("Next (→)", "Tiếp theo (→)")}
-              aria-label={t(
-                UI_TEXT.studentTabs.nextStepBtn.en,
-                UI_TEXT.studentTabs.nextStepBtn.vi
+                    <StepByStepSolutionCard
+                      solution={activeGroup.tab3Solution}
+                      project={activeProject}
+                      parsedHeight={activeParsedHeight}
+                      currentStep={activeSolutionStep}
+                      conclusionRevealed={conclusionRevealed}
+                      onToggleConclusionReveal={toggleConclusionReveal}
+                    />
+                  </div>
+                </div>
               )}
-              className={`hidden h-16 w-10 shrink-0 cursor-pointer items-center justify-center self-center rounded-full border-2 border-transparent text-white shadow-sm transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 disabled:cursor-not-allowed disabled:border-[var(--border)] disabled:bg-[var(--surface-subtle)] disabled:text-[var(--muted)] disabled:opacity-35 md:inline-flex md:h-20 md:w-11 ${activeProject.theme.buttonBg} ${activeProject.theme.focusRing}`}
-            >
-              <ArrowRightIcon className="h-5 w-5" />
-            </button>
+            </div>
           </div>
 
           {/* Mobile Previous / Next Bar */}

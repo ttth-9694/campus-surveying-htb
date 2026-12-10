@@ -168,12 +168,12 @@ export function computeAngleLabelPosOnBisector(
     (labelH / 2) * Math.abs(Math.cos(a2));
 
   const requiredDist =
-    sinHalf > 0.05 ? (Math.max(e1, e2) + 4) / sinHalf : geo.r + 48;
-  const maxArmDist = Math.max(geo.r + 20, Math.min(l1, l2) * 0.65);
+    sinHalf > 0.05 ? (Math.max(e1, e2) + 5) / sinHalf : geo.r + 56;
+  const maxArmDist = Math.max(geo.r + 24, Math.min(l1, l2) * 0.68);
   const labelDist = Math.min(
     Math.max(geo.r + 18, requiredDist),
     maxArmDist,
-    geo.r + 56
+    geo.r + 76
   );
 
   const rawX = v.x + labelDist * Math.cos(geo.midAngle);
@@ -189,14 +189,18 @@ export function computeAngleLabelPosOnBisector(
   };
 }
 
-export function computeSegmentLabelPos(p1: Point2D, p2: Point2D): Point2D {
+export function computeSegmentLabelPos(
+  p1: Point2D,
+  p2: Point2D,
+  offset = 16
+): Point2D {
   const mx = (p1.x + p2.x) / 2;
   const my = (p1.y + p2.y) / 2;
   const dx = p2.x - p1.x;
   const dy = p2.y - p1.y;
   const len = Math.hypot(dx, dy);
   if (len < 1) {
-    return { x: mx, y: my - 15 };
+    return { x: mx, y: my - offset };
   }
   let nx = -dy / len;
   let ny = dx / len;
@@ -205,8 +209,8 @@ export function computeSegmentLabelPos(p1: Point2D, p2: Point2D): Point2D {
     ny = -ny;
   }
   return {
-    x: mx + nx * 16,
-    y: my + ny * 16,
+    x: mx + nx * offset,
+    y: my + ny * offset,
   };
 }
 
@@ -378,9 +382,9 @@ export function computeDrawingViewBox(
       valueOnly,
     });
     const boxW = hideLabelBoxes
-      ? estimateTextWidth(displayText, 16)
+      ? estimateTextWidth(displayText, 22)
       : estimatePillWidth(displayText, 38);
-    includeRect(lbl.x, lbl.y, Math.max(padX, boxW / 2 + 24), padY);
+    includeRect(lbl.x, lbl.y, Math.max(padX, boxW / 2 + 28), padY);
   }
 
   // Include formatted segment labels
@@ -397,10 +401,10 @@ export function computeDrawingViewBox(
       valueOnly,
     });
     const segBoxW = hideLabelBoxes
-      ? estimateTextWidth(displaySegLabel, 15)
+      ? estimateTextWidth(displaySegLabel, 22)
       : estimatePillWidth(displaySegLabel, 38);
-    const labelPos = computeSegmentLabelPos(p1, p2);
-    includeRect(labelPos.x, labelPos.y, segBoxW / 2 + 24, 30);
+    const labelPos = computeSegmentLabelPos(p1, p2, hideLabelBoxes ? 20 : 16);
+    includeRect(labelPos.x, labelPos.y, segBoxW / 2 + 28, hideLabelBoxes ? 34 : 30);
   }
 
   // Include angle arcs and their bisector-placed labels
@@ -422,9 +426,9 @@ export function computeDrawingViewBox(
     });
     if (displayArcLabel.trim().length > 0) {
       const arcLabelW = hideLabelBoxes
-        ? estimateTextWidth(displayArcLabel, 15)
+        ? estimateTextWidth(displayArcLabel, 22)
         : estimatePillWidth(displayArcLabel, 28);
-      const arcLabelH = hideLabelBoxes ? 18 : 22;
+      const arcLabelH = hideLabelBoxes ? 26 : 22;
       const arcLabelPos = computeAngleLabelPosOnBisector(
         v,
         arm1,
@@ -434,7 +438,12 @@ export function computeDrawingViewBox(
         arcLabelH,
         false
       );
-      includeRect(arcLabelPos.x, arcLabelPos.y, arcLabelW / 2 + 24, 30);
+      includeRect(
+        arcLabelPos.x,
+        arcLabelPos.y,
+        arcLabelW / 2 + 28,
+        hideLabelBoxes ? 34 : 30
+      );
     }
   }
 
@@ -637,10 +646,10 @@ export function GeometryLayers({
           const hasArcLabel = displayArcLabel.trim().length > 0;
           const arcLabelW = hasArcLabel
             ? hideLabelBoxes
-              ? estimateTextWidth(displayArcLabel, 15)
+              ? estimateTextWidth(displayArcLabel, 22)
               : estimatePillWidth(displayArcLabel, 28)
             : 0;
-          const arcLabelH = hideLabelBoxes ? 18 : 22;
+          const arcLabelH = hideLabelBoxes ? 26 : 22;
           const arcLabelPos = hasArcLabel
             ? computeAngleLabelPosOnBisector(
                 v,
@@ -670,12 +679,12 @@ export function GeometryLayers({
                     y={arcLabelPos.y}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize={15}
+                    fontSize={22}
                     fontWeight={800}
                     fill={textColor}
                     paintOrder="stroke"
                     stroke="#FFFFFF"
-                    strokeWidth={4}
+                    strokeWidth={5}
                     strokeLinejoin="round"
                   >
                     {displayArcLabel}
@@ -777,11 +786,11 @@ export function GeometryLayers({
               ? formatDynamicDiagramLabel(seg.label, fieldData, { valueOnly })
               : "";
           const labelPos = displaySegLabel
-            ? computeSegmentLabelPos(p1, p2)
+            ? computeSegmentLabelPos(p1, p2, hideLabelBoxes ? 20 : 16)
             : null;
           const segBoxW = displaySegLabel
             ? hideLabelBoxes
-              ? estimateTextWidth(displaySegLabel, 15)
+              ? estimateTextWidth(displaySegLabel, 22)
               : estimatePillWidth(displaySegLabel, 38)
             : 0;
           const segLabelX = labelPos
@@ -823,12 +832,12 @@ export function GeometryLayers({
                     y={labelPos.y}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize={15}
+                    fontSize={22}
                     fontWeight={800}
                     fill={isDeleteHover ? "#7F1D1D" : "var(--text)"}
                     paintOrder="stroke"
                     stroke="#FFFFFF"
-                    strokeWidth={4}
+                    strokeWidth={5}
                     strokeLinejoin="round"
                   >
                     {displaySegLabel}
@@ -873,7 +882,7 @@ export function GeometryLayers({
             valueOnly,
           });
           const width = hideLabelBoxes
-            ? estimateTextWidth(displayText, 16)
+            ? estimateTextWidth(displayText, 22)
             : estimatePillWidth(displayText, 38);
           const labelX = clampLabelsToCanvas
             ? Math.max(
@@ -890,12 +899,12 @@ export function GeometryLayers({
                 y={lbl.y}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fontSize={16}
+                fontSize={22}
                 fontWeight={800}
                 fill={isDeleteHover ? "#7F1D1D" : "var(--text)"}
                 paintOrder="stroke"
                 stroke="#FFFFFF"
-                strokeWidth={4}
+                strokeWidth={5}
                 strokeLinejoin="round"
               >
                 {displayText}
