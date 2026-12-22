@@ -20,13 +20,18 @@ import {
   GeometryLayers,
   GeometryViewer,
   GRID_SIZE,
+  GROUND_Y,
   SVG_HEIGHT,
   SVG_WIDTH,
   type Point2D,
 } from "@/components/GeometryViewer";
 import {
+  AlertTriangleIcon,
   AngleArcIcon,
+  ArrowRightIcon,
   CheckCircleIcon,
+  CheckIcon,
+  CloseIcon,
   CompassIcon,
   CursorPointerIcon,
   EraserIcon,
@@ -60,13 +65,15 @@ import type {
 
 type SaveStatus = "idle" | "saving" | "saved" | "local" | "locked" | "error";
 
+type DrawingStep = 1 | 2 | 3 | 4;
+
 type GeometryTool =
-  | "select"
   | "point"
   | "segment"
-  | "rightAngle"
   | "angleArc"
+  | "rightAngle"
   | "label"
+  | "select"
   | "eraser";
 
 type SelectTarget =
@@ -77,7 +84,6 @@ type SelectTarget =
   | { readonly kind: "label"; readonly id: string };
 
 interface DragState {
-  readonly kind: "point" | "label";
   readonly id: string;
   readonly pointerId: number;
   readonly startX: number;
@@ -87,33 +93,28 @@ interface DragState {
 }
 
 const MAX_UNDO_STEPS = 30;
-const POINT_QUICK_NAMES = ["A", "B", "C", "H"] as const;
-const AUTO_POINT_NAMES = [
-  "A",
-  "B",
-  "C",
-  "H",
-  "D",
-  "E",
-  "F",
-  "G",
-  "K",
-  "M",
-  "N",
-  "P",
-  "Q",
-  "R",
-  "S",
-] as const;
+const POINT_TOLERANCE = 24;
+
+const REQUIRED_POINTS = ["A", "B", "C", "H", "D", "E"] as const;
+type RequiredPointName = (typeof REQUIRED_POINTS)[number];
 
 const ANGLE_QUICK_LABELS = ["α", "β", "180° - α", "α - β"] as const;
-const TEXT_QUICK_SUGGESTIONS = [
-  { en: "BC", vi: "BC" },
-  { en: "h₀", vi: "h₀" },
-  { en: "AH", vi: "AH" },
-  { en: "Flagpole", vi: "Cột cờ" },
-  { en: "Building", vi: "Tòa nhà" },
-] as const;
+const STEP4_DATA_LABELS = ["h₀", "AB"] as const;
+type Step4DataLabelKey = (typeof STEP4_DATA_LABELS)[number];
+
+const DEFAULT_STEP_TOOL: Record<DrawingStep, GeometryTool> = {
+  1: "point",
+  2: "segment",
+  3: "angleArc",
+  4: "label",
+};
+
+const ALLOWED_STEP_TOOLS: Record<DrawingStep, readonly GeometryTool[]> = {
+  1: ["point"],
+  2: ["segment", "eraser"],
+  3: ["angleArc", "rightAngle", "eraser"],
+  4: ["label", "select", "eraser"],
+};
 
 function createElementId(prefix: string): string {
   if (
@@ -125,18 +126,179 @@ function createElementId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10_000)}`;
 }
 
-function getNextPointName(points: readonly DrawingPoint[]): string {
-  const used = new Set(points.map((p) => p.label.trim().toUpperCase()));
-  for (const name of AUTO_POINT_NAMES) {
-    if (!used.has(name)) {
-      return name;
+function getPlacedRequiredPointsMap(
+  points: readonly DrawingPoint[]
+): Map<RequiredPointName, DrawingPoint> {
+  const map = new Map<RequiredPointName, DrawingPoint>();
+  for (const pt of points) {
+    const upper = pt.label.trim().toUpperCase();
+    if (
+      (REQUIRED_POINTS as readonly string[]).includes(upper) &&
+      !map.has(upper as RequiredPointName)
+    ) {
+      map.set(upper as RequiredPointName, pt);
     }
   }
-  let idx = 1;
-  while (used.has(`P${idx}`)) {
-    idx += 1;
+  return map;
+}
+
+function getInitialDrawingStep(drawing: Tab2DrawingData): DrawingStep {
+  const placed = getPlacedRequiredPointsMap(drawing.points);
+  const hasAllSix = REQUIRED_POINTS.every((name) => placed.has(name));
+  if (!hasAllSix) {
+    return 1;
   }
-  return `P${idx}`;
+  if (drawing.labels.length > 0) {
+    return 4;
+  }
+  if (drawing.angleArcs.length > 0 || drawing.rightAngles.length > 0) {
+    return 3;
+  }
+  return 2;
+}
+
+function getRequiredPointRole(
+  pointName: RequiredPointName,
+  project: ProjectId
+): BilingualString {
+  const roles = UI_TEXT.tab2.pointChecklist.roles;
+  switch (pointName) {
+    case "A":
+      return roles.A;
+    case "B":
+      return roles.B;
+    case "C":
+      return project === "flagpole" ? roles.C_flagpole : roles.C_building;
+    case "H":
+      return project === "flagpole" ? roles.H_flagpole : roles.H_building;
+    case "D":
+      return roles.D;
+    case "E":
+      return roles.E;
+  }
+}
+
+type PointValidationResult =
+  | { readonly ok: true; readonly point: Point2D }
+  | { readonly ok: false; readonly error: BilingualString };
+
+function validateRequiredPointPlacement(
+  pointName: RequiredPointName,
+  pos: Point2D,
+  placedMap: ReadonlyMap<RequiredPointName, DrawingPoint>,
+  project: ProjectId
+): PointValidationResult {
+  const errs = UI_TEXT.tab2.pointChecklist.errors;
+
+  if (pointName === "A") {
+    if (pos.y >= GROUND_Y - POINT_TOLERANCE) {
+      return { ok: false, error: errs.A_belowGround };
+    }
+    if (pos.y < 60 || pos.x < 40 || pos.x > SVG_WIDTH - 40) {
+      return { ok: false, error: errs.A_tooCloseEdge };
+    }
+    return { ok: true, point: { x: pos.x, y: pos.y } };
+  }
+
+  if (pointName === "B") {
+    const ptA = placedMap.get("A");
+    if (!ptA) {
+      return { ok: false, error: errs.A_belowGround };
+    }
+    if (Math.abs(pos.y - ptA.y) > POINT_TOLERANCE) {
+      return { ok: false, error: errs.B_sameHeight };
+    }
+    if (Math.abs(pos.x - ptA.x) < 40) {
+      return { ok: false, error: errs.B_tooCloseA };
+    }
+    return { ok: true, point: { x: pos.x, y: ptA.y } };
+  }
+
+  if (pointName === "C") {
+    const ptA = placedMap.get("A");
+    const ptB = placedMap.get("B");
+    if (!ptA || !ptB) {
+      return { ok: false, error: errs.B_sameHeight };
+    }
+    if (pos.y >= ptA.y - 30) {
+      return {
+        ok: false,
+        error:
+          project === "flagpole"
+            ? errs.C_higherThanA_flagpole
+            : errs.C_higherThanA_building,
+      };
+    }
+    const sameCorrectSide = (pos.x - ptA.x) * (ptA.x - ptB.x) > 0;
+    const clearOfVerticalA = Math.abs(pos.x - ptA.x) >= 20;
+    if (!sameCorrectSide || !clearOfVerticalA) {
+      return {
+        ok: false,
+        error:
+          project === "flagpole"
+            ? errs.C_wrongSide_flagpole
+            : errs.C_wrongSide_building,
+      };
+    }
+    return { ok: true, point: { x: pos.x, y: pos.y } };
+  }
+
+  if (pointName === "H") {
+    const ptC = placedMap.get("C");
+    if (!ptC) {
+      return {
+        ok: false,
+        error:
+          project === "flagpole"
+            ? errs.H_position_flagpole
+            : errs.H_position_building,
+      };
+    }
+    if (
+      Math.abs(pos.x - ptC.x) > POINT_TOLERANCE ||
+      Math.abs(pos.y - GROUND_Y) > POINT_TOLERANCE
+    ) {
+      return {
+        ok: false,
+        error:
+          project === "flagpole"
+            ? errs.H_position_flagpole
+            : errs.H_position_building,
+      };
+    }
+    return { ok: true, point: { x: ptC.x, y: GROUND_Y } };
+  }
+
+  if (pointName === "D") {
+    const ptA = placedMap.get("A");
+    const ptC = placedMap.get("C");
+    const ptH = placedMap.get("H");
+    if (!ptA || !ptC || !ptH) {
+      return { ok: false, error: errs.D_position };
+    }
+    const alignedWithA = Math.abs(pos.y - ptA.y) <= POINT_TOLERANCE;
+    const onSegmentCH =
+      Math.abs(pos.x - ptC.x) <= POINT_TOLERANCE &&
+      ptC.y < ptA.y &&
+      ptA.y < ptH.y;
+    if (!alignedWithA || !onSegmentCH) {
+      return { ok: false, error: errs.D_position };
+    }
+    return { ok: true, point: { x: ptC.x, y: ptA.y } };
+  }
+
+  // Point E
+  const ptB = placedMap.get("B");
+  if (!ptB) {
+    return { ok: false, error: errs.E_position };
+  }
+  if (
+    Math.abs(pos.x - ptB.x) > POINT_TOLERANCE ||
+    Math.abs(pos.y - GROUND_Y) > POINT_TOLERANCE
+  ) {
+    return { ok: false, error: errs.E_position };
+  }
+  return { ok: true, point: { x: ptB.x, y: GROUND_Y } };
 }
 
 function cloneDrawing(drawing: Tab2DrawingData): Tab2DrawingData {
@@ -165,6 +327,14 @@ interface DraftSyncState {
   readonly knownKeys: readonly string[];
 }
 
+interface PointErrorState {
+  readonly id: number;
+  readonly pointName: RequiredPointName;
+  readonly message: BilingualString;
+  readonly pos: Point2D;
+  readonly showPulse: boolean;
+}
+
 export interface Tab2GeometryCanvasProps {
   readonly roomCode: string;
   readonly groupId: GroupId;
@@ -190,16 +360,18 @@ export function Tab2GeometryCanvas({
   onSynced,
   registerFlush,
 }: Tab2GeometryCanvasProps) {
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const [draftState, setDraftState] = useState<DraftSyncState | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [history, setHistory] = useState<readonly Tab2DrawingData[]>([]);
 
+  const [drawingStep, setDrawingStep] = useState<DrawingStep>(() =>
+    getInitialDrawingStep(data)
+  );
   const [activeTool, setActiveTool] = useState<GeometryTool>(() =>
-    data.points.length === 0 ? "point" : "select"
+    DEFAULT_STEP_TOOL[getInitialDrawingStep(data)]
   );
   const [snapToGrid, setSnapToGrid] = useState(true);
-  const [segmentDashed, setSegmentDashed] = useState(false);
 
   const [pendingPoints, setPendingPoints] = useState<readonly string[]>([]);
   const [pendingAngleTriple, setPendingAngleTriple] = useState<{
@@ -210,19 +382,21 @@ export function Tab2GeometryCanvas({
   const [customAngleText, setCustomAngleText] = useState("");
 
   const [pendingLabelPos, setPendingLabelPos] = useState<Point2D | null>(null);
-  const [customLabelText, setCustomLabelText] = useState("");
+  const [activeLabelPreset, setActiveLabelPreset] =
+    useState<Step4DataLabelKey | null>(null);
 
-  const [selected, setSelected] = useState<SelectTarget | null>(null);
-  const [customPointName, setCustomPointName] = useState<string | null>(null);
+  const [pointError, setPointError] = useState<PointErrorState | null>(null);
+  const [selectedLabelId, setSelectedLabelId] = useState<string | null>(null);
   const [hoveredDeleteId, setHoveredDeleteId] = useState<string | null>(null);
   const [cursorSvgPos, setCursorSvgPos] = useState<Point2D | null>(null);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const renamePointInputRef = useRef<HTMLInputElement | null>(null);
   const dragStateRef = useRef<DragState | null>(null);
   const latestDragDraftRef = useRef<Tab2DrawingData | null>(null);
   const debounceTimerRef = useRef<number | null>(null);
+  const pulseTimerRef = useRef<number | null>(null);
+  const errorSeqRef = useRef(0);
   const saveVersionRef = useRef(0);
   const latestPendingRef = useRef<Tab2DrawingData | null>(null);
   const isDirtyRef = useRef(false);
@@ -251,8 +425,29 @@ export function Tab2GeometryCanvas({
 
   const theme = PROJECTS[project].theme;
   const accent = project === "flagpole" ? "red" : "amber";
-  const autoPointName = getNextPointName(current.points);
-  const nextPointNameInput = customPointName ?? autoPointName;
+
+  const placedPointsMap = useMemo(
+    () => getPlacedRequiredPointsMap(current.points),
+    [current.points]
+  );
+  const allSixPointsPlaced = REQUIRED_POINTS.every((name) =>
+    placedPointsMap.has(name)
+  );
+  const nextRequiredPoint: RequiredPointName | null =
+    REQUIRED_POINTS.find((name) => !placedPointsMap.has(name)) ?? null;
+
+  const effectiveStep: DrawingStep = allSixPointsPlaced ? drawingStep : 1;
+  const allowedTools = ALLOWED_STEP_TOOLS[effectiveStep];
+  const effectiveTool: GeometryTool = allowedTools.includes(activeTool)
+    ? activeTool
+    : DEFAULT_STEP_TOOL[effectiveStep];
+
+  const activePointError =
+    effectiveStep === 1 &&
+    pointError !== null &&
+    pointError.pointName === nextRequiredPoint
+      ? pointError
+      : null;
 
   const commitDraft = useCallback(
     async (draftToSave: Tab2DrawingData, version: number) => {
@@ -335,8 +530,39 @@ export function Tab2GeometryCanvas({
       if (debounceTimerRef.current !== null) {
         window.clearTimeout(debounceTimerRef.current);
       }
+      if (pulseTimerRef.current !== null) {
+        window.clearTimeout(pulseTimerRef.current);
+      }
     };
   }, []);
+
+  const triggerPointValidationError = useCallback(
+    (
+      pointName: RequiredPointName,
+      message: BilingualString,
+      pos: Point2D
+    ) => {
+      if (pulseTimerRef.current !== null) {
+        window.clearTimeout(pulseTimerRef.current);
+      }
+      errorSeqRef.current += 1;
+      const errId = errorSeqRef.current;
+      setPointError({
+        id: errId,
+        pointName,
+        message,
+        pos,
+        showPulse: true,
+      });
+      pulseTimerRef.current = window.setTimeout(() => {
+        pulseTimerRef.current = null;
+        setPointError((prev) =>
+          prev && prev.id === errId ? { ...prev, showPulse: false } : prev
+        );
+      }, 2200);
+    },
+    []
+  );
 
   const scheduleSave = useCallback(
     (nextDraft: Tab2DrawingData) => {
@@ -391,19 +617,26 @@ export function Tab2GeometryCanvas({
     [current, isReadOnly, scheduleSave]
   );
 
+  const resetTransientInteraction = useCallback(() => {
+    setPendingPoints([]);
+    setPendingAngleTriple(null);
+    setPendingLabelPos(null);
+    setActiveLabelPreset(null);
+    setSelectedLabelId(null);
+    setHoveredDeleteId(null);
+    setPointError(null);
+    setConfirmClearOpen(false);
+  }, []);
+
   const handleUndo = useCallback(() => {
     if (isReadOnly || history.length === 0) {
       return;
     }
     const previous = history[history.length - 1];
     setHistory((prev) => prev.slice(0, -1));
-    setPendingPoints([]);
-    setPendingAngleTriple(null);
-    setPendingLabelPos(null);
-    setSelected(null);
-    setConfirmClearOpen(false);
+    resetTransientInteraction();
     scheduleSave(previous);
-  }, [history, isReadOnly, scheduleSave]);
+  }, [history, isReadOnly, resetTransientInteraction, scheduleSave]);
 
   useEffect(() => {
     if (isReadOnly) {
@@ -411,11 +644,7 @@ export function Tab2GeometryCanvas({
     }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setPendingPoints([]);
-        setPendingAngleTriple(null);
-        setPendingLabelPos(null);
-        setSelected(null);
-        setConfirmClearOpen(false);
+        resetTransientInteraction();
         return;
       }
 
@@ -439,7 +668,7 @@ export function Tab2GeometryCanvas({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleUndo, isReadOnly]);
+  }, [handleUndo, isReadOnly, resetTransientInteraction]);
 
   function getSvgPoint(
     clientX: number,
@@ -459,7 +688,9 @@ export function Tab2GeometryCanvas({
       try {
         const inv = ctm.inverse();
         if (typeof DOMPoint !== "undefined") {
-          const transformed = new DOMPoint(clientX, clientY).matrixTransform(inv);
+          const transformed = new DOMPoint(clientX, clientY).matrixTransform(
+            inv
+          );
           if (Number.isFinite(transformed.x) && Number.isFinite(transformed.y)) {
             rawX = transformed.x;
             rawY = transformed.y;
@@ -511,46 +742,32 @@ export function Tab2GeometryCanvas({
     };
   }
 
+  function handleSelectStep(step: DrawingStep) {
+    if (step > 1 && !allSixPointsPlaced) {
+      return;
+    }
+    setDrawingStep(step);
+    setActiveTool(DEFAULT_STEP_TOOL[step]);
+    resetTransientInteraction();
+  }
+
   function handleSelectTool(tool: GeometryTool) {
+    if (!allowedTools.includes(tool)) {
+      return;
+    }
     setActiveTool(tool);
     setPendingPoints([]);
     setPendingAngleTriple(null);
     setPendingLabelPos(null);
+    setActiveLabelPreset(null);
     setHoveredDeleteId(null);
     setConfirmClearOpen(false);
     if (tool !== "select") {
-      setSelected(null);
+      setSelectedLabelId(null);
     }
   }
 
   function deleteObjectByTarget(target: SelectTarget) {
-    if (target.kind === "point") {
-      const next: Tab2DrawingData = {
-        ...current,
-        points: current.points.filter((p) => p.id !== target.id),
-        segments: current.segments.filter(
-          (s) => s.fromId !== target.id && s.toId !== target.id
-        ),
-        rightAngles: current.rightAngles.filter(
-          (ra) =>
-            ra.vertexId !== target.id &&
-            ra.leg1Id !== target.id &&
-            ra.leg2Id !== target.id
-        ),
-        angleArcs: current.angleArcs.filter(
-          (arc) =>
-            arc.vertexId !== target.id &&
-            arc.arm1Id !== target.id &&
-            arc.arm2Id !== target.id
-        ),
-      };
-      if (selected?.id === target.id) {
-        setSelected(null);
-      }
-      applyChange(next, true);
-      return;
-    }
-
     if (target.kind === "segment") {
       applyChange(
         {
@@ -583,21 +800,14 @@ export function Tab2GeometryCanvas({
         },
         true
       );
-    }
-
-    if (selected?.id === target.id) {
-      setSelected(null);
+      if (selectedLabelId === target.id) {
+        setSelectedLabelId(null);
+      }
     }
   }
 
   function handlePointClick(pointId: string) {
-    if (activeTool === "eraser") {
-      setHoveredDeleteId(null);
-      deleteObjectByTarget({ kind: "point", id: pointId });
-      return;
-    }
-
-    if (activeTool === "segment") {
+    if (effectiveTool === "segment") {
       if (pendingPoints.length === 0) {
         setPendingPoints([pointId]);
         return;
@@ -622,7 +832,7 @@ export function Tab2GeometryCanvas({
         id: createElementId("seg"),
         fromId: firstId,
         toId: pointId,
-        dashed: segmentDashed,
+        dashed: false,
       };
       setPendingPoints([]);
       applyChange(
@@ -635,7 +845,7 @@ export function Tab2GeometryCanvas({
       return;
     }
 
-    if (activeTool === "rightAngle") {
+    if (effectiveTool === "rightAngle") {
       if (pendingPoints.includes(pointId)) {
         return;
       }
@@ -662,7 +872,7 @@ export function Tab2GeometryCanvas({
       return;
     }
 
-    if (activeTool === "angleArc") {
+    if (effectiveTool === "angleArc") {
       if (pendingAngleTriple !== null) {
         setPendingAngleTriple(null);
       }
@@ -707,22 +917,15 @@ export function Tab2GeometryCanvas({
     );
   }
 
-  function handleCommitLabel(labelText: string) {
-    if (!pendingLabelPos) {
-      return;
-    }
-    const cleaned = labelText.trim();
-    if (cleaned.length === 0) {
-      return;
-    }
+  function placeDataLabelAt(pos: Point2D, labelKey: Step4DataLabelKey) {
     const newLabel: DrawingLabel = {
       id: createElementId("lbl"),
-      x: pendingLabelPos.x,
-      y: pendingLabelPos.y,
-      text: cleaned,
+      x: pos.x,
+      y: pos.y,
+      text: labelKey,
     };
     setPendingLabelPos(null);
-    setCustomLabelText("");
+    setActiveLabelPreset(null);
     applyChange(
       {
         ...current,
@@ -730,6 +933,14 @@ export function Tab2GeometryCanvas({
       },
       true
     );
+  }
+
+  function handleClickStep4LabelButton(labelKey: Step4DataLabelKey) {
+    if (pendingLabelPos) {
+      placeDataLabelAt(pendingLabelPos, labelKey);
+      return;
+    }
+    setActiveLabelPreset((prev) => (prev === labelKey ? null : labelKey));
   }
 
   function handleCanvasBackgroundClick(
@@ -742,32 +953,39 @@ export function Tab2GeometryCanvas({
       return;
     }
 
-    if (activeTool === "select") {
-      setSelected(null);
+    if (effectiveTool === "select") {
+      setSelectedLabelId(null);
       return;
     }
 
-    if (activeTool === "point") {
+    if (effectiveTool === "point") {
+      if (!nextRequiredPoint) {
+        return;
+      }
       const pos = getSvgPoint(event.clientX, event.clientY, snapToGrid);
       if (!pos) {
         return;
       }
-      // Avoid placing two points at exact same spot
-      const overlaps = current.points.some(
-        (p) => Math.hypot(p.x - pos.x, p.y - pos.y) < 10
+
+      const validation = validateRequiredPointPlacement(
+        nextRequiredPoint,
+        pos,
+        placedPointsMap,
+        project
       );
-      if (overlaps) {
+
+      if (!validation.ok) {
+        triggerPointValidationError(nextRequiredPoint, validation.error, pos);
         return;
       }
-      const fallbackLabel = getNextPointName(current.points);
-      const customTrimmed = customPointName?.trim() ?? "";
+
+      setPointError(null);
       const newPoint: DrawingPoint = {
         id: createElementId("pt"),
-        label: customTrimmed.length > 0 ? customTrimmed : fallbackLabel,
-        x: pos.x,
-        y: pos.y,
+        label: nextRequiredPoint,
+        x: validation.point.x,
+        y: validation.point.y,
       };
-      setCustomPointName(null);
       applyChange(
         {
           ...current,
@@ -778,50 +996,53 @@ export function Tab2GeometryCanvas({
       return;
     }
 
-    if (activeTool === "label") {
+    if (effectiveTool === "label") {
       const pos = getSvgPoint(event.clientX, event.clientY, snapToGrid);
       if (!pos) {
         return;
       }
+      if (activeLabelPreset) {
+        placeDataLabelAt(pos, activeLabelPreset);
+        return;
+      }
       setPendingLabelPos(pos);
-      setCustomLabelText("");
       return;
     }
 
     if (
-      activeTool === "segment" ||
-      activeTool === "rightAngle" ||
-      activeTool === "angleArc"
+      effectiveTool === "segment" ||
+      effectiveTool === "rightAngle" ||
+      effectiveTool === "angleArc"
     ) {
       setPendingPoints([]);
       setPendingAngleTriple(null);
     }
   }
 
-  function handleStartDrag(
+  function handleLabelPointerDown(
     event: ReactPointerEvent<SVGElement>,
-    kind: "point" | "label",
-    id: string
+    labelId: string
   ) {
     if (isReadOnly) {
       return;
     }
     event.stopPropagation();
 
-    if (activeTool === "eraser") {
+    if (effectiveStep !== 4) {
+      return;
+    }
+
+    if (effectiveTool === "eraser") {
       setHoveredDeleteId(null);
-      deleteObjectByTarget({ kind, id });
+      deleteObjectByTarget({ kind: "label", id: labelId });
       return;
     }
 
-    if (activeTool !== "select") {
-      if (kind === "point") {
-        handlePointClick(id);
-      }
+    if (effectiveTool !== "select") {
       return;
     }
 
-    setSelected({ kind, id });
+    setSelectedLabelId(labelId);
     const pos = getSvgPoint(event.clientX, event.clientY, snapToGrid);
     if (!pos) {
       return;
@@ -830,12 +1051,11 @@ export function Tab2GeometryCanvas({
     try {
       svgRef.current?.setPointerCapture(event.pointerId);
     } catch {
-      // Synthetic pointer events in tests may not support pointer capture
+      // Synthetic pointer events may not support pointer capture
     }
 
     dragStateRef.current = {
-      kind,
-      id,
+      id: labelId,
       pointerId: event.pointerId,
       startX: pos.x,
       startY: pos.y,
@@ -864,20 +1084,12 @@ export function Tab2GeometryCanvas({
       drag.moved = true;
     }
 
-    const nextDragDraft: Tab2DrawingData =
-      drag.kind === "point"
-        ? {
-            ...current,
-            points: current.points.map((pt) =>
-              pt.id === drag.id ? { ...pt, x: pos.x, y: pos.y } : pt
-            ),
-          }
-        : {
-            ...current,
-            labels: current.labels.map((lbl) =>
-              lbl.id === drag.id ? { ...lbl, x: pos.x, y: pos.y } : lbl
-            ),
-          };
+    const nextDragDraft: Tab2DrawingData = {
+      ...current,
+      labels: current.labels.map((lbl) =>
+        lbl.id === drag.id ? { ...lbl, x: pos.x, y: pos.y } : lbl
+      ),
+    };
 
     isDirtyRef.current = true;
     latestDragDraftRef.current = nextDragDraft;
@@ -921,12 +1133,8 @@ export function Tab2GeometryCanvas({
   }
 
   function handleClearConfirm() {
-    setConfirmClearOpen(false);
-    setPendingPoints([]);
-    setPendingAngleTriple(null);
-    setPendingLabelPos(null);
-    setSelected(null);
-    setCustomPointName(null);
+    resetTransientInteraction();
+    setDrawingStep(1);
     setActiveTool("point");
     if (isDrawingEmpty(current)) {
       return;
@@ -934,80 +1142,15 @@ export function Tab2GeometryCanvas({
     applyChange(createEmptyTab2Drawing(), true);
   }
 
-  function handleDoubleClickPoint(pointId: string) {
-    if (isReadOnly) {
-      return;
-    }
-    setActiveTool("select");
-    setSelected({ kind: "point", id: pointId });
-    setPendingPoints([]);
-    setPendingAngleTriple(null);
-    setPendingLabelPos(null);
-    window.requestAnimationFrame(() => {
-      renamePointInputRef.current?.focus();
-      renamePointInputRef.current?.select();
-    });
-  }
-
-  function handleUpdateSelectedPointLabel(id: string, label: string) {
-    applyChange(
-      {
-        ...current,
-        points: current.points.map((pt) =>
-          pt.id === id ? { ...pt, label } : pt
-        ),
-      },
-      true
-    );
-  }
-
-  function handleUpdateSelectedSegment(
-    id: string,
-    patch: { readonly dashed?: boolean; readonly label?: string }
+  function handleChangeSelectedLabelKey(
+    labelId: string,
+    nextKey: Step4DataLabelKey
   ) {
     applyChange(
       {
         ...current,
-        segments: current.segments.map((seg) => {
-          if (seg.id !== id) {
-            return seg;
-          }
-          const updated: DrawingSegment = {
-            id: seg.id,
-            fromId: seg.fromId,
-            toId: seg.toId,
-            dashed: patch.dashed !== undefined ? patch.dashed : seg.dashed,
-          };
-          const nextLabel =
-            patch.label !== undefined ? patch.label : seg.label;
-          if (nextLabel !== undefined && nextLabel.length > 0) {
-            updated.label = nextLabel;
-          }
-          return updated;
-        }),
-      },
-      true
-    );
-  }
-
-  function handleUpdateSelectedAngleLabel(id: string, label: string) {
-    applyChange(
-      {
-        ...current,
-        angleArcs: current.angleArcs.map((arc) =>
-          arc.id === id ? { ...arc, label } : arc
-        ),
-      },
-      true
-    );
-  }
-
-  function handleUpdateSelectedFreeLabel(id: string, text: string) {
-    applyChange(
-      {
-        ...current,
         labels: current.labels.map((lbl) =>
-          lbl.id === id ? { ...lbl, text } : lbl
+          lbl.id === labelId ? { ...lbl, text: nextKey } : lbl
         ),
       },
       true
@@ -1031,27 +1174,25 @@ export function Tab2GeometryCanvas({
             ? "border-[#FCD34D] bg-[#FFFBEB] text-[#78350F]"
             : "border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]";
 
-  // Contextual hint text
+  // Contextual hint text per step & tool
   let activeHint: BilingualString = UI_TEXT.tab2.hints.point;
-  if (activeTool === "select") {
-    activeHint = selected
-      ? UI_TEXT.tab2.hints.selectActive
-      : UI_TEXT.tab2.hints.selectEmpty;
-  } else if (activeTool === "point") {
-    activeHint = UI_TEXT.tab2.hints.point;
-  } else if (activeTool === "segment") {
+  if (effectiveStep === 1) {
+    activeHint = allSixPointsPlaced
+      ? UI_TEXT.tab2.pointChecklist.allPlaced
+      : UI_TEXT.tab2.hints.point;
+  } else if (effectiveTool === "segment") {
     activeHint =
       pendingPoints.length === 0
         ? UI_TEXT.tab2.hints.segmentStep1
         : UI_TEXT.tab2.hints.segmentStep2;
-  } else if (activeTool === "rightAngle") {
+  } else if (effectiveTool === "rightAngle") {
     activeHint =
       pendingPoints.length === 0
         ? UI_TEXT.tab2.hints.rightAngleStep1
         : pendingPoints.length === 1
           ? UI_TEXT.tab2.hints.rightAngleStep2
           : UI_TEXT.tab2.hints.rightAngleStep3;
-  } else if (activeTool === "angleArc") {
+  } else if (effectiveTool === "angleArc") {
     if (pendingAngleTriple) {
       activeHint = UI_TEXT.tab2.hints.angleArcPickLabel;
     } else if (pendingPoints.length === 0) {
@@ -1061,34 +1202,48 @@ export function Tab2GeometryCanvas({
     } else {
       activeHint = UI_TEXT.tab2.hints.angleArcStep3;
     }
-  } else if (activeTool === "label") {
-    activeHint = pendingLabelPos
-      ? UI_TEXT.tab2.hints.labelPickText
-      : UI_TEXT.tab2.hints.labelStep1;
-  } else if (activeTool === "eraser") {
-    activeHint = UI_TEXT.tab2.hints.eraser;
+  } else if (effectiveTool === "label") {
+    if (activeLabelPreset) {
+      activeHint = UI_TEXT.tab2.labelStepBar.clickToPlaceSelected;
+    } else if (pendingLabelPos) {
+      activeHint = UI_TEXT.tab2.hints.labelPickText;
+    } else {
+      activeHint = UI_TEXT.tab2.hints.labelStep1;
+    }
+  } else if (effectiveTool === "select") {
+    activeHint = selectedLabelId
+      ? UI_TEXT.tab2.hints.selectActive
+      : UI_TEXT.tab2.hints.selectEmpty;
+  } else if (effectiveTool === "eraser") {
+    activeHint =
+      effectiveStep === 2
+        ? UI_TEXT.tab2.hints.eraserSegments
+        : effectiveStep === 3
+          ? UI_TEXT.tab2.hints.eraserAngles
+          : UI_TEXT.tab2.hints.eraserLabels;
   }
 
-  const tools: readonly {
-    readonly id: GeometryTool;
+  const allToolsMeta: Record<
+    GeometryTool,
+    { readonly label: BilingualString; readonly icon: typeof PointDotIcon }
+  > = {
+    point: { label: UI_TEXT.tab2.tools.point, icon: PointDotIcon },
+    segment: { label: UI_TEXT.tab2.tools.segment, icon: SegmentLineIcon },
+    angleArc: { label: UI_TEXT.tab2.tools.angleArc, icon: AngleArcIcon },
+    rightAngle: { label: UI_TEXT.tab2.tools.rightAngle, icon: RightAngleIcon },
+    label: { label: UI_TEXT.tab2.tools.label, icon: TextLabelIcon },
+    select: { label: UI_TEXT.tab2.tools.select, icon: CursorPointerIcon },
+    eraser: { label: UI_TEXT.tab2.tools.eraser, icon: EraserIcon },
+  };
+
+  const stepTabs: readonly {
+    readonly step: DrawingStep;
     readonly label: BilingualString;
-    readonly icon: typeof PointDotIcon;
   }[] = [
-    { id: "select", label: UI_TEXT.tab2.tools.select, icon: CursorPointerIcon },
-    { id: "point", label: UI_TEXT.tab2.tools.point, icon: PointDotIcon },
-    { id: "segment", label: UI_TEXT.tab2.tools.segment, icon: SegmentLineIcon },
-    {
-      id: "rightAngle",
-      label: UI_TEXT.tab2.tools.rightAngle,
-      icon: RightAngleIcon,
-    },
-    {
-      id: "angleArc",
-      label: UI_TEXT.tab2.tools.angleArc,
-      icon: AngleArcIcon,
-    },
-    { id: "label", label: UI_TEXT.tab2.tools.label, icon: TextLabelIcon },
-    { id: "eraser", label: UI_TEXT.tab2.tools.eraser, icon: EraserIcon },
+    { step: 1, label: UI_TEXT.tab2.steps.step1 },
+    { step: 2, label: UI_TEXT.tab2.steps.step2 },
+    { step: 3, label: UI_TEXT.tab2.steps.step3 },
+    { step: 4, label: UI_TEXT.tab2.steps.step4 },
   ];
 
   const pointMap = new Map<string, DrawingPoint>();
@@ -1096,10 +1251,21 @@ export function Tab2GeometryCanvas({
     pointMap.set(pt.id, pt);
   }
 
-  // Rubber-band line preview in segment mode
+  // Hover validation preview for Step 1 Point Tool
+  const hoverValidation =
+    effectiveStep === 1 && nextRequiredPoint && cursorSvgPos
+      ? validateRequiredPointPlacement(
+          nextRequiredPoint,
+          cursorSvgPos,
+          placedPointsMap,
+          project
+        )
+      : null;
+
+  // Rubber-band line preview in segment mode (always solid style)
   const pendingStartPoint =
-    activeTool === "segment" && pendingPoints.length === 1
-      ? pointMap.get(pendingPoints[0]) ?? null
+    effectiveTool === "segment" && pendingPoints.length === 1
+      ? (pointMap.get(pendingPoints[0]) ?? null)
       : null;
 
   // Live arc preview when choosing an angle label
@@ -1112,40 +1278,42 @@ export function Tab2GeometryCanvas({
       })()
     : null;
 
-  const selectedPointObj =
-    selected?.kind === "point"
-      ? current.points.find((p) => p.id === selected.id) ?? null
-      : null;
-  const selectedSegmentObj =
-    selected?.kind === "segment"
-      ? current.segments.find((s) => s.id === selected.id) ?? null
-      : null;
-  const selectedRightAngleObj =
-    selected?.kind === "rightAngle"
-      ? current.rightAngles.find((ra) => ra.id === selected.id) ?? null
-      : null;
-  const selectedAngleArcObj =
-    selected?.kind === "angleArc"
-      ? current.angleArcs.find((arc) => arc.id === selected.id) ?? null
-      : null;
   const selectedLabelObj =
-    selected?.kind === "label"
-      ? current.labels.find((lbl) => lbl.id === selected.id) ?? null
+    effectiveStep === 4 && effectiveTool === "select" && selectedLabelId
+      ? (current.labels.find((lbl) => lbl.id === selectedLabelId) ?? null)
       : null;
 
+  const canGoPrevStep = effectiveStep > 1;
+  const canGoNextStep =
+    effectiveStep < 4 && (effectiveStep > 1 || allSixPointsPlaced);
+
   const canvasCursorClass =
-    activeTool === "select"
+    effectiveTool === "select"
       ? "cursor-grab active:cursor-grabbing"
-      : activeTool === "eraser"
+      : effectiveTool === "eraser"
         ? "cursor-pointer"
-        : "cursor-crosshair";
+        : effectiveStep === 1 && allSixPointsPlaced
+          ? "cursor-default"
+          : "cursor-crosshair";
+
+  const pointHitTargetsActive =
+    effectiveTool === "segment" ||
+    effectiveTool === "rightAngle" ||
+    effectiveTool === "angleArc";
+  const segmentHitTargetsActive =
+    effectiveStep === 2 && effectiveTool === "eraser";
+  const angleHitTargetsActive =
+    effectiveStep === 3 && effectiveTool === "eraser";
+  const labelHitTargetsActive =
+    effectiveStep === 4 &&
+    (effectiveTool === "select" || effectiveTool === "eraser");
 
   return (
     <section className="overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] shadow-sm">
       <div className={`h-1.5 w-full ${theme.accentBar}`} />
 
       {/* Compact Card Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] px-4 py-2.5 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] px-3 py-1.5">
         <div className="flex items-center gap-2.5">
           <span
             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${theme.iconBg} ${theme.iconText}`}
@@ -1178,7 +1346,7 @@ export function Tab2GeometryCanvas({
             <span className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs text-[var(--muted)]">
               <BilingualText
                 mode="inline"
-                en={`${UI_TEXT.tab2.needMoreBadge.en} (${current.points.length}/3 · ${current.segments.length}/3)`}
+                en={UI_TEXT.tab2.needMoreBadge.en}
                 vi={UI_TEXT.tab2.needMoreBadge.vi}
               />
             </span>
@@ -1217,8 +1385,9 @@ export function Tab2GeometryCanvas({
               drawing={current}
               fieldData={fieldData}
               showGrid={false}
+              valueOnly={true}
               accent={accent}
-              className="max-h-[calc(100vh-210px)]"
+              className="max-h-[calc(100vh-165px)]"
             />
             {isDrawingEmpty(current) ? (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[var(--page-bg)] p-4 text-center">
@@ -1233,37 +1402,138 @@ export function Tab2GeometryCanvas({
         </div>
       ) : (
         /* 2-Column Left-Right Interactive Workspace */
-        <div className="flex flex-col gap-3 p-3 lg:flex-row lg:items-start">
-          {/* Left Column: Vertical Compact Toolbar (~256px) */}
-          <aside className="w-full shrink-0 space-y-2.5 lg:w-[256px]">
-            {/* 7 Drawing Tools */}
+        <div className="flex flex-col gap-2 p-2 lg:flex-row lg:items-start">
+          {/* Left Column: 4-Step Guided Navigation + Step Tools + Shared Utilities */}
+          <aside className="w-full shrink-0 space-y-2.5 lg:w-[292px]">
+            {/* 1. 4-Step Stepper & Prev / Next Navigation */}
+            <div className="space-y-2 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] p-2">
+              <div
+                role="tablist"
+                aria-label={t(
+                  "4-step guided drawing sequence",
+                  "Quy trình vẽ hình 4 bước"
+                )}
+                className="grid grid-cols-2 gap-1.5"
+              >
+                {stepTabs.map(({ step, label }) => {
+                  const isCurrent = effectiveStep === step;
+                  const isLocked = step > 1 && !allSixPointsPlaced;
+                  const isStep1Complete = step === 1 && allSixPointsPlaced;
+
+                  const activeStepClass =
+                    accent === "red"
+                      ? "border-[var(--flagpole-hover)] bg-[var(--flagpole)] text-white shadow-xs"
+                      : "border-[var(--building-hover)] bg-[var(--building)] text-white shadow-xs";
+
+                  return (
+                    <button
+                      key={step}
+                      type="button"
+                      role="tab"
+                      aria-selected={isCurrent}
+                      disabled={isLocked}
+                      onClick={() => handleSelectStep(step)}
+                      className={`flex items-center justify-between gap-1 rounded-lg border px-2 py-1.5 text-left text-[11px] transition ${
+                        isCurrent
+                          ? activeStepClass
+                          : isLocked
+                            ? "cursor-not-allowed border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--muted-light)] opacity-60"
+                            : "cursor-pointer border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)]"
+                      }`}
+                    >
+                      <BilingualText
+                        en={label.en}
+                        vi={label.vi}
+                        tone={isCurrent ? "onDark" : "default"}
+                        className="min-w-0 leading-tight"
+                      />
+                      {isStep1Complete ? (
+                        <CheckCircleIcon
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            isCurrent ? "text-white" : "text-[var(--sync)]"
+                          }`}
+                        />
+                      ) : isLocked ? (
+                        <LockIcon className="h-3 w-3 shrink-0 opacity-70" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Prev / Next Step Bar */}
+              <div className="flex items-center justify-between gap-1.5 border-t border-[var(--border)] pt-1.5">
+                <button
+                  type="button"
+                  disabled={!canGoPrevStep}
+                  onClick={() => {
+                    if (effectiveStep > 1) {
+                      handleSelectStep((effectiveStep - 1) as DrawingStep);
+                    }
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--text)] transition hover:bg-[var(--surface-subtle)] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 rotate-180" />
+                  <BilingualText
+                    mode="inline"
+                    en={UI_TEXT.tab2.steps.prevBtn.en}
+                    vi={UI_TEXT.tab2.steps.prevBtn.vi}
+                  />
+                </button>
+
+                <span className="font-mono text-[11px] font-extrabold text-[var(--muted)]">
+                  {effectiveStep} / 4
+                </span>
+
+                <button
+                  type="button"
+                  disabled={!canGoNextStep}
+                  onClick={() => {
+                    if (effectiveStep < 4 && allSixPointsPlaced) {
+                      handleSelectStep((effectiveStep + 1) as DrawingStep);
+                    }
+                  }}
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold text-white shadow-2xs transition disabled:cursor-not-allowed disabled:bg-[var(--border)] disabled:text-[var(--muted)] ${theme.buttonBg}`}
+                >
+                  <BilingualText
+                    mode="inline"
+                    en={UI_TEXT.tab2.steps.nextBtn.en}
+                    vi={UI_TEXT.tab2.steps.nextBtn.vi}
+                    tone={canGoNextStep ? "onDark" : "default"}
+                  />
+                  <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" />
+                </button>
+              </div>
+            </div>
+
+            {/* 2. Step-Scoped Tools Toolbar */}
             <div
               role="toolbar"
-              aria-label={t(
-                "Geometry drawing tools",
-                "Công cụ vẽ hình học"
-              )}
-              className="grid grid-cols-2 gap-1.5 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] p-2"
+              aria-label={t("Step drawing tools", "Công cụ của bước hiện tại")}
+              className={`grid gap-1.5 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] p-2 ${
+                allowedTools.length === 1 ? "grid-cols-1" : "grid-cols-2"
+              }`}
             >
-              {tools.map((tool) => {
-                const Icon = tool.icon;
-                const isActive = activeTool === tool.id;
+              {allowedTools.map((toolId, idx) => {
+                const toolMeta = allToolsMeta[toolId];
+                const Icon = toolMeta.icon;
+                const isActive = effectiveTool === toolId;
+                const spanFull =
+                  allowedTools.length === 3 && idx === 0 ? "col-span-2" : "";
                 const activeClass =
-                  tool.id === "eraser"
-                    ? "border-[var(--text)] bg-[var(--text)] text-white shadow-md ring-2 ring-[var(--dot-offline)] ring-offset-1"
+                  toolId === "eraser"
+                    ? "border-[var(--text)] bg-[var(--text)] text-white shadow-sm ring-2 ring-[var(--dot-offline)] ring-offset-1"
                     : accent === "red"
-                      ? "border-[var(--flagpole-hover)] bg-[var(--flagpole)] text-white shadow-md ring-2 ring-[var(--flagpole-border-strong)] ring-offset-1"
-                      : "border-[var(--building-hover)] bg-[var(--building)] text-white shadow-md ring-2 ring-[var(--building-border-strong)] ring-offset-1";
+                      ? "border-[var(--flagpole-hover)] bg-[var(--flagpole)] text-white shadow-sm ring-2 ring-[var(--flagpole-border-strong)] ring-offset-1"
+                      : "border-[var(--building-hover)] bg-[var(--building)] text-white shadow-sm ring-2 ring-[var(--building-border-strong)] ring-offset-1";
 
                 return (
                   <button
-                    key={tool.id}
+                    key={toolId}
                     type="button"
                     aria-pressed={isActive}
-                    onClick={() => handleSelectTool(tool.id)}
-                    className={`flex items-center gap-2 rounded-lg border-2 px-2.5 py-2 text-left text-[11px] transition ${
-                      tool.id === "select" ? "col-span-2" : ""
-                    } ${
+                    onClick={() => handleSelectTool(toolId)}
+                    className={`flex cursor-pointer items-center gap-2 rounded-lg border-2 px-2.5 py-1.5 text-left text-[11px] transition ${spanFull} ${
                       isActive
                         ? activeClass
                         : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:border-[var(--muted)] hover:bg-[var(--surface-subtle)]"
@@ -1271,8 +1541,8 @@ export function Tab2GeometryCanvas({
                   >
                     <Icon className="h-4 w-4 shrink-0" />
                     <BilingualText
-                      en={tool.label.en}
-                      vi={tool.label.vi}
+                      en={toolMeta.label.en}
+                      vi={toolMeta.label.vi}
                       tone={isActive ? "onDark" : "default"}
                       className="min-w-0 leading-tight"
                     />
@@ -1281,100 +1551,116 @@ export function Tab2GeometryCanvas({
               })}
             </div>
 
-            {/* Custom Next Point Name Input (Point mode) */}
-            {activeTool === "point" ? (
-              <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] p-2.5">
+            {/* Step 1 Only: 6 Mandatory Points Checklist (A -> B -> C -> H -> D -> E) */}
+            {effectiveStep === 1 ? (
+              <div className="space-y-1.5 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] p-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="tab2-next-point-name"
-                    className="text-[11px] font-semibold text-[var(--text)]"
-                  >
-                    <BilingualText
-                      mode="inline"
-                      en={UI_TEXT.tab2.pickers.nextPointName.en}
-                      vi={UI_TEXT.tab2.pickers.nextPointName.vi}
-                    />
-                  </label>
-                  <input
-                    id="tab2-next-point-name"
-                    type="text"
-                    maxLength={8}
-                    placeholder={autoPointName}
-                    value={nextPointNameInput}
-                    onChange={(event) => setCustomPointName(event.target.value)}
-                    className="w-16 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2 py-1 text-center font-mono text-sm font-extrabold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
+                  <BilingualText
+                    mode="inline"
+                    en={UI_TEXT.tab2.pointChecklist.heading.en}
+                    vi={UI_TEXT.tab2.pointChecklist.heading.vi}
+                    className="text-[11px] text-[var(--muted)]"
                   />
+                  <span className="rounded bg-[var(--card-bg)] px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-[var(--text)]">
+                    {placedPointsMap.size}/6
+                  </span>
                 </div>
-                <div className="grid grid-cols-4 gap-1">
-                  {POINT_QUICK_NAMES.map((chip) => {
-                    const isChipActive =
-                      nextPointNameInput.trim().toUpperCase() === chip;
+
+                <ol className="space-y-1">
+                  {REQUIRED_POINTS.map((ptName) => {
+                    const isPlaced = placedPointsMap.has(ptName);
+                    const isNext = nextRequiredPoint === ptName;
+                    const roleDesc = getRequiredPointRole(ptName, project);
+
+                    const rowClass = isPlaced
+                      ? "border-[var(--sync-border)] bg-[var(--sync-soft)]"
+                      : isNext
+                        ? `${theme.cardBorderSelected} ${theme.cardBgSelected} shadow-2xs`
+                        : "border-[var(--border)] bg-[var(--card-bg)] opacity-75";
+
+                    const badgeClass = isPlaced
+                      ? "bg-[var(--sync)] text-white"
+                      : isNext
+                        ? accent === "red"
+                          ? "bg-[var(--flagpole)] text-white"
+                          : "bg-[var(--building)] text-white"
+                        : "border border-[var(--border-strong)] bg-[var(--page-bg)] text-[var(--muted)]";
+
                     return (
-                      <button
-                        key={chip}
-                        type="button"
-                        onClick={() => setCustomPointName(chip)}
-                        className={`cursor-pointer rounded-md border py-1 font-mono text-xs font-extrabold transition ${
-                          isChipActive
-                            ? `${theme.buttonBg} border-transparent text-white shadow-2xs`
-                            : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
-                        }`}
+                      <li
+                        key={ptName}
+                        className={`flex items-start gap-2 rounded-lg border px-2 py-1.5 transition ${rowClass}`}
                       >
-                        {chip}
-                      </button>
+                        <span
+                          className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-xs font-black ${badgeClass}`}
+                        >
+                          {isPlaced ? (
+                            <CheckIcon className="h-3.5 w-3.5" />
+                          ) : (
+                            ptName
+                          )}
+                        </span>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-mono text-xs font-extrabold text-[var(--text)]">
+                              {ptName}
+                            </span>
+                            {isNext ? (
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${theme.badgeBg}`}
+                              >
+                                <BilingualText
+                                  mode="inline"
+                                  en={UI_TEXT.tab2.pointChecklist.placeNow.en}
+                                  vi={UI_TEXT.tab2.pointChecklist.placeNow.vi}
+                                  tone={theme.subtitleTone}
+                                />
+                              </span>
+                            ) : null}
+                          </div>
+                          <BilingualText
+                            en={roleDesc.en}
+                            vi={roleDesc.vi}
+                            className="text-[11px] leading-snug"
+                            enClassName="font-medium text-[var(--text)]"
+                            viClassName="text-[10.5px]"
+                          />
+                        </div>
+                      </li>
                     );
                   })}
-                </div>
+                </ol>
               </div>
             ) : null}
 
-            {/* Segment Solid / Dashed Toggle */}
-            {activeTool === "segment" ? (
-              <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] p-2">
-                <button
-                  type="button"
-                  aria-pressed={!segmentDashed}
-                  onClick={() => setSegmentDashed(false)}
-                  className={`rounded-lg border-2 px-2 py-1.5 text-center text-xs font-bold transition ${
-                    !segmentDashed
-                      ? "border-[var(--text)] bg-[var(--text)] text-white"
-                      : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
-                  }`}
-                >
-                  <BilingualText
-                    en={UI_TEXT.tab2.solid.en}
-                    vi={UI_TEXT.tab2.solid.vi}
-                    tone={!segmentDashed ? "onDark" : "default"}
-                    className="items-center"
-                  />
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={segmentDashed}
-                  onClick={() => setSegmentDashed(true)}
-                  className={`rounded-lg border-2 px-2 py-1.5 text-center text-xs font-bold transition ${
-                    segmentDashed
-                      ? "border-[var(--text)] bg-[var(--text)] text-white"
-                      : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
-                  }`}
-                >
-                  <BilingualText
-                    en={UI_TEXT.tab2.dashed.en}
-                    vi={UI_TEXT.tab2.dashed.vi}
-                    tone={segmentDashed ? "onDark" : "default"}
-                    className="items-center"
-                  />
-                </button>
-              </div>
-            ) : null}
+            {/* Contextual Step Hint Box */}
+            <div
+              className={`rounded-xl border px-3 py-2 text-xs ${
+                effectiveStep === 1 && allSixPointsPlaced
+                  ? "border-[var(--sync-border)] bg-[var(--sync-soft)] text-[var(--sync-text)]"
+                  : "border-[var(--border)] bg-[var(--page-bg)]"
+              }`}
+            >
+              <BilingualText
+                en={activeHint.en}
+                vi={activeHint.vi}
+                tone={
+                  effectiveStep === 1 && allSixPointsPlaced
+                    ? "emerald"
+                    : "default"
+                }
+                className="leading-snug"
+              />
+            </div>
 
-            {/* Snap, Undo, Clear */}
+            {/* 3. Shared Compact Utilities (Snap 20px ON by default, Undo, Clear) */}
             <div className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] p-2">
               <button
                 type="button"
                 aria-pressed={snapToGrid}
                 onClick={() => setSnapToGrid((prev) => !prev)}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg border-2 px-2.5 py-1.5 text-xs transition ${
+                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-2 px-2.5 py-1.5 text-xs transition ${
                   snapToGrid
                     ? "border-[var(--text)] bg-[var(--text)] text-white"
                     : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
@@ -1405,7 +1691,7 @@ export function Tab2GeometryCanvas({
                   type="button"
                   disabled={history.length === 0}
                   onClick={handleUndo}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2 py-1.5 text-[11px] text-[var(--text)] transition hover:border-[var(--muted)] hover:bg-[var(--surface-subtle)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2 py-1.5 text-[11px] text-[var(--text)] transition hover:border-[var(--muted)] hover:bg-[var(--surface-subtle)] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <UndoIcon className="h-3.5 w-3.5 shrink-0" />
                   <BilingualText
@@ -1423,7 +1709,7 @@ export function Tab2GeometryCanvas({
                   type="button"
                   disabled={isDrawingEmpty(current)}
                   onClick={() => setConfirmClearOpen((prev) => !prev)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2 py-1.5 text-[11px] text-[#7F1D1D] transition hover:border-[#FCA5A5] hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2 py-1.5 text-[11px] text-[#7F1D1D] transition hover:border-[#FCA5A5] hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <TrashIcon className="h-3.5 w-3.5 shrink-0" />
                   <BilingualText
@@ -1435,7 +1721,7 @@ export function Tab2GeometryCanvas({
               </div>
             </div>
 
-            {/* Inline Clear Confirmation (Sidebar) */}
+            {/* Inline Clear Confirmation */}
             {confirmClearOpen ? (
               <div
                 role="alert"
@@ -1473,33 +1759,38 @@ export function Tab2GeometryCanvas({
                 </div>
               </div>
             ) : null}
-
-            {/* Contextual Hint Box */}
-            <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] px-3 py-2.5 text-xs">
-              <BilingualText
-                en={activeHint.en}
-                vi={activeHint.vi}
-                className="leading-snug"
-              />
-              {activeTool === "point" ? (
-                <div
-                  className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold ${theme.badgeBg}`}
-                >
-                  <BilingualText
-                    mode="inline"
-                    en={`Next: ${getNextPointName(current.points)}`}
-                    vi={`Tiếp theo: ${getNextPointName(current.points)}`}
-                    tone={theme.subtitleTone}
-                  />
-                </div>
-              ) : null}
-            </div>
           </aside>
 
-          {/* Right Column: Pickers + SVG Canvas + Selection Inspector */}
+          {/* Right Column: Step Bars / Error Alert + SVG Canvas + Step 4 Inspector */}
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            {/* 1-Tap Angle Label Picker */}
-            {pendingAngleTriple ? (
+            {/* Step 1 Invalid Placement Alert Banner */}
+            {activePointError ? (
+              <div
+                role="alert"
+                className="flex items-start justify-between gap-2.5 rounded-xl border-2 border-[#FCA5A5] bg-[#FEF2F2] px-3.5 py-2.5 text-[#7F1D1D] shadow-2xs"
+              >
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#B91C1C]" />
+                  <BilingualText
+                    en={activePointError.message.en}
+                    vi={activePointError.message.vi}
+                    tone="danger"
+                    className="text-xs sm:text-sm"
+                  />
+                </div>
+                <button
+                  type="button"
+                  aria-label={t("Dismiss error", "Đóng thông báo")}
+                  onClick={() => setPointError(null)}
+                  className="shrink-0 rounded-md p-1 text-[#7F1D1D] transition hover:bg-[#FEE2E2]"
+                >
+                  <CloseIcon className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : null}
+
+            {/* Step 3: 1-Tap Angle Label Picker */}
+            {effectiveStep === 3 && pendingAngleTriple ? (
               <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-[#FCD34D] bg-[#FFFBEB] p-2.5">
                 <div className="flex flex-wrap gap-1.5">
                   {ANGLE_QUICK_LABELS.map((lbl) => (
@@ -1507,7 +1798,7 @@ export function Tab2GeometryCanvas({
                       key={lbl}
                       type="button"
                       onClick={() => handleCommitAngleArc(lbl)}
-                      className="rounded-lg border-2 border-[#FCD34D] bg-white px-2.5 py-1 text-sm font-extrabold text-[#1C1917] transition hover:bg-[#FEF3C7]"
+                      className="cursor-pointer rounded-lg border-2 border-[#FCD34D] bg-white px-2.5 py-1 text-sm font-extrabold text-[#1C1917] transition hover:bg-[#FEF3C7]"
                     >
                       {formatDynamicDiagramLabel(lbl, fieldData)}
                     </button>
@@ -1557,74 +1848,87 @@ export function Tab2GeometryCanvas({
               </div>
             ) : null}
 
-            {/* 1-Tap Free Label Picker */}
-            {pendingLabelPos ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-[#FCD34D] bg-[#FFFBEB] p-2.5">
-                <div className="flex flex-wrap gap-1.5">
-                  {TEXT_QUICK_SUGGESTIONS.map((item) => {
-                    const rawLabel =
-                      item.en === item.vi
-                        ? item.en
-                        : lang === "vi"
-                          ? item.vi
-                          : item.en;
-                    const displayQuickLabel = formatDynamicDiagramLabel(
-                      item.en === item.vi ? item.en : t(item.en, item.vi),
-                      fieldData
-                    );
-                    return (
-                      <button
-                        key={item.en}
-                        type="button"
-                        onClick={() => handleCommitLabel(rawLabel)}
-                        className="rounded-lg border-2 border-[#FCD34D] bg-white px-2.5 py-1 text-xs font-extrabold text-[#1C1917] transition hover:bg-[#FEF3C7] sm:text-sm"
-                      >
-                        {displayQuickLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    handleCommitLabel(customLabelText);
-                  }}
-                  className="flex flex-1 flex-wrap items-center gap-1.5"
-                >
-                  <input
-                    type="text"
-                    placeholder={t(
-                      UI_TEXT.tab2.pickers.customPlaceholder.en,
-                      UI_TEXT.tab2.pickers.customPlaceholder.vi
-                    )}
-                    value={customLabelText}
-                    onChange={(event) => setCustomLabelText(event.target.value)}
-                    className="min-w-[140px] flex-1 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-sm font-semibold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
+            {/* Step 4: Persistent 2-Button Data Label Bar (h₀ & AB only, value-only on diagram) */}
+            {effectiveStep === 4 && effectiveTool === "label" ? (
+              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border-2 border-[#FCD34D] bg-[#FFFBEB] px-3 py-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <BilingualText
+                    mode="inline"
+                    en={UI_TEXT.tab2.labelStepBar.title.en}
+                    vi={UI_TEXT.tab2.labelStepBar.title.vi}
+                    tone="amber"
+                    className="text-xs"
                   />
-                  <button
-                    type="submit"
-                    disabled={customLabelText.trim().length === 0}
-                    className={`rounded-lg px-3 py-1 text-xs font-bold text-white transition disabled:opacity-45 ${theme.buttonBg}`}
-                  >
+                  <div className="flex flex-wrap items-center gap-2">
+                    {STEP4_DATA_LABELS.map((labelKey) => {
+                      const previewVal = formatDynamicDiagramLabel(
+                        labelKey,
+                        fieldData,
+                        { valueOnly: true }
+                      );
+                      const isSelectedPreset = activeLabelPreset === labelKey;
+
+                      return (
+                        <button
+                          key={labelKey}
+                          type="button"
+                          aria-pressed={isSelectedPreset}
+                          onClick={() => handleClickStep4LabelButton(labelKey)}
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 px-3 py-1 font-mono text-xs font-extrabold transition sm:text-sm ${
+                            isSelectedPreset
+                              ? `${theme.buttonBg} border-transparent text-white shadow-xs ring-2 ring-[#F59E0B] ring-offset-1`
+                              : "border-[#FCD34D] bg-white text-[#1C1917] hover:bg-[#FEF3C7]"
+                          }`}
+                        >
+                          <span>{labelKey}</span>
+                          <span
+                            className={
+                              isSelectedPreset
+                                ? "text-white/85"
+                                : "text-[#78350F]"
+                            }
+                          >
+                            ({previewVal})
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {pendingLabelPos || activeLabelPreset ? (
+                  <div className="flex items-center gap-2">
                     <BilingualText
                       mode="inline"
-                      en={UI_TEXT.tab2.pickers.addLabelBtn.en}
-                      vi={UI_TEXT.tab2.pickers.addLabelBtn.vi}
-                      tone="onDark"
+                      en={
+                        activeLabelPreset
+                          ? UI_TEXT.tab2.labelStepBar.clickToPlaceSelected.en
+                          : UI_TEXT.tab2.labelStepBar.tapChipForPin.en
+                      }
+                      vi={
+                        activeLabelPreset
+                          ? UI_TEXT.tab2.labelStepBar.clickToPlaceSelected.vi
+                          : UI_TEXT.tab2.labelStepBar.tapChipForPin.vi
+                      }
+                      tone="amber"
+                      className="text-[11px]"
                     />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPendingLabelPos(null)}
-                    className="rounded-lg border border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--surface-subtle)]"
-                  >
-                    <BilingualText
-                      mode="inline"
-                      en={UI_TEXT.tab2.cancel.en}
-                      vi={UI_TEXT.tab2.cancel.vi}
-                    />
-                  </button>
-                </form>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPendingLabelPos(null);
+                        setActiveLabelPreset(null);
+                      }}
+                      className="rounded-lg border border-[var(--border)] bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--muted)] hover:bg-[var(--surface-subtle)]"
+                    >
+                      <BilingualText
+                        mode="inline"
+                        en={UI_TEXT.tab2.cancel.en}
+                        vi={UI_TEXT.tab2.cancel.vi}
+                      />
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
 
@@ -1643,34 +1947,96 @@ export function Tab2GeometryCanvas({
                   setCursorSvgPos(null);
                   setHoveredDeleteId(null);
                 }}
-                className={`block aspect-[5/3] max-h-[calc(100vh-210px)] w-full touch-none select-none bg-[var(--card-bg)] ${canvasCursorClass}`}
+                className={`block aspect-[5/3] max-h-[calc(100vh-165px)] w-full touch-none select-none bg-[var(--card-bg)] ${canvasCursorClass}`}
               >
                 <GeometryLayers
                   drawing={current}
                   fieldData={fieldData}
                   showGrid={true}
+                  valueOnly={true}
                   accent={accent}
-                  selectedId={selected?.id ?? null}
+                  selectedId={
+                    effectiveStep === 4 && effectiveTool === "select"
+                      ? selectedLabelId
+                      : null
+                  }
                   highlightedPointIds={pendingPoints}
                   hoveredDeleteId={
-                    activeTool === "eraser" ? hoveredDeleteId : null
+                    effectiveTool === "eraser" ? hoveredDeleteId : null
                   }
                 />
 
-                {/* Preview Snap Dot for Point Tool */}
-                {activeTool === "point" && cursorSvgPos ? (
-                  <circle
-                    cx={cursorSvgPos.x}
-                    cy={cursorSvgPos.y}
-                    r={6}
-                    fill="rgba(28, 25, 23, 0.25)"
-                    stroke="#1C1917"
-                    strokeWidth={1.5}
-                    pointerEvents="none"
-                  />
+                {/* Preview Snap Dot + Next Point Letter for Step 1 Point Tool */}
+                {effectiveStep === 1 &&
+                nextRequiredPoint &&
+                cursorSvgPos &&
+                hoverValidation ? (
+                  <g pointerEvents="none">
+                    <circle
+                      cx={
+                        hoverValidation.ok
+                          ? hoverValidation.point.x
+                          : cursorSvgPos.x
+                      }
+                      cy={
+                        hoverValidation.ok
+                          ? hoverValidation.point.y
+                          : cursorSvgPos.y
+                      }
+                      r={6.5}
+                      fill={
+                        hoverValidation.ok
+                          ? "rgba(21, 128, 61, 0.28)"
+                          : "rgba(28, 25, 23, 0.22)"
+                      }
+                      stroke={hoverValidation.ok ? "#15803D" : "#57534E"}
+                      strokeWidth={1.8}
+                    />
+                    <text
+                      x={
+                        (hoverValidation.ok
+                          ? hoverValidation.point.x
+                          : cursorSvgPos.x) + 12
+                      }
+                      y={
+                        (hoverValidation.ok
+                          ? hoverValidation.point.y
+                          : cursorSvgPos.y) - 10
+                      }
+                      fontSize={14}
+                      fontWeight={800}
+                      fill={hoverValidation.ok ? "#15803D" : "#57534E"}
+                      paintOrder="stroke"
+                      stroke="#FFFFFF"
+                      strokeWidth={3.5}
+                    >
+                      {nextRequiredPoint}
+                    </text>
+                  </g>
                 ) : null}
 
-                {/* Rubber-band Line Preview for Segment Tool */}
+                {/* Subtle Warning Marker at Invalid Click Location in Step 1 */}
+                {activePointError && activePointError.showPulse ? (
+                  <g pointerEvents="none">
+                    <circle
+                      cx={activePointError.pos.x}
+                      cy={activePointError.pos.y}
+                      r={16}
+                      fill="rgba(185, 28, 28, 0.14)"
+                      stroke="#B91C1C"
+                      strokeWidth={2}
+                      strokeDasharray="4 3"
+                    />
+                    <path
+                      d={`M ${activePointError.pos.x - 5} ${activePointError.pos.y - 5} L ${activePointError.pos.x + 5} ${activePointError.pos.y + 5} M ${activePointError.pos.x + 5} ${activePointError.pos.y - 5} L ${activePointError.pos.x - 5} ${activePointError.pos.y + 5}`}
+                      stroke="#B91C1C"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                    />
+                  </g>
+                ) : null}
+
+                {/* Rubber-band Solid Line Preview for Step 2 Segment Tool */}
                 {pendingStartPoint && cursorSvgPos ? (
                   <line
                     x1={pendingStartPoint.x}
@@ -1678,13 +2044,13 @@ export function Tab2GeometryCanvas({
                     x2={cursorSvgPos.x}
                     y2={cursorSvgPos.y}
                     stroke="#0369A1"
-                    strokeWidth={2}
-                    strokeDasharray={segmentDashed ? "6 6" : "4 3"}
+                    strokeWidth={2.2}
+                    strokeDasharray="4 3"
                     pointerEvents="none"
                   />
                 ) : null}
 
-                {/* Live Arc Preview while picking angle label */}
+                {/* Live Arc Preview while picking angle label in Step 3 */}
                 {previewAngleGeo ? (
                   <g pointerEvents="none">
                     <path
@@ -1700,8 +2066,8 @@ export function Tab2GeometryCanvas({
                   </g>
                 ) : null}
 
-                {/* Pin Marker while typing Free Label */}
-                {pendingLabelPos ? (
+                {/* Pin Marker while placing Step 4 Value Label */}
+                {effectiveStep === 4 && pendingLabelPos ? (
                   <g pointerEvents="none">
                     <circle
                       cx={pendingLabelPos.x}
@@ -1714,270 +2080,250 @@ export function Tab2GeometryCanvas({
                   </g>
                 ) : null}
 
-                {/* Transparent Interactive Hit Targets (Segments -> Angles -> Labels -> Points) */}
+                {/* Step-Scoped Transparent Interactive Hit Targets */}
                 <g>
-                  <g
-                    pointerEvents={
-                      activeTool === "select" || activeTool === "eraser"
-                        ? "auto"
-                        : "none"
-                    }
-                  >
+                  {/* Step 2 Eraser: Segment Hit Targets */}
+                  <g pointerEvents={segmentHitTargetsActive ? "auto" : "none"}>
                     {current.segments.map((seg) => {
-                    const p1 = pointMap.get(seg.fromId);
-                    const p2 = pointMap.get(seg.toId);
-                    if (!p1 || !p2) {
-                      return null;
-                    }
-                    const displaySegLabel =
-                      seg.label && seg.label.trim().length > 0
-                        ? formatDynamicDiagramLabel(seg.label, fieldData)
-                        : "";
-                    const lblPos = displaySegLabel
-                      ? computeSegmentLabelPos(p1, p2)
-                      : null;
-                    const segHitW = displaySegLabel
-                      ? estimatePillWidth(displaySegLabel, 38) + 12
-                      : 0;
-                    const segHitX = lblPos
-                      ? Math.max(
-                          segHitW / 2 + 4,
-                          Math.min(SVG_WIDTH - segHitW / 2 - 4, lblPos.x)
-                        )
-                      : 0;
+                      const p1 = pointMap.get(seg.fromId);
+                      const p2 = pointMap.get(seg.toId);
+                      if (!p1 || !p2) {
+                        return null;
+                      }
+                      const displaySegLabel =
+                        seg.label && seg.label.trim().length > 0
+                          ? formatDynamicDiagramLabel(seg.label, fieldData, {
+                              valueOnly: true,
+                            })
+                          : "";
+                      const lblPos = displaySegLabel
+                        ? computeSegmentLabelPos(p1, p2)
+                        : null;
+                      const segHitW = displaySegLabel
+                        ? estimatePillWidth(displaySegLabel, 38) + 12
+                        : 0;
+                      const segHitX = lblPos
+                        ? Math.max(
+                            segHitW / 2 + 4,
+                            Math.min(SVG_WIDTH - segHitW / 2 - 4, lblPos.x)
+                          )
+                        : 0;
 
-                    return (
-                      <g
-                        key={`hit-${seg.id}`}
-                        onPointerEnter={() => {
-                          if (activeTool === "eraser") {
-                            setHoveredDeleteId(seg.id);
-                          }
-                        }}
-                        onPointerLeave={() => {
-                          if (hoveredDeleteId === seg.id) {
-                            setHoveredDeleteId(null);
-                          }
-                        }}
-                        onPointerDown={(event) => {
-                          event.stopPropagation();
-                          if (activeTool === "eraser") {
-                            setHoveredDeleteId(null);
-                            deleteObjectByTarget({
-                              kind: "segment",
-                              id: seg.id,
-                            });
-                          } else if (activeTool === "select") {
-                            setSelected({ kind: "segment", id: seg.id });
-                          }
-                        }}
-                        className={
-                          activeTool === "select" || activeTool === "eraser"
-                            ? "cursor-pointer"
-                            : undefined
-                        }
-                      >
-                        <line
-                          x1={p1.x}
-                          y1={p1.y}
-                          x2={p2.x}
-                          y2={p2.y}
-                          stroke="transparent"
-                          strokeWidth={18}
+                      return (
+                        <g
+                          key={`hit-${seg.id}`}
+                          onPointerEnter={() => {
+                            if (segmentHitTargetsActive) {
+                              setHoveredDeleteId(seg.id);
+                            }
+                          }}
+                          onPointerLeave={() => {
+                            if (hoveredDeleteId === seg.id) {
+                              setHoveredDeleteId(null);
+                            }
+                          }}
+                          onPointerDown={(event) => {
+                            event.stopPropagation();
+                            if (segmentHitTargetsActive) {
+                              setHoveredDeleteId(null);
+                              deleteObjectByTarget({
+                                kind: "segment",
+                                id: seg.id,
+                              });
+                            }
+                          }}
+                          className="cursor-pointer"
+                        >
+                          <line
+                            x1={p1.x}
+                            y1={p1.y}
+                            x2={p2.x}
+                            y2={p2.y}
+                            stroke="transparent"
+                            strokeWidth={18}
+                          />
+                          {lblPos ? (
+                            <rect
+                              x={segHitX - segHitW / 2}
+                              y={lblPos.y - 16}
+                              width={segHitW}
+                              height={32}
+                              fill="transparent"
+                            />
+                          ) : null}
+                        </g>
+                      );
+                    })}
+                  </g>
+
+                  {/* Step 3 Eraser: Right Angle & Angle Arc Hit Targets */}
+                  <g pointerEvents={angleHitTargetsActive ? "auto" : "none"}>
+                    {current.rightAngles.map((ra) => {
+                      const v = pointMap.get(ra.vertexId);
+                      const leg1 = pointMap.get(ra.leg1Id);
+                      const leg2 = pointMap.get(ra.leg2Id);
+                      if (!v || !leg1 || !leg2) {
+                        return null;
+                      }
+                      const geo = computeRightAngleCorners(v, leg1, leg2, 14);
+                      if (!geo) {
+                        return null;
+                      }
+
+                      return (
+                        <circle
+                          key={`hit-${ra.id}`}
+                          cx={geo.c2.x}
+                          cy={geo.c2.y}
+                          r={18}
+                          fill="transparent"
+                          onPointerEnter={() => {
+                            if (angleHitTargetsActive) {
+                              setHoveredDeleteId(ra.id);
+                            }
+                          }}
+                          onPointerLeave={() => {
+                            if (hoveredDeleteId === ra.id) {
+                              setHoveredDeleteId(null);
+                            }
+                          }}
+                          onPointerDown={(event) => {
+                            event.stopPropagation();
+                            if (angleHitTargetsActive) {
+                              setHoveredDeleteId(null);
+                              deleteObjectByTarget({
+                                kind: "rightAngle",
+                                id: ra.id,
+                              });
+                            }
+                          }}
+                          className="cursor-pointer"
                         />
-                        {lblPos ? (
+                      );
+                    })}
+
+                    {current.angleArcs.map((arc) => {
+                      const v = pointMap.get(arc.vertexId);
+                      const arm1 = pointMap.get(arc.arm1Id);
+                      const arm2 = pointMap.get(arc.arm2Id);
+                      if (!v || !arm1 || !arm2) {
+                        return null;
+                      }
+                      const geo = computeAngleArcData(v, arm1, arm2, 34);
+                      if (!geo) {
+                        return null;
+                      }
+
+                      const displayArcLabel = formatDynamicDiagramLabel(
+                        arc.label,
+                        fieldData,
+                        { valueOnly: true }
+                      );
+                      const arcLabelW =
+                        displayArcLabel.trim().length > 0
+                          ? estimatePillWidth(displayArcLabel, 28)
+                          : 28;
+                      const arcHitW = arcLabelW + 12;
+                      const arcLabelPos = computeAngleLabelPosOnBisector(
+                        v,
+                        arm1,
+                        arm2,
+                        geo,
+                        arcLabelW,
+                        22,
+                        true
+                      );
+
+                      return (
+                        <g
+                          key={`hit-${arc.id}`}
+                          onPointerEnter={() => {
+                            if (angleHitTargetsActive) {
+                              setHoveredDeleteId(arc.id);
+                            }
+                          }}
+                          onPointerLeave={() => {
+                            if (hoveredDeleteId === arc.id) {
+                              setHoveredDeleteId(null);
+                            }
+                          }}
+                          onPointerDown={(event) => {
+                            event.stopPropagation();
+                            if (angleHitTargetsActive) {
+                              setHoveredDeleteId(null);
+                              deleteObjectByTarget({
+                                kind: "angleArc",
+                                id: arc.id,
+                              });
+                            }
+                          }}
+                          className="cursor-pointer"
+                        >
+                          <path
+                            d={geo.arcPath}
+                            fill="none"
+                            stroke="transparent"
+                            strokeWidth={18}
+                          />
                           <rect
-                            x={segHitX - segHitW / 2}
-                            y={lblPos.y - 16}
-                            width={segHitW}
+                            x={arcLabelPos.x - arcHitW / 2}
+                            y={arcLabelPos.y - 16}
+                            width={arcHitW}
                             height={32}
                             fill="transparent"
                           />
-                        ) : null}
-                      </g>
-                    );
-                  })}
-
-                  {current.rightAngles.map((ra) => {
-                    const v = pointMap.get(ra.vertexId);
-                    const leg1 = pointMap.get(ra.leg1Id);
-                    const leg2 = pointMap.get(ra.leg2Id);
-                    if (!v || !leg1 || !leg2) {
-                      return null;
-                    }
-                    const geo = computeRightAngleCorners(v, leg1, leg2, 14);
-                    if (!geo) {
-                      return null;
-                    }
-
-                    return (
-                      <circle
-                        key={`hit-${ra.id}`}
-                        cx={geo.c2.x}
-                        cy={geo.c2.y}
-                        r={18}
-                        fill="transparent"
-                        onPointerEnter={() => {
-                          if (activeTool === "eraser") {
-                            setHoveredDeleteId(ra.id);
-                          }
-                        }}
-                        onPointerLeave={() => {
-                          if (hoveredDeleteId === ra.id) {
-                            setHoveredDeleteId(null);
-                          }
-                        }}
-                        onPointerDown={(event) => {
-                          event.stopPropagation();
-                          if (activeTool === "eraser") {
-                            setHoveredDeleteId(null);
-                            deleteObjectByTarget({
-                              kind: "rightAngle",
-                              id: ra.id,
-                            });
-                          } else if (activeTool === "select") {
-                            setSelected({ kind: "rightAngle", id: ra.id });
-                          }
-                        }}
-                        className={
-                          activeTool === "select" || activeTool === "eraser"
-                            ? "cursor-pointer"
-                            : undefined
-                        }
-                      />
-                    );
-                  })}
-
-                  {current.angleArcs.map((arc) => {
-                    const v = pointMap.get(arc.vertexId);
-                    const arm1 = pointMap.get(arc.arm1Id);
-                    const arm2 = pointMap.get(arc.arm2Id);
-                    if (!v || !arm1 || !arm2) {
-                      return null;
-                    }
-                    const geo = computeAngleArcData(v, arm1, arm2, 34);
-                    if (!geo) {
-                      return null;
-                    }
-
-                    const displayArcLabel = formatDynamicDiagramLabel(
-                      arc.label,
-                      fieldData
-                    );
-                    const arcLabelW =
-                      displayArcLabel.trim().length > 0
-                        ? estimatePillWidth(displayArcLabel, 28)
-                        : 28;
-                    const arcHitW = arcLabelW + 12;
-                    const arcLabelPos = computeAngleLabelPosOnBisector(
-                      v,
-                      arm1,
-                      arm2,
-                      geo,
-                      arcLabelW,
-                      22,
-                      true
-                    );
-
-                    return (
-                      <g
-                        key={`hit-${arc.id}`}
-                        onPointerEnter={() => {
-                          if (activeTool === "eraser") {
-                            setHoveredDeleteId(arc.id);
-                          }
-                        }}
-                        onPointerLeave={() => {
-                          if (hoveredDeleteId === arc.id) {
-                            setHoveredDeleteId(null);
-                          }
-                        }}
-                        onPointerDown={(event) => {
-                          event.stopPropagation();
-                          if (activeTool === "eraser") {
-                            setHoveredDeleteId(null);
-                            deleteObjectByTarget({
-                              kind: "angleArc",
-                              id: arc.id,
-                            });
-                          } else if (activeTool === "select") {
-                            setSelected({ kind: "angleArc", id: arc.id });
-                          }
-                        }}
-                        className={
-                          activeTool === "select" || activeTool === "eraser"
-                            ? "cursor-pointer"
-                            : undefined
-                        }
-                      >
-                        <path
-                          d={geo.arcPath}
-                          fill="none"
-                          stroke="transparent"
-                          strokeWidth={18}
-                        />
-                        <rect
-                          x={arcLabelPos.x - arcHitW / 2}
-                          y={arcLabelPos.y - 16}
-                          width={arcHitW}
-                          height={32}
-                          fill="transparent"
-                        />
-                      </g>
-                    );
-                  })}
-
-                  {current.labels.map((lbl) => {
-                    const displayText = formatDynamicDiagramLabel(
-                      lbl.text,
-                      fieldData
-                    );
-                    const pillW = estimatePillWidth(displayText, 38);
-                    const width = pillW + 14;
-                    const labelX = Math.max(
-                      pillW / 2 + 4,
-                      Math.min(SVG_WIDTH - pillW / 2 - 4, lbl.x)
-                    );
-                    return (
-                      <rect
-                        key={`hit-${lbl.id}`}
-                        x={labelX - width / 2}
-                        y={lbl.y - 18}
-                        width={width}
-                        height={36}
-                        fill="transparent"
-                        onPointerEnter={() => {
-                          if (activeTool === "eraser") {
-                            setHoveredDeleteId(lbl.id);
-                          }
-                        }}
-                        onPointerLeave={() => {
-                          if (hoveredDeleteId === lbl.id) {
-                            setHoveredDeleteId(null);
-                          }
-                        }}
-                        onPointerDown={(event) =>
-                          handleStartDrag(event, "label", lbl.id)
-                        }
-                        className={
-                          activeTool === "select"
-                            ? "cursor-grab active:cursor-grabbing"
-                            : activeTool === "eraser"
-                              ? "cursor-pointer"
-                              : undefined
-                        }
-                      />
-                    );
-                  })}
+                        </g>
+                      );
+                    })}
                   </g>
 
-                  <g
-                    pointerEvents={
-                      activeTool === "label"
-                        ? "none"
-                        : "auto"
-                    }
-                  >
+                  {/* Step 4 Select/Move & Eraser: Free Value Label Hit Targets */}
+                  <g pointerEvents={labelHitTargetsActive ? "auto" : "none"}>
+                    {current.labels.map((lbl) => {
+                      const displayText = formatDynamicDiagramLabel(
+                        lbl.text,
+                        fieldData,
+                        { valueOnly: true }
+                      );
+                      const pillW = estimatePillWidth(displayText, 38);
+                      const width = pillW + 14;
+                      const labelX = Math.max(
+                        pillW / 2 + 4,
+                        Math.min(SVG_WIDTH - pillW / 2 - 4, lbl.x)
+                      );
+                      return (
+                        <rect
+                          key={`hit-${lbl.id}`}
+                          x={labelX - width / 2}
+                          y={lbl.y - 18}
+                          width={width}
+                          height={36}
+                          fill="transparent"
+                          onPointerEnter={() => {
+                            if (effectiveTool === "eraser") {
+                              setHoveredDeleteId(lbl.id);
+                            }
+                          }}
+                          onPointerLeave={() => {
+                            if (hoveredDeleteId === lbl.id) {
+                              setHoveredDeleteId(null);
+                            }
+                          }}
+                          onPointerDown={(event) =>
+                            handleLabelPointerDown(event, lbl.id)
+                          }
+                          className={
+                            effectiveTool === "select"
+                              ? "cursor-grab active:cursor-grabbing"
+                              : "cursor-pointer"
+                          }
+                        />
+                      );
+                    })}
+                  </g>
+
+                  {/* Steps 2 & 3 Segment / Angle Creation: Point Hit Targets */}
+                  <g pointerEvents={pointHitTargetsActive ? "auto" : "none"}>
                     {current.points.map((pt) => (
                       <circle
                         key={`hit-${pt.id}`}
@@ -1985,28 +2331,11 @@ export function Tab2GeometryCanvas({
                         cy={pt.y}
                         r={16}
                         fill="transparent"
-                        onPointerEnter={() => {
-                          if (activeTool === "eraser") {
-                            setHoveredDeleteId(pt.id);
-                          }
-                        }}
-                        onPointerLeave={() => {
-                          if (hoveredDeleteId === pt.id) {
-                            setHoveredDeleteId(null);
-                          }
-                        }}
-                        onPointerDown={(event) =>
-                          handleStartDrag(event, "point", pt.id)
-                        }
-                        onDoubleClick={(event) => {
+                        onPointerDown={(event) => {
                           event.stopPropagation();
-                          handleDoubleClickPoint(pt.id);
+                          handlePointClick(pt.id);
                         }}
-                        className={
-                          activeTool === "select"
-                            ? "cursor-grab active:cursor-grabbing"
-                            : "cursor-pointer"
-                        }
+                        className="cursor-pointer"
                       />
                     ))}
                   </g>
@@ -2014,201 +2343,56 @@ export function Tab2GeometryCanvas({
               </svg>
             </div>
 
-            {/* Selection Inspector Bar (in Select / Move mode) */}
-            {activeTool === "select" && selected ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] p-3.5">
-                {selectedPointObj ? (
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <BilingualText
-                      as="label"
-                      htmlFor="tab2-rename-point-input"
-                      mode="inline"
-                      en={UI_TEXT.tab2.pickers.renamePoint.en}
-                      vi={UI_TEXT.tab2.pickers.renamePoint.vi}
-                      className="text-xs sm:text-sm"
-                    />
-                    <input
-                      ref={renamePointInputRef}
-                      id="tab2-rename-point-input"
-                      type="text"
-                      maxLength={8}
-                      aria-label={t(
-                        UI_TEXT.tab2.pickers.renamePoint.en,
-                        UI_TEXT.tab2.pickers.renamePoint.vi
-                      )}
-                      value={selectedPointObj.label}
-                      onChange={(event) =>
-                        handleUpdateSelectedPointLabel(
-                          selectedPointObj.id,
-                          event.target.value
-                        )
-                      }
-                      className="w-24 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 font-mono text-sm font-bold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
-                    />
-                    <div className="flex items-center gap-1">
-                      {POINT_QUICK_NAMES.map((chip) => {
-                        const isActiveChip =
-                          selectedPointObj.label.trim().toUpperCase() === chip;
-                        return (
-                          <button
-                            key={chip}
-                            type="button"
-                            onClick={() =>
-                              handleUpdateSelectedPointLabel(
-                                selectedPointObj.id,
-                                chip
-                              )
-                            }
-                            className={`cursor-pointer rounded-md border px-2 py-0.5 font-mono text-xs font-extrabold transition ${
-                              isActiveChip
-                                ? `${theme.buttonBg} border-transparent text-white`
-                                : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
-                            }`}
-                          >
-                            {chip}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : selectedSegmentObj ? (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <BilingualText
-                      mode="inline"
-                      en={UI_TEXT.tab2.pickers.selectedSegment.en}
-                      vi={UI_TEXT.tab2.pickers.selectedSegment.vi}
-                      className="text-xs sm:text-sm"
-                    />
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleUpdateSelectedSegment(selectedSegmentObj.id, {
-                            dashed: false,
-                          })
-                        }
-                        className={`rounded-lg border-2 px-2.5 py-1 text-xs font-bold ${
-                          !selectedSegmentObj.dashed
-                            ? "border-[var(--text)] bg-[var(--text)] text-white"
-                            : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)]"
-                        }`}
-                      >
-                        <BilingualText
-                          mode="inline"
-                          en={UI_TEXT.tab2.solid.en}
-                          vi={UI_TEXT.tab2.solid.vi}
-                          tone={!selectedSegmentObj.dashed ? "onDark" : "default"}
-                        />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleUpdateSelectedSegment(selectedSegmentObj.id, {
-                            dashed: true,
-                          })
-                        }
-                        className={`rounded-lg border-2 px-2.5 py-1 text-xs font-bold ${
-                          selectedSegmentObj.dashed
-                            ? "border-[var(--text)] bg-[var(--text)] text-white"
-                            : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)]"
-                        }`}
-                      >
-                        <BilingualText
-                          mode="inline"
-                          en={UI_TEXT.tab2.dashed.en}
-                          vi={UI_TEXT.tab2.dashed.vi}
-                          tone={selectedSegmentObj.dashed ? "onDark" : "default"}
-                        />
-                      </button>
-                    </div>
-                    <input
-                      type="text"
-                      maxLength={20}
-                      placeholder={t(
-                        UI_TEXT.tab2.pickers.nameField.en,
-                        UI_TEXT.tab2.pickers.nameField.vi
-                      )}
-                      value={selectedSegmentObj.label ?? ""}
-                      onChange={(event) =>
-                        handleUpdateSelectedSegment(selectedSegmentObj.id, {
-                          label: event.target.value,
-                        })
-                      }
-                      className="w-36 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-sm font-semibold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
-                    />
-                  </div>
-                ) : selectedAngleArcObj ? (
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <BilingualText
-                      mode="inline"
-                      en={UI_TEXT.tab2.pickers.selectedAngleArc.en}
-                      vi={UI_TEXT.tab2.pickers.selectedAngleArc.vi}
-                      className="text-xs sm:text-sm"
-                    />
-                    <input
-                      type="text"
-                      maxLength={20}
-                      value={selectedAngleArcObj.label}
-                      onChange={(event) =>
-                        handleUpdateSelectedAngleLabel(
-                          selectedAngleArcObj.id,
-                          event.target.value
-                        )
-                      }
-                      className="w-28 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-sm font-bold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
-                    />
-                    <div className="flex flex-wrap gap-1">
-                      {ANGLE_QUICK_LABELS.map((lbl) => (
-                        <button
-                          key={lbl}
-                          type="button"
-                          onClick={() =>
-                            handleUpdateSelectedAngleLabel(
-                              selectedAngleArcObj.id,
-                              lbl
-                            )
-                          }
-                          className="rounded-md border border-[var(--border)] bg-[var(--card-bg)] px-2 py-0.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-subtle)]"
-                        >
-                          {formatDynamicDiagramLabel(lbl, fieldData)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : selectedRightAngleObj ? (
+            {/* Step 4 Select/Move Mode: Selected Label Quick Bar */}
+            {selectedLabelObj ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] px-3.5 py-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <BilingualText
                     mode="inline"
-                    en={UI_TEXT.tab2.pickers.selectedRightAngle.en}
-                    vi={UI_TEXT.tab2.pickers.selectedRightAngle.vi}
+                    en={UI_TEXT.tab2.pickers.selectedLabel.en}
+                    vi={UI_TEXT.tab2.pickers.selectedLabel.vi}
                     className="text-xs sm:text-sm"
                   />
-                ) : selectedLabelObj ? (
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <BilingualText
-                      mode="inline"
-                      en={UI_TEXT.tab2.pickers.selectedLabel.en}
-                      vi={UI_TEXT.tab2.pickers.selectedLabel.vi}
-                      className="text-xs sm:text-sm"
-                    />
-                    <input
-                      type="text"
-                      maxLength={32}
-                      value={selectedLabelObj.text}
-                      onChange={(event) =>
-                        handleUpdateSelectedFreeLabel(
-                          selectedLabelObj.id,
-                          event.target.value
-                        )
-                      }
-                      className="w-44 rounded-lg border-2 border-[var(--border)] bg-[var(--card-bg)] px-2.5 py-1 text-sm font-semibold text-[var(--text)] focus:border-[var(--text)] focus:outline-none"
-                    />
-                  </div>
-                ) : null}
+                  {STEP4_DATA_LABELS.map((labelKey) => {
+                    const isCurrentKey =
+                      selectedLabelObj.text.trim().toLowerCase() ===
+                      labelKey.toLowerCase();
+                    const previewVal = formatDynamicDiagramLabel(
+                      labelKey,
+                      fieldData,
+                      { valueOnly: true }
+                    );
+                    return (
+                      <button
+                        key={labelKey}
+                        type="button"
+                        onClick={() =>
+                          handleChangeSelectedLabelKey(
+                            selectedLabelObj.id,
+                            labelKey
+                          )
+                        }
+                        className={`cursor-pointer rounded-lg border px-2.5 py-1 font-mono text-xs font-extrabold transition ${
+                          isCurrentKey
+                            ? `${theme.buttonBg} border-transparent text-white`
+                            : "border-[var(--border)] bg-[var(--card-bg)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+                        }`}
+                      >
+                        {labelKey} ({previewVal})
+                      </button>
+                    );
+                  })}
+                </div>
 
                 <button
                   type="button"
-                  onClick={() => deleteObjectByTarget(selected)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#FCA5A5] bg-white px-3 py-1.5 text-xs font-bold text-[#7F1D1D] transition hover:bg-[#FEF2F2]"
+                  onClick={() =>
+                    deleteObjectByTarget({
+                      kind: "label",
+                      id: selectedLabelObj.id,
+                    })
+                  }
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-[#FCA5A5] bg-white px-3 py-1 text-xs font-bold text-[#7F1D1D] transition hover:bg-[#FEF2F2]"
                 >
                   <TrashIcon className="h-3.5 w-3.5" />
                   <BilingualText

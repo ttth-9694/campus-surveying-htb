@@ -92,7 +92,7 @@ export function SummaryView() {
 
             <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-[var(--flagpole-border)] bg-[var(--card-bg)] p-3 font-mono text-xs font-bold text-[var(--text)]">
               <span>h₀ (m)</span>
-              <span>BC (m)</span>
+              <span>AB (m)</span>
               <span>α (°)</span>
               <span>β (°)</span>
             </div>
@@ -133,11 +133,11 @@ export function SummaryView() {
                 viewBox="0 0 220 120"
                 className="h-24 w-full"
                 aria-label={t(
-                  "Geometric model triangle ABC and right triangle ADB",
-                  "Mô hình hình học tam giác ABC và tam giác vuông ADB"
+                  "Geometric model triangle ABC and right triangle CHA",
+                  "Mô hình hình học tam giác ABC và tam giác vuông CHA"
                 )}
               >
-                {/* Horizontal eye-level dashed line C-B-D */}
+                {/* Horizontal eye-level dashed line B-A-H */}
                 <line
                   x1="20"
                   y1="96"
@@ -147,7 +147,7 @@ export function SummaryView() {
                   strokeWidth="1.5"
                   strokeDasharray="4 4"
                 />
-                {/* Vertical height AD */}
+                {/* Vertical height CH */}
                 <line
                   x1="185"
                   y1="20"
@@ -156,7 +156,7 @@ export function SummaryView() {
                   stroke="var(--flagpole)"
                   strokeWidth="2.5"
                 />
-                {/* Sight lines AC and AB */}
+                {/* Sight lines CB and CA */}
                 <line
                   x1="28"
                   y1="96"
@@ -173,7 +173,7 @@ export function SummaryView() {
                   stroke="var(--text)"
                   strokeWidth="2"
                 />
-                {/* Right angle square at D */}
+                {/* Right angle square at H */}
                 <polyline
                   points="175,96 175,86 185,86"
                   fill="none"
@@ -187,16 +187,16 @@ export function SummaryView() {
                 <circle cx="28" cy="96" r="3" fill="var(--text)" />
                 {/* Labels */}
                 <text x="191" y="23" fontSize="11" fontWeight="700" fill="var(--text)">
-                  A
+                  C
                 </text>
                 <text x="191" y="101" fontSize="11" fontWeight="700" fill="var(--text)">
-                  D
+                  H
                 </text>
                 <text x="100" y="111" fontSize="11" fontWeight="700" fill="var(--text)">
-                  B
+                  A
                 </text>
                 <text x="23" y="111" fontSize="11" fontWeight="700" fill="var(--text)">
-                  C
+                  B
                 </text>
                 <text x="53" y="92" fontSize="10" fontWeight="600" fill="var(--building)">
                   β
@@ -239,11 +239,11 @@ export function SummaryView() {
 
             <div className="mt-4 space-y-2 rounded-xl border border-[var(--flagpole-border)] bg-[var(--card-bg)] p-3">
               <LatexDisplay
-                latex={String.raw`\frac{AB}{\sin \beta} = \frac{BC}{\sin(\alpha - \beta)}`}
+                latex={String.raw`\frac{AC}{\sin \beta} = \frac{AB}{\sin(\alpha - \beta)}`}
                 className="text-sm sm:text-base"
               />
               <LatexDisplay
-                latex={String.raw`AD = AB \cdot \sin\alpha`}
+                latex={String.raw`CH = AC \cdot \sin\alpha`}
                 className="text-sm sm:text-base"
               />
             </div>
@@ -280,7 +280,7 @@ export function SummaryView() {
 
             <div className="mt-4 space-y-2 rounded-xl border border-[var(--building-border)] bg-[var(--card-bg)] p-3">
               <LatexDisplay
-                latex={String.raw`H = AD + h_0`}
+                latex={String.raw`h = CH + h_0`}
                 className="text-sm sm:text-base"
               />
               <LatexDisplay

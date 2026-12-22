@@ -219,68 +219,46 @@ export function MathToolbar({
 
   return (
     <div
-      className={`sticky top-0 z-20 rounded-2xl border-2 bg-white/95 p-3 shadow-md backdrop-blur-xs sm:p-4 ${containerBorder}`}
+      className={`sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border-2 bg-white/95 px-2 py-1.5 shadow-md backdrop-blur-xs ${containerBorder}`}
+      title={t(UI_TEXT.mathToolbar.hint.en, UI_TEXT.mathToolbar.hint.vi)}
     >
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <BilingualText
-          mode="inline"
-          en={UI_TEXT.mathToolbar.title.en}
-          vi={UI_TEXT.mathToolbar.title.vi}
-          tone={accent === "red" ? "flagpole" : "building"}
-          className="text-xs uppercase tracking-wide sm:text-sm"
-        />
+      {noFieldPrompt ? (
+        <span
+          role="status"
+          className="rounded-lg border border-[#FCD34D] bg-[#FFFBEB] px-2 py-0.5 text-[11px] text-[#78350F]"
+        >
+          <BilingualText
+            mode="inline"
+            en={UI_TEXT.mathToolbar.noFieldWarning.en}
+            vi={UI_TEXT.mathToolbar.noFieldWarning.vi}
+            tone="amber"
+          />
+        </span>
+      ) : null}
 
-        {noFieldPrompt ? (
-          <span
-            role="status"
-            className="rounded-lg border border-[#FCD34D] bg-[#FFFBEB] px-2.5 py-1 text-xs text-[#78350F]"
-          >
-            <BilingualText
-              mode="inline"
-              en={UI_TEXT.mathToolbar.noFieldWarning.en}
-              vi={UI_TEXT.mathToolbar.noFieldWarning.vi}
-              tone="amber"
-            />
-          </span>
-        ) : null}
-      </div>
-
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-start lg:gap-4">
-        {TOOLBAR_GROUPS.map((group) => (
-          <div key={group.id} className="space-y-1">
-            <BilingualText
-              mode="inline"
-              en={group.title.en}
-              vi={group.title.vi}
-              className="block text-[11px] text-[var(--muted)]"
-            />
-            <div className="flex flex-wrap gap-1.5">
-              {group.buttons.map((btn) => (
-                <button
-                  key={btn.id}
-                  type="button"
-                  disabled={disabled}
-                  title={t(btn.label.en, btn.label.vi)}
-                  aria-label={t(btn.label.en, btn.label.vi)}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => handleInsert(btn.template)}
-                  className={`inline-flex min-h-[42px] min-w-[44px] items-center justify-center rounded-xl border-2 border-[var(--border)] bg-[var(--page-bg)] px-2.5 py-1.5 text-base font-semibold text-[var(--text)] shadow-2xs transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${buttonHover}`}
-                >
-                  <span dangerouslySetInnerHTML={{ __html: btn.displayHtml }} />
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <p className="mt-2.5 border-t border-[var(--border)] pt-2 text-xs text-[var(--muted)]">
-        <BilingualText
-          mode="inline"
-          en={UI_TEXT.mathToolbar.hint.en}
-          vi={UI_TEXT.mathToolbar.hint.vi}
-        />
-      </p>
+      {TOOLBAR_GROUPS.map((group, groupIdx) => (
+        <div
+          key={group.id}
+          className={`flex flex-wrap items-center gap-1 ${
+            groupIdx > 0 ? "border-l border-[var(--border)] pl-3" : ""
+          }`}
+        >
+          {group.buttons.map((btn) => (
+            <button
+              key={btn.id}
+              type="button"
+              disabled={disabled}
+              title={t(btn.label.en, btn.label.vi)}
+              aria-label={t(btn.label.en, btn.label.vi)}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => handleInsert(btn.template)}
+              className={`inline-flex min-h-[34px] min-w-[36px] items-center justify-center rounded-lg border-2 border-[var(--border)] bg-[var(--page-bg)] px-2 py-0.5 text-sm font-semibold text-[var(--text)] shadow-2xs transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${buttonHover}`}
+            >
+              <span dangerouslySetInnerHTML={{ __html: btn.displayHtml }} />
+            </button>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

@@ -292,42 +292,33 @@ export function Tab3SolutionForm({
 
   const quickStats = [
     { symbol: "h₀", value: fieldData.h0.trim(), unit: "m" },
-    { symbol: "BC", value: fieldData.bc.trim(), unit: "m" },
-    { symbol: "β", value: fieldData.beta.trim(), unit: "°" },
+    { symbol: "AB", value: fieldData.bc.trim(), unit: "m" },
     { symbol: "α", value: fieldData.alpha.trim(), unit: "°" },
+    { symbol: "β", value: fieldData.beta.trim(), unit: "°" },
   ] as const;
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-2.5">
       {/* Header & Quick Data Strip */}
       <div className="overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] shadow-sm">
         <div className={`h-1.5 w-full ${theme.accentBar}`} />
 
-        <div className="space-y-4 p-5 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
               <span
-                className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconText}`}
+                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconText}`}
               >
                 <CalculatorIcon className="h-5 w-5" />
               </span>
-              <div className="space-y-0.5">
-                <BilingualText
-                  as="h2"
-                  en={UI_TEXT.tab3.heading.en}
-                  vi={UI_TEXT.tab3.heading.vi}
-                  tone={theme.subtitleTone}
-                  className="text-lg sm:text-xl"
-                  enClassName={`font-extrabold ${theme.headingText}`}
-                />
-                <BilingualText
-                  as="p"
-                  en={UI_TEXT.tab3.subheading.en}
-                  vi={UI_TEXT.tab3.subheading.vi}
-                  className="text-xs sm:text-sm"
-                  enClassName="font-medium text-[var(--muted)]"
-                />
-              </div>
+              <BilingualText
+                as="h2"
+                en={UI_TEXT.tab3.heading.en}
+                vi={UI_TEXT.tab3.heading.vi}
+                tone={theme.subtitleTone}
+                className="text-sm sm:text-base"
+                enClassName={`font-extrabold ${theme.headingText}`}
+              />
             </div>
 
             <span
@@ -355,7 +346,7 @@ export function Tab3SolutionForm({
           </div>
 
           {/* Recorded Field Data Quick Reference */}
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--page-bg)] px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--page-bg)] px-2 py-1">
             <BilingualText
               mode="inline"
               en={UI_TEXT.tab3.quickDataTitle.en}
@@ -381,16 +372,16 @@ export function Tab3SolutionForm({
       ) : null}
 
       {/* 4 Structured Solution Steps */}
-      <div className="space-y-4">
+      <div className="space-y-2.5">
         {SOLUTION_STEPS.map((step) => {
           const lines = ensureAtLeastOneLine(current[step.key], step.key);
 
           return (
             <div
               key={step.key}
-              className="rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] p-4 shadow-xs sm:p-5"
+              className="rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] p-3 shadow-xs sm:p-3.5"
             >
-              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
                 <div className="flex items-start gap-3">
                   <span
                     className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-sm font-extrabold ${theme.badgeBg}`}
@@ -408,7 +399,7 @@ export function Tab3SolutionForm({
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {lines.map((line, index) => (
                   <div
                     key={line.id}
@@ -504,7 +495,7 @@ export function Tab3SolutionForm({
 
       {/* Final Conclusion Card */}
       <div
-        className={`rounded-2xl border-2 p-5 shadow-sm sm:p-6 ${theme.cardBorderSelected} ${theme.cardBgSelected}`}
+        className={`rounded-2xl border-2 p-3.5 shadow-sm sm:p-4 ${theme.cardBorderSelected} ${theme.cardBgSelected}`}
       >
         <div className="space-y-4">
           <BilingualText

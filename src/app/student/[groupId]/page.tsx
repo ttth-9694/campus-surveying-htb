@@ -32,6 +32,7 @@ import {
   formatDurationMMSS,
   isTransientNetworkError,
   useOnlineStatus,
+  useSessionElapsed,
   useStudentGroupSession,
 } from "@/hooks/useSessionSync";
 import {
@@ -166,6 +167,7 @@ function StudentGroupContent() {
     submitReport,
   } = useStudentGroupSession(roomCode, validGroup?.id ?? null, isAuthorized);
 
+  const sessionElapsed = useSessionElapsed(session);
   const isOnline = useOnlineStatus();
   const storedDraft = useStoredGroupDraft(roomCode, validGroup?.id ?? null);
 
@@ -484,6 +486,38 @@ function StudentGroupContent() {
     : connectionStatus;
   const canSync = isOnline && connectionStatus === "connected" && sessionExists;
 
+  const timerFinished = isSubmitted && group.elapsedSec !== null;
+  const timerText = timerFinished
+    ? formatDurationMMSS(group.elapsedSec ?? 0)
+    : sessionElapsed.elapsedSec !== null
+      ? sessionElapsed.formattedTime
+      : "00:00";
+  const timerState: "finished" | "running" | "stopped" | "waiting" =
+    timerFinished
+      ? "finished"
+      : sessionElapsed.isRunning
+        ? "running"
+        : sessionElapsed.isStopped
+          ? "stopped"
+          : "waiting";
+  const timerLabel = UI_TEXT.studentTimer[timerState];
+  const timerBoxClass =
+    timerState === "running"
+      ? "border-[var(--sync-border)] bg-[var(--sync-soft)] text-[var(--sync-text)]"
+      : timerState === "stopped"
+        ? "border-[#FCA5A5] bg-[#FEF2F2] text-[#7F1D1D]"
+        : timerState === "finished"
+          ? "border-[var(--sync-border)] bg-[var(--sync-pill)] text-[var(--sync-text)]"
+          : "border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]";
+  const timerDotClass =
+    timerState === "running"
+      ? "bg-[var(--sync)] animate-pulse"
+      : timerState === "stopped"
+        ? "bg-[#B91C1C]"
+        : timerState === "finished"
+          ? "bg-[var(--sync)]"
+          : "bg-[var(--dot-offline)]";
+
   const matchedTab1Override =
     overrides.resetAt === sessionResetAt ? overrides.tab1 : null;
   const matchedTab2Override =
@@ -589,15 +623,15 @@ function StudentGroupContent() {
       <div className={`h-1.5 w-full ${project.theme.accentBar}`} />
 
       <header className="border-b-2 border-[var(--border)] bg-[var(--card-bg)] shadow-xs">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex w-fit shrink-0 flex-col gap-1.5">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex w-fit shrink-0 flex-row items-center gap-1.5">
               <LanguageSwitcher className="w-full" />
               <ThemeSwitcher className="w-full" />
             </div>
-            <div className="flex items-start gap-3">
+            <div className="flex items-center gap-2.5">
               <span
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${project.theme.iconBg} ${project.theme.iconText}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${project.theme.iconBg} ${project.theme.iconText}`}
               >
                 <ProjectIcon className="h-6 w-6" />
               </span>
@@ -622,17 +656,30 @@ function StudentGroupContent() {
                     />
                   </span>
                 </div>
-                <BilingualText
-                  mode="inline"
-                  en={UI_TEXT.studentPage.title.en}
-                  vi={UI_TEXT.studentPage.title.vi}
-                  className="text-xs text-[var(--muted)]"
-                />
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              role="timer"
+              title={t(timerLabel.en, timerLabel.vi)}
+              className={`inline-flex items-center gap-2 rounded-lg border-2 px-2.5 py-1 ${timerBoxClass}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2.5 w-2.5 shrink-0 rounded-full ${timerDotClass}`}
+              />
+              <span className="font-mono text-base font-black tabular-nums tracking-wider">
+                {timerText}
+              </span>
+              <BilingualText
+                mode="inline"
+                en={timerLabel.en}
+                vi={timerLabel.vi}
+                className="hidden text-[11px] sm:inline"
+              />
+            </span>
             <ConnectionBadge status={badgeStatus} />
 
             {/* Submit Report Button */}
@@ -676,7 +723,7 @@ function StudentGroupContent() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3 px-4 py-3 sm:px-6 sm:py-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-2 px-3 py-2 sm:px-4">
         <FirebaseConfigNotice />
 
         <NetworkStatusBanner
@@ -908,7 +955,7 @@ function StudentGroupContent() {
                   aria-selected={isSelected}
                   aria-controls={`worksheet-panel-${step.id}`}
                   onClick={() => setActiveTab(step.id)}
-                  className={`flex items-center justify-between gap-2.5 border-b-4 px-4 py-2.5 text-left transition ${
+                  className={`flex items-center justify-between gap-2.5 border-b-4 px-3 py-1.5 text-left transition ${
                     index > 0
                       ? "border-t border-[var(--border)] sm:border-t-0 sm:border-l"
                       : ""
@@ -953,7 +1000,7 @@ function StudentGroupContent() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--page-bg)] px-4 py-1.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--page-bg)] px-3 py-0.5 text-[11px]">
             <div className="flex flex-wrap items-center gap-2">
               <BilingualText
                 mode="inline"
@@ -980,7 +1027,7 @@ function StudentGroupContent() {
             aria-valuenow={liveProgress.percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2 w-full bg-[var(--border)]"
+            className="h-1 w-full bg-[var(--border)]"
           >
             <div
               className={`h-full transition-all duration-300 ${progressFillColor}`}
@@ -1054,7 +1101,7 @@ function StudentGroupContent() {
 
         <nav
           aria-label="Step navigation"
-          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] px-4 py-3 shadow-2xs"
+          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] px-3 py-2 shadow-2xs"
         >
           <button
             type="button"

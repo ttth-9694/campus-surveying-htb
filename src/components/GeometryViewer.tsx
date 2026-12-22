@@ -293,19 +293,19 @@ export function formatDynamicDiagramLabel(
     return valueOnly ? formatted : `β = ${formatted}`;
   }
 
-  if (lower === "bc") {
+  if (lower === "ab") {
     const val = fieldData?.bc?.trim() ?? "";
     if (!val) {
-      return "BC";
+      return valueOnly ? "— m" : "AB = — m";
     }
     const formatted = /m$/i.test(val) ? val : `${val} m`;
-    return valueOnly ? formatted : `BC = ${formatted}`;
+    return valueOnly ? formatted : `AB = ${formatted}`;
   }
 
   if (lower === "h₀" || lower === "h0" || lower === "h_0") {
     const val = fieldData?.h0?.trim() ?? "";
     if (!val) {
-      return "h₀";
+      return valueOnly ? "— m" : "h₀ = — m";
     }
     const formatted = /m$/i.test(val) ? val : `${val} m`;
     return valueOnly ? formatted : `h₀ = ${formatted}`;
@@ -492,7 +492,7 @@ export function GeometryLayers({
   drawing,
   fieldData,
   showGrid = false,
-  valueOnly = false,
+  valueOnly = true,
   hideLabelBoxes = false,
   clampLabelsToCanvas = true,
   accent,
@@ -1056,7 +1056,7 @@ export function GeometryViewer({
   fieldData,
   showGrid = false,
   autoCrop = false,
-  valueOnly = false,
+  valueOnly = true,
   hideLabelBoxes = false,
   className = "",
   accent,

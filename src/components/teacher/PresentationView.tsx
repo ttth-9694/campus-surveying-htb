@@ -360,24 +360,24 @@ function getMeasurementRows(group: GroupDoc) {
       unit: "m",
     },
     {
-      symbol: "BC",
+      symbol: "AB",
       labelEn: UI_TEXT.tab1.bcLabel.en,
       labelVi: UI_TEXT.tab1.bcLabel.vi,
       value: group.tab1Data.bc.trim(),
       unit: "m",
     },
     {
-      symbol: "β",
-      labelEn: UI_TEXT.tab1.betaLabel.en,
-      labelVi: UI_TEXT.tab1.betaLabel.vi,
-      value: group.tab1Data.beta.trim(),
-      unit: "°",
-    },
-    {
       symbol: "α",
       labelEn: UI_TEXT.tab1.alphaLabel.en,
       labelVi: UI_TEXT.tab1.alphaLabel.vi,
       value: group.tab1Data.alpha.trim(),
+      unit: "°",
+    },
+    {
+      symbol: "β",
+      labelEn: UI_TEXT.tab1.betaLabel.en,
+      labelVi: UI_TEXT.tab1.betaLabel.vi,
+      value: group.tab1Data.beta.trim(),
       unit: "°",
     },
   ];

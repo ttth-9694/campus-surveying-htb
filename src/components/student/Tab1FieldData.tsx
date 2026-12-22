@@ -217,7 +217,7 @@ export function Tab1FieldDataForm({
             : "border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]";
 
   const measurementRows: readonly {
-    readonly key: "h0" | "bc" | "beta" | "alpha";
+    readonly key: "h0" | "bc" | "alpha" | "beta";
     readonly symbol: string;
     readonly unit: string;
     readonly placeholder: string;
@@ -235,19 +235,11 @@ export function Tab1FieldDataForm({
     },
     {
       key: "bc",
-      symbol: "BC",
+      symbol: "AB",
       unit: "m",
       placeholder: "10.0",
       label: UI_TEXT.tab1.bcLabel,
       error: bcError,
-    },
-    {
-      key: "beta",
-      symbol: "β",
-      unit: "°",
-      placeholder: "32",
-      label: UI_TEXT.tab1.betaLabel,
-      error: betaError,
     },
     {
       key: "alpha",
@@ -255,8 +247,16 @@ export function Tab1FieldDataForm({
       unit: "°",
       placeholder: "48",
       label: UI_TEXT.tab1.alphaLabel,
-      extraNote: UI_TEXT.tab1.alphaNote,
       error: alphaError,
+    },
+    {
+      key: "beta",
+      symbol: "β",
+      unit: "°",
+      placeholder: "32",
+      label: UI_TEXT.tab1.betaLabel,
+      extraNote: UI_TEXT.tab1.betaNote,
+      error: betaError,
     },
   ];
 
@@ -264,12 +264,12 @@ export function Tab1FieldDataForm({
     <section className="overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--card-bg)] shadow-sm">
       <div className={`h-1.5 w-full ${theme.accentBar}`} />
 
-      <div className="space-y-5 p-5 sm:p-6">
+      <div className="space-y-2.5 p-3 sm:p-4">
         {/* Section Header */}
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
-          <div className="flex items-start gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+          <div className="flex items-center gap-2.5">
             <span
-              className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconText}`}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${theme.iconBg} ${theme.iconText}`}
             >
               <ClipboardListIcon className="h-5 w-5" />
             </span>
@@ -279,15 +279,8 @@ export function Tab1FieldDataForm({
                 en={UI_TEXT.tab1.heading.en}
                 vi={UI_TEXT.tab1.heading.vi}
                 tone={theme.subtitleTone}
-                className="text-lg sm:text-xl"
+                className="text-base sm:text-lg"
                 enClassName={`font-extrabold ${theme.headingText}`}
-              />
-              <BilingualText
-                as="p"
-                en={UI_TEXT.tab1.subheading.en}
-                vi={UI_TEXT.tab1.subheading.vi}
-                className="text-xs sm:text-sm"
-                enClassName="font-medium text-[var(--muted)]"
               />
             </div>
           </div>
@@ -357,7 +350,7 @@ export function Tab1FieldDataForm({
         ) : null}
 
         {/* Measurement Rows */}
-        <div className="space-y-3.5">
+        <div className="space-y-2">
           {measurementRows.map((row) => {
             const inputId = `tab1-input-${row.key}`;
             const hasError =
@@ -368,43 +361,41 @@ export function Tab1FieldDataForm({
             return (
               <div
                 key={row.key}
-                className={`rounded-2xl border-2 p-4 transition ${
+                className={`rounded-xl border-2 px-3 py-2 transition ${
                   hasError
                     ? "border-[#FCA5A5] bg-[#FEF2F2]/40"
                     : "border-[var(--border)] bg-[var(--page-bg)]"
                 }`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-start gap-3 sm:max-w-[65%]">
-                    <span
-                      className={`mt-0.5 inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-xl border font-mono text-base font-extrabold ${theme.badgeBg}`}
-                    >
-                      {row.symbol}
-                    </span>
-
-                    <div className="space-y-1">
-                      <BilingualText
-                        as="label"
-                        htmlFor={inputId}
-                        en={row.label.en}
-                        vi={row.label.vi}
-                        className="text-sm sm:text-base"
-                        enClassName="font-bold text-[var(--text)]"
-                      />
-                      {row.extraNote ? (
-                        <p className="inline-block rounded-md border border-[#FCD34D] bg-[#FFFBEB] px-2 py-0.5 text-xs">
-                          <BilingualText
-                            mode="inline"
-                            en={row.extraNote.en}
-                            vi={row.extraNote.vi}
-                            tone="amber"
-                          />
-                        </p>
-                      ) : null}
-                    </div>
+                  <div className="min-w-0 flex-1 space-y-1.5 sm:pr-4">
+                    <BilingualText
+                      as="label"
+                      htmlFor={inputId}
+                      en={row.label.en}
+                      vi={row.label.vi}
+                      className="text-base sm:text-lg"
+                      enClassName="font-bold text-[var(--text)]"
+                    />
+                    {row.extraNote ? (
+                      <p className="inline-block rounded-md border border-[#FCD34D] bg-[#FFFBEB] px-2.5 py-0.5 text-xs sm:text-sm">
+                        <BilingualText
+                          mode="inline"
+                          en={row.extraNote.en}
+                          vi={row.extraNote.vi}
+                          tone="amber"
+                        />
+                      </p>
+                    ) : null}
                   </div>
 
-                  <div className="flex items-center gap-2 sm:w-48 sm:shrink-0">
+                  <div className="flex w-full items-center gap-2 sm:w-68 sm:shrink-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-14 shrink-0 whitespace-nowrap text-right font-mono text-lg font-extrabold text-[var(--text)] sm:text-xl"
+                    >
+                      {row.symbol} =
+                    </span>
                     <input
                       id={inputId}
                       type="text"
@@ -417,7 +408,7 @@ export function Tab1FieldDataForm({
                       onChange={(event) =>
                         updateField(row.key, event.target.value)
                       }
-                      className={`min-w-0 flex-1 rounded-xl border-2 px-3.5 py-2.5 text-right font-mono text-xl font-extrabold focus:outline-none ${
+                      className={`min-w-0 flex-1 rounded-xl border-2 px-3.5 py-1.5 text-right font-mono text-xl font-extrabold focus:outline-none ${
                         isReadOnly
                           ? "cursor-not-allowed border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]"
                           : hasError
@@ -458,7 +449,7 @@ export function Tab1FieldDataForm({
           />
           <textarea
             id="tab1-input-note"
-            rows={3}
+            rows={2}
             readOnly={isReadOnly}
             placeholder={t(
               UI_TEXT.tab1.notePlaceholder.en,

@@ -268,6 +268,12 @@ export const UI_TEXT = {
       vi: "Thông tin phiên đăng nhập hiện tại",
     },
   },
+  studentTimer: {
+    running: { en: "Running", vi: "Đang chạy" },
+    waiting: { en: "Waiting", vi: "Chờ bắt đầu" },
+    stopped: { en: "Stopped", vi: "Đã dừng" },
+    finished: { en: "Finished", vi: "Hoàn thành" },
+  },
   connection: {
     connected: {
       en: "Live Sync",
@@ -622,20 +628,20 @@ export const UI_TEXT = {
       vi: "Chiều cao từ mặt đất đến tâm ống ngắm giác kế",
     },
     bcLabel: {
-      en: "Horizontal baseline distance between the two collinear observation stations",
-      vi: "Khoảng cách giữa hai điểm đặt giác kế thẳng hàng",
+      en: "Horizontal baseline distance between the two collinear observation stations (AB)",
+      vi: "Khoảng cách giữa hai điểm đặt giác kế thẳng hàng (AB)",
     },
     betaLabel: {
-      en: "Angle of elevation measured at the farther station (C)",
-      vi: "Góc nâng đo được tại điểm xa (C)",
+      en: "Angle of elevation measured at the farther station (B)",
+      vi: "Góc nâng đo được tại điểm xa (B)",
     },
     alphaLabel: {
-      en: "Angle of elevation measured at the nearer station (B)",
-      vi: "Góc nâng đo được tại điểm gần (B)",
+      en: "Angle of elevation measured at the nearer station (A)",
+      vi: "Góc nâng đo được tại điểm gần (A)",
     },
-    alphaNote: {
-      en: "Note: α > β",
-      vi: "Lưu ý: α > β",
+    betaNote: {
+      en: "Note: β < α",
+      vi: "Lưu ý: β < α",
     },
     noteLabel: {
       en: "Field observations (optional)",
@@ -664,8 +670,150 @@ export const UI_TEXT = {
       vi: "Bước 2: Hình vẽ mô phỏng",
     },
     subheading: {
-      en: "Sketch the surveying model (points A, B, C, H, line segments, right angle, and elevation angles α, β).",
-      vi: "Vẽ mô hình bài toán đo đạc (các điểm A, B, C, H, đoạn thẳng, góc vuông và góc nâng α, β).",
+      en: "Follow the 4 guided steps to build the surveying model (points A, B, C, H, D, E, segments, angles, and values).",
+      vi: "Thực hiện lần lượt 4 bước hướng dẫn để dựng mô hình đo đạc (6 điểm A, B, C, H, D, E, đoạn thẳng, góc và giá trị).",
+    },
+    steps: {
+      step1: {
+        en: "1. Place Points",
+        vi: "1. Chọn điểm",
+      },
+      step2: {
+        en: "2. Draw Segments",
+        vi: "2. Vẽ đoạn thẳng",
+      },
+      step3: {
+        en: "3. Mark Angles",
+        vi: "3. Đánh dấu góc",
+      },
+      step4: {
+        en: "4. Add Labels",
+        vi: "4. Gán nhãn",
+      },
+      prevBtn: {
+        en: "Back",
+        vi: "Trước",
+      },
+      nextBtn: {
+        en: "Next",
+        vi: "Tiếp theo",
+      },
+      lockedHint: {
+        en: "Complete all 6 points in Step 1 to unlock Steps 2–4.",
+        vi: "Chấm đủ 6 điểm ở Bước 1 để mở khóa Bước 2–4.",
+      },
+    },
+    pointChecklist: {
+      heading: {
+        en: "6 Required Points (in order)",
+        vi: "6 điểm bắt buộc (theo thứ tự)",
+      },
+      placeNow: {
+        en: "Next",
+        vi: "Đang chọn",
+      },
+      allPlaced: {
+        en: "All 6 points placed! Click Next to draw segments.",
+        vi: "Đã chấm đủ 6 điểm! Nhấn Tiếp theo để vẽ đoạn thẳng.",
+      },
+      roles: {
+        A: {
+          en: "Nearer observation station",
+          vi: "Điểm quan sát gần",
+        },
+        B: {
+          en: "Farther observation station",
+          vi: "Điểm quan sát xa",
+        },
+        C_flagpole: {
+          en: "Top of the flagpole",
+          vi: "Đỉnh cột cờ",
+        },
+        C_building: {
+          en: "Top of Building BC",
+          vi: "Đỉnh Tòa nhà BC",
+        },
+        H_flagpole: {
+          en: "Base of the flagpole (on ground)",
+          vi: "Chân của cột cờ (trên mặt đất)",
+        },
+        H_building: {
+          en: "Base of Building BC (on ground)",
+          vi: "Chân của Tòa nhà BC (trên mặt đất)",
+        },
+        D: {
+          en: "Projection of A, B onto CH",
+          vi: "Hình chiếu của A, B trên CH",
+        },
+        E: {
+          en: "Clinometer base — projection of B onto ground",
+          vi: "Chân giác kế — hình chiếu vuông góc của B trên mặt đất",
+        },
+      },
+      errors: {
+        A_belowGround: {
+          en: "Invalid Point A: Point A must lie above the horizontal reference line (ground).",
+          vi: "Chưa đúng vị trí điểm A: Điểm A phải nằm phía trên đường mặt sân tham chiếu.",
+        },
+        A_tooCloseEdge: {
+          en: "Invalid Point A: Place Point A lower and away from the canvas border so there is room for apex C above.",
+          vi: "Chưa đúng vị trí điểm A: Hãy đặt điểm A thấp hơn và cách mép khung vẽ để còn chỗ đặt đỉnh C phía trên.",
+        },
+        B_sameHeight: {
+          en: "Invalid Point B: Point B must be at the same height above the ground as Point A.",
+          vi: "Chưa đúng vị trí điểm B: Điểm B phải có cùng độ cao so với mặt đất với điểm A.",
+        },
+        B_tooCloseA: {
+          en: "Invalid Point B: Point B must not overlap Point A (place it farther left or right).",
+          vi: "Chưa đúng vị trí điểm B: Điểm B không được trùng với điểm A (hãy đặt xa A hơn theo phương ngang).",
+        },
+        C_higherThanA_flagpole: {
+          en: "Invalid Point C: Top of the flagpole (C) must lie higher than Point A.",
+          vi: "Chưa đúng vị trí điểm C: Đỉnh cột cờ (C) phải nằm cao hơn điểm A.",
+        },
+        C_higherThanA_building: {
+          en: "Invalid Point C: Top of Building BC (C) must lie higher than Point A.",
+          vi: "Chưa đúng vị trí điểm C: Đỉnh Tòa nhà BC (C) phải nằm cao hơn điểm A.",
+        },
+        C_wrongSide_flagpole: {
+          en: "Invalid Point C: Point C must be closer to Point A than Point B (on the side of A opposite from B).",
+          vi: "Chưa đúng vị trí điểm C: Đỉnh cột cờ (C) phải nằm gần A hơn so với B (về phía của A ngược với B).",
+        },
+        C_wrongSide_building: {
+          en: "Invalid Point C: Point C must be closer to Point A than Point B (on the side of A opposite from B).",
+          vi: "Chưa đúng vị trí điểm C: Đỉnh Tòa nhà BC (C) phải nằm gần A hơn so với B (về phía của A ngược với B).",
+        },
+        H_position_flagpole: {
+          en: "Invalid Point H: Base of the flagpole (H) must lie on the horizontal reference line directly below C (CH ⊥ ground).",
+          vi: "Chưa đúng vị trí điểm H: Chân cột cờ (H) phải nằm trên đường mặt sân và thẳng đứng ngay dưới C (CH vuông góc mặt đất).",
+        },
+        H_position_building: {
+          en: "Invalid Point H: Base of Building BC (H) must lie on the horizontal reference line directly below C (CH ⊥ ground).",
+          vi: "Chưa đúng vị trí điểm H: Chân Tòa nhà BC (H) phải nằm trên đường mặt sân và thẳng đứng ngay dưới C (CH vuông góc mặt đất).",
+        },
+        D_position: {
+          en: "Invalid Point D: Point D must lie on segment CH and align horizontally with A and B.",
+          vi: "Chưa đúng vị trí điểm D: Điểm D phải nằm trên đoạn CH và thẳng hàng ngang với A, B.",
+        },
+        E_position: {
+          en: "Invalid Point E: Clinometer base (E) must lie on the horizontal reference line directly below B (BE ⊥ ground).",
+          vi: "Chưa đúng vị trí điểm E: Chân giác kế (E) phải nằm trên đường mặt sân và thẳng đứng ngay dưới B (BE vuông góc mặt đất).",
+        },
+      },
+    },
+    labelStepBar: {
+      title: {
+        en: "Step 1 Measured Values (value-only on diagram):",
+        vi: "Nhãn số liệu Bước 1 (chỉ hiển thị giá trị trên hình):",
+      },
+      clickToPlaceSelected: {
+        en: "Now click on the diagram to place this value.",
+        vi: "Hãy nhấp vào vị trí trên hình vẽ để gắn giá trị này.",
+      },
+      tapChipForPin: {
+        en: "Tap h₀ or AB above to place at the marked spot.",
+        vi: "Chọn h₀ hoặc AB phía trên để gắn vào vị trí vừa chấm.",
+      },
     },
     readyBadge: {
       en: "Complete (≥ 3 pts & 3 segs)",
@@ -747,16 +895,16 @@ export const UI_TEXT = {
     },
     hints: {
       selectEmpty: {
-        en: "Drag a point or label to move it. Click any object to rename, style, or delete.",
-        vi: "Kéo điểm hoặc nhãn để di chuyển. Nhấp đối tượng để đổi tên, đổi kiểu nét hoặc xóa.",
+        en: "Drag any placed value label to fine-tune its position, or click a label to delete it.",
+        vi: "Kéo nhãn giá trị để tinh chỉnh vị trí trên hình, hoặc nhấp chọn nhãn để xóa.",
       },
       selectActive: {
-        en: "Edit the selected item below, drag to reposition, or press Delete.",
-        vi: "Chỉnh sửa đối tượng đang chọn bên dưới, kéo để di chuyển hoặc xóa.",
+        en: "Drag the selected label to reposition, or press Delete below.",
+        vi: "Kéo nhãn đang chọn để di chuyển, hoặc nhấn nút Xóa bên dưới.",
       },
       point: {
-        en: "Click on the canvas to place a new point.",
-        vi: "Nhấp lên bảng vẽ để đặt điểm mới.",
+        en: "Click on the canvas to place the highlighted point according to its geometric position.",
+        vi: "Nhấp lên bảng vẽ để chấm điểm đang được đánh dấu theo đúng vị trí hình học.",
       },
       segmentStep1: {
         en: "Step 1/2: Click the first point of the segment.",
@@ -795,16 +943,28 @@ export const UI_TEXT = {
         vi: "Chọn nhanh nhãn góc bên dưới hoặc gõ nhãn tự do.",
       },
       labelStep1: {
-        en: "Click anywhere on the canvas to place a text label.",
-        vi: "Nhấp vào vị trí bất kỳ trên bảng vẽ để đặt nhãn chữ.",
+        en: "Select h₀ or AB above (or click a spot on the diagram first) to place its measured value.",
+        vi: "Chọn h₀ hoặc AB ở thanh phía trên (hoặc nhấp vị trí trên hình trước) để gắn giá trị đo.",
       },
       labelPickText: {
-        en: "Choose a quick suggestion or type your own label, then press Add.",
-        vi: "Chọn gợi ý nhanh hoặc nhập chữ tự do rồi nhấn Gắn nhãn.",
+        en: "Tap h₀ or AB above to place the value at the selected position.",
+        vi: "Nhấn chọn h₀ hoặc AB ở thanh phía trên để đặt giá trị vào vị trí đã chấm.",
       },
       eraser: {
-        en: "Click any point, segment, angle marker, or label to remove it.",
-        vi: "Nhấp trực tiếp vào điểm, đoạn thẳng, ký hiệu góc hoặc nhãn để xóa.",
+        en: "Click an item from this step on the canvas to remove it.",
+        vi: "Nhấp trực tiếp vào đối tượng của bước này trên hình để xóa.",
+      },
+      eraserSegments: {
+        en: "Click any line segment on the diagram to remove it.",
+        vi: "Nhấp trực tiếp vào đoạn thẳng cần xóa trên hình.",
+      },
+      eraserAngles: {
+        en: "Click any angle arc or right-angle marker to remove it.",
+        vi: "Nhấp trực tiếp vào cung góc hoặc ký hiệu góc vuông để xóa.",
+      },
+      eraserLabels: {
+        en: "Click any value label on the diagram to remove it.",
+        vi: "Nhấp trực tiếp vào nhãn giá trị trên hình để xóa.",
       },
     },
     pickers: {
@@ -947,16 +1107,16 @@ export const UI_TEXT = {
       vi: "Bước 1: Tính các góc trong △ABC",
     },
     step2Title: {
-      en: "Step 2: Apply the Law of Sines in △ABC to determine side AB",
-      vi: "Bước 2: Áp dụng định lí sin trong △ABC để tính cạnh AB",
+      en: "Step 2: Apply the Law of Sines in △ABC to determine side AC",
+      vi: "Bước 2: Áp dụng định lí sin trong △ABC để tính cạnh AC",
     },
     step3Title: {
-      en: "Step 3: Compute the vertical height from eye level to the apex (AH)",
-      vi: "Bước 3: Tính chiều cao từ tâm giác kế đến đỉnh vật thể (AH)",
+      en: "Step 3: Compute the vertical height from eye level to the apex (CH)",
+      vi: "Bước 3: Tính chiều cao từ tâm giác kế đến đỉnh vật thể (CH)",
     },
     step4Title: {
-      en: "Step 4: Compute the total actual height of the object (h = AH + h₀)",
-      vi: "Bước 4: Tính chiều cao thực tế của vật thể (h = AH + h₀)",
+      en: "Step 4: Compute the total actual height of the object (h = CH + h₀)",
+      vi: "Bước 4: Tính chiều cao thực tế của vật thể (h = CH + h₀)",
     },
     conclusionTitle: {
       en: "Conclusion",
@@ -1206,20 +1366,20 @@ export const UI_TEXT = {
     },
     critiqueQuestions: [
       {
-        en: "1. Why might the two groups measuring the same object obtain different values for BC, α, or β?",
-        vi: "1. Vì sao hai tổ cùng đo một đối tượng nhưng kết quả đo BC, α, β lại khác nhau?",
+        en: "1. Why might the two groups measuring the same object obtain different values for AB, α, or β?",
+        vi: "1. Vì sao hai tổ cùng đo một đối tượng nhưng kết quả đo AB, α, β lại khác nhau?",
       },
       {
         en: "2. How does a 1° error in clinometer sighting affect the final height over a 15–20 m baseline?",
         vi: "2. Sai số 1° khi ngắm giác kế ảnh hưởng thế nào đến chiều cao khi khoảng cách đứng ngắm là 15–20 m?",
       },
       {
-        en: "3. Why must we add eye height h₀ at Step 4 instead of taking AD as the full height?",
-        vi: "3. Vì sao ở Bước 4 phải cộng thêm tầm mắt h₀ mà không lấy ngay AD làm chiều cao toàn phần?",
+        en: "3. Why must we add eye height h₀ at Step 4 instead of taking CH as the full height?",
+        vi: "3. Vì sao ở Bước 4 phải cộng thêm tầm mắt h₀ mà không lấy ngay CH làm chiều cao toàn phần?",
       },
       {
-        en: "4. Which group selected a cleaner baseline position on the schoolyard, and how did that reduce measurement error?",
-        vi: "4. Tổ nào chọn vị trí đặt cọc C và B hợp lý hơn trên sân trường để giảm sai số phép đo?",
+        en: "4. Which group selected a cleaner baseline position (stations A and B) on the schoolyard, and how did that reduce measurement error?",
+        vi: "4. Tổ nào chọn vị trí đặt cọc A và B hợp lý hơn trên sân trường để giảm sai số phép đo?",
       },
     ],
   },
@@ -1248,8 +1408,8 @@ export const UI_TEXT = {
           vi: "Thu thập số liệu thực địa",
         },
         desc: {
-          en: "Measure baseline BC, eye height h₀, and elevation angles α, β using tape and clinometer.",
-          vi: "Đo đoạn đáy BC, tầm mắt h₀ và hai góc nâng α, β bằng thước dây và giác kế.",
+          en: "Measure baseline AB, eye height h₀, and elevation angles α, β using tape and clinometer.",
+          vi: "Đo đoạn đáy AB, tầm mắt h₀ và hai góc nâng α, β bằng thước dây và giác kế.",
         },
       },
       {
@@ -1259,8 +1419,8 @@ export const UI_TEXT = {
           vi: "Mô hình hóa hình học",
         },
         desc: {
-          en: "Translate real objects into triangle △ABC (BC known, angle A = α - β) and right triangle △ADB.",
-          vi: "Quy vật thể về tam giác △ABC (biết BC, góc A = α - β) và tam giác vuông △ADB.",
+          en: "Translate real objects into triangle △ABC (AB known, angle C = α - β) and right triangle △CHA.",
+          vi: "Quy vật thể về tam giác △ABC (biết AB, góc C = α - β) và tam giác vuông △CHA.",
         },
       },
       {
@@ -1270,8 +1430,8 @@ export const UI_TEXT = {
           vi: "Giải tam giác bằng hệ thức lượng",
         },
         desc: {
-          en: "Apply the Law of Sines to find AB, then solve AD = AB · sin(α) in △ADB.",
-          vi: "Áp dụng Định lý Sin tìm AB, sau đó tính AD = AB · sin(α) trong △ADB.",
+          en: "Apply the Law of Sines to find AC, then solve CH = AC · sin(α) in △CHA.",
+          vi: "Áp dụng Định lý Sin tìm AC, sau đó tính CH = AC · sin(α) trong △CHA.",
         },
       },
       {
@@ -1281,8 +1441,8 @@ export const UI_TEXT = {
           vi: "Kết luận & Phân tích sai số",
         },
         desc: {
-          en: "Compute total height H = AD + h₀ and evaluate absolute and relative measurement errors.",
-          vi: "Tính chiều cao toàn phần H = AD + h₀ và đánh giá sai số tuyệt đối, tương đối.",
+          en: "Compute total height h = CH + h₀ and evaluate absolute and relative measurement errors.",
+          vi: "Tính chiều cao toàn phần h = CH + h₀ và đánh giá sai số tuyệt đối, tương đối.",
         },
       },
     ],
