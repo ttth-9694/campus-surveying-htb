@@ -625,37 +625,33 @@ function StudentGroupContent() {
       <header className="border-b-2 border-[var(--border)] bg-[var(--card-bg)] shadow-xs">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex w-fit shrink-0 flex-row items-center gap-1.5">
-              <LanguageSwitcher className="w-full" />
-              <ThemeSwitcher className="w-full" />
-            </div>
-            <div className="flex items-center gap-2.5">
+            <LanguageSwitcher className="shrink-0" />
+            <ThemeSwitcher className="shrink-0" />
+            <div className="flex min-w-0 items-center gap-2.5">
               <span
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${project.theme.iconBg} ${project.theme.iconText}`}
               >
                 <ProjectIcon className="h-6 w-6" />
               </span>
-              <div className="space-y-0.5">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <BilingualText
+                  mode="inline"
+                  en={validGroup.name.en}
+                  vi={validGroup.name.vi}
+                  tone={project.theme.subtitleTone}
+                  className="shrink-0 text-base sm:text-lg"
+                  enClassName={`font-extrabold ${project.theme.headingText}`}
+                />
+                <span
+                  className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-bold ${project.theme.badgeBg}`}
+                >
                   <BilingualText
                     mode="inline"
-                    en={validGroup.name.en}
-                    vi={validGroup.name.vi}
+                    en={`${project.label.en}: ${project.name.en}`}
+                    vi={`${project.label.vi}: ${project.name.vi}`}
                     tone={project.theme.subtitleTone}
-                    className="text-base sm:text-lg"
-                    enClassName={`font-extrabold ${project.theme.headingText}`}
                   />
-                  <span
-                    className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${project.theme.badgeBg}`}
-                  >
-                    <BilingualText
-                      mode="inline"
-                      en={`${project.label.en}: ${project.name.en}`}
-                      vi={`${project.label.vi}: ${project.name.vi}`}
-                      tone={project.theme.subtitleTone}
-                    />
-                  </span>
-                </div>
+                </span>
               </div>
             </div>
           </div>
