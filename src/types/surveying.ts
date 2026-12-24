@@ -1,5 +1,7 @@
 export type ProjectId = "flagpole" | "building";
 export type GroupId = "group1" | "group2" | "group3" | "group4";
+export type DemoGroupId = "demo";
+export type StudentGroupId = GroupId | DemoGroupId;
 export type SessionStatus = "waiting" | "active" | "presenting" | "finished";
 export type GroupStatus = "idle" | "working" | "submitted";
 

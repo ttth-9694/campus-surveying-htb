@@ -150,6 +150,49 @@ export function useSessionElapsed(
   };
 }
 
+export interface DemoPracticeTimerState {
+  readonly elapsedSec: number;
+  readonly formattedTime: string;
+}
+
+export function useDemoPracticeTimer(
+  enabled: boolean,
+  isPaused: boolean,
+  resetNonce: number
+): DemoPracticeTimerState {
+  const [clock, setClock] = useState<{
+    readonly nonce: number;
+    readonly elapsedSec: number;
+  }>({ nonce: resetNonce, elapsedSec: 0 });
+
+  useEffect(() => {
+    if (!enabled || isPaused) {
+      return;
+    }
+
+    const originMs = Date.now();
+    const syncElapsed = () => {
+      const nextSec = Math.max(0, Math.floor((Date.now() - originMs) / 1000));
+      setClock({ nonce: resetNonce, elapsedSec: nextSec });
+    };
+
+    const initialId = window.setTimeout(syncElapsed, 0);
+    const intervalId = window.setInterval(syncElapsed, 1000);
+
+    return () => {
+      window.clearTimeout(initialId);
+      window.clearInterval(intervalId);
+    };
+  }, [enabled, isPaused, resetNonce]);
+
+  const elapsedSec = clock.nonce === resetNonce ? clock.elapsedSec : 0;
+
+  return {
+    elapsedSec,
+    formattedTime: formatDurationMMSS(elapsedSec),
+  };
+}
+
 interface TeacherSyncState {
   readonly roomCode: string;
   readonly session: SessionDoc | null;
@@ -384,12 +427,14 @@ interface StudentSyncState {
 export function useStudentGroupSession(
   roomCode: string,
   groupId: GroupId | null,
-  enabled = true
+  enabled = true,
+  disableFirestore = false
 ) {
   const normalizedRoomCode = roomCode.trim().toUpperCase();
   const stateKey = `${normalizedRoomCode}:${groupId ?? ""}`;
   const canSubscribe =
     enabled &&
+    !disableFirestore &&
     isFirebaseConfigured &&
     groupId !== null &&
     isValidRoomCode(normalizedRoomCode);

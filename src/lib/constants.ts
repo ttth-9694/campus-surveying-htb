@@ -1,7 +1,12 @@
 import type { BilingualString } from "@/lib/i18n";
-import type { GroupId, ProjectId } from "@/types/surveying";
+import type {
+  DemoGroupId,
+  GroupId,
+  ProjectId,
+  StudentGroupId,
+} from "@/types/surveying";
 
-export type { GroupId, ProjectId };
+export type { DemoGroupId, GroupId, ProjectId, StudentGroupId };
 export type ProjectType = ProjectId;
 export type UserRole = "student" | "teacher";
 
@@ -30,6 +35,13 @@ export interface ProjectConfig {
 
 export interface GroupConfig {
   readonly id: GroupId;
+  readonly name: BilingualString;
+  readonly project: ProjectType;
+  readonly defaultPin: string;
+}
+
+export interface StudentAccountConfig {
+  readonly id: StudentGroupId;
   readonly name: BilingualString;
   readonly project: ProjectType;
   readonly defaultPin: string;
@@ -155,6 +167,18 @@ export const PRESENCE_STALE_MS = 90_000;
 export const DEFAULT_ROOM_CODE = "MAIN";
 
 export const DEFAULT_TEACHER_PIN = "2026";
+export const DEMO_PIN = "0000";
+export const DEMO_GROUP_ID: DemoGroupId = "demo";
+
+export const DEMO_GROUP_CONFIG: StudentAccountConfig = {
+  id: DEMO_GROUP_ID,
+  name: {
+    en: "Practice Mode",
+    vi: "Tài khoản trải nghiệm",
+  },
+  project: "flagpole",
+  defaultPin: DEMO_PIN,
+};
 
 export function getTeacherPin(): string {
   const configured = process.env.NEXT_PUBLIC_TEACHER_PIN?.trim();
@@ -183,6 +207,20 @@ export function isValidRoomCode(code: string): boolean {
 
 export function isValidGroupId(value: string): value is GroupId {
   return Object.prototype.hasOwnProperty.call(GROUPS_BY_ID, value);
+}
+
+export function isDemoGroupId(value: string): value is DemoGroupId {
+  return value === DEMO_GROUP_ID;
+}
+
+export function isValidStudentGroupId(value: string): value is StudentGroupId {
+  return isValidGroupId(value) || isDemoGroupId(value);
+}
+
+export function getStudentGroupConfig(
+  groupId: StudentGroupId
+): StudentAccountConfig {
+  return groupId === DEMO_GROUP_ID ? DEMO_GROUP_CONFIG : GROUPS_BY_ID[groupId];
 }
 
 export function safeDecodeParam(value: string | string[] | undefined): string {

@@ -29,9 +29,11 @@ import {
 } from "@/components/SurveyingBackdropDecor";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
+  DEMO_GROUP_ID,
+  DEMO_PIN,
   GROUPS,
-  GROUPS_BY_ID,
   PROJECTS,
+  getStudentGroupConfig,
   getTeacherPin,
 } from "@/lib/constants";
 import { UI_TEXT, type BilingualString } from "@/lib/i18n";
@@ -102,6 +104,17 @@ export default function HomePage() {
       return;
     }
 
+    if (trimmed === DEMO_PIN) {
+      setErrorMsg(null);
+      saveSession({
+        role: "student",
+        groupId: DEMO_GROUP_ID,
+        loggedInAt: new Date().toISOString(),
+      });
+      router.push(`/student/${DEMO_GROUP_ID}`);
+      return;
+    }
+
     const matchedGroup = GROUPS.find((group) => group.defaultPin === trimmed);
     if (matchedGroup) {
       setErrorMsg(null);
@@ -116,6 +129,9 @@ export default function HomePage() {
 
     setErrorMsg(UI_TEXT.errors.wrongPassword);
   }
+
+  const activeStudentConfig =
+    session?.role === "student" ? getStudentGroupConfig(session.groupId) : null;
 
   const resumeHref =
     session?.role === "teacher"
@@ -168,20 +184,23 @@ export default function HomePage() {
             <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 md:absolute md:top-5 md:right-6 md:z-30">
               {isReady && session && resumeHref ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  {session.role === "student" ? (
+                  {session.role === "student" && activeStudentConfig ? (
                     <span
                       className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${
-                        PROJECTS[GROUPS_BY_ID[session.groupId].project].theme
-                          .badgeBg
+                        session.groupId === DEMO_GROUP_ID
+                          ? "border-[#FCD34D] bg-[#FFFBEB] text-[#78350F]"
+                          : PROJECTS[activeStudentConfig.project].theme.badgeBg
                       }`}
                     >
                       <BilingualText
                         mode="inline"
-                        en={GROUPS_BY_ID[session.groupId].name.en}
-                        vi={GROUPS_BY_ID[session.groupId].name.vi}
+                        en={activeStudentConfig.name.en}
+                        vi={activeStudentConfig.name.vi}
                         tone={
-                          PROJECTS[GROUPS_BY_ID[session.groupId].project].theme
-                            .subtitleTone
+                          session.groupId === DEMO_GROUP_ID
+                            ? "amber"
+                            : PROJECTS[activeStudentConfig.project].theme
+                                .subtitleTone
                         }
                       />
                     </span>

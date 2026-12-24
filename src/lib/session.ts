@@ -2,8 +2,8 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import {
-  isValidGroupId,
-  type GroupId,
+  isValidStudentGroupId,
+  type StudentGroupId,
 } from "@/lib/constants";
 
 export const SESSION_STORAGE_KEY = "htb_math10_session_v1";
@@ -11,7 +11,7 @@ const SESSION_CHANGE_EVENT = "htb-math10-session-change";
 
 export interface StudentSession {
   readonly role: "student";
-  readonly groupId: GroupId;
+  readonly groupId: StudentGroupId;
   readonly loggedInAt: string;
 }
 
@@ -46,7 +46,7 @@ export function parseSession(raw: string | null): AuthSession | null {
     if (
       candidate.role === "student" &&
       typeof candidate.groupId === "string" &&
-      isValidGroupId(candidate.groupId)
+      isValidStudentGroupId(candidate.groupId)
     ) {
       return {
         role: "student",

@@ -1529,4 +1529,38 @@ export const UI_TEXT = {
       vi: "Đang đặt lại...",
     },
   },
+  demoMode: {
+    practiceBadge: {
+      en: "Practice Mode",
+      vi: "Chế độ thử nghiệm",
+    },
+    resetBtn: {
+      en: "Reset",
+      vi: "Làm lại",
+    },
+    submitSuccess: {
+      en: "Practice report submitted locally! Click Reset above whenever you want to practice again.",
+      vi: "Đã nộp thử báo cáo cục bộ! Nhấn nút Làm lại trên thanh đầu trang bất cứ lúc nào để thực hành lại từ đầu.",
+    },
+    submittedBanner: {
+      en: "Practice report submitted! Editing is locked to match the real session. Click Reset above to start over.",
+      vi: "Đã nộp thử báo cáo thành công! Chức năng chỉnh sửa đã khóa giống phiên học thật. Nhấn Làm lại ở trên để thao tác lại từ đầu.",
+    },
+    resetModalTitle: {
+      en: "Reset Practice Workspace?",
+      vi: "Làm lại bài trải nghiệm từ đầu?",
+    },
+    resetModalBody: {
+      en: "This will clear all Step 1 data, Step 2 drawings, Step 3 formulas, and local practice submission status on this device, restart the timer from 00:00, and return to Step 1.",
+      vi: "Thao tác này sẽ xóa toàn bộ số liệu Bước 1, hình vẽ Bước 2, công thức Bước 3 và trạng thái nộp thử trên máy này, đồng thời đưa đồng hồ về 00:00 và quay lại Bước 1.",
+    },
+    resetCancelBtn: {
+      en: "Cancel",
+      vi: "Hủy",
+    },
+    resetConfirmBtn: {
+      en: "Reset Now",
+      vi: "Làm lại từ đầu",
+    },
+  },
 } as const;
